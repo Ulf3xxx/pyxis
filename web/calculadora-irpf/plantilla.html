@@ -1,0 +1,229 @@
+<title>Calculadora IRPF 29N</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f5f6f8; --paper:#ffffff; --ink:#16202c; --muted:#5b6676; --line:#d9dee6; --grid:#e8ebf0;
+  --accent:#2f5d50; --accent-soft:#e3efeb; --warn:#8a5a00; --warn-soft:#f6ecd6;
+  --s-actual:#16202c; --s-pp:#1d84ce; --s-vox:#4fa82e; --s-fa:#b0124f;
+  --display:"Archivo",system-ui,sans-serif; --body:"Source Serif 4",Georgia,serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f141b; --paper:#161d27; --ink:#e4e8ee; --muted:#9aa5b4; --line:#2a3442; --grid:#222b37;
+  --accent:#7fc4b0; --accent-soft:#183029; --warn:#e0b56a; --warn-soft:#33280f;
+  --s-actual:#e4e8ee; --s-pp:#4a9be0; --s-vox:#55a933; --s-fa:#e0538a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141b; --paper:#161d27; --ink:#e4e8ee; --muted:#9aa5b4; --line:#2a3442; --grid:#222b37;
+  --accent:#7fc4b0; --accent-soft:#183029; --warn:#e0b56a; --warn-soft:#33280f;
+  --s-actual:#e4e8ee; --s-pp:#4a9be0; --s-vox:#55a933; --s-fa:#e0538a; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 56px}
+.wrap{max-width:860px;margin:0 auto}
+a{color:var(--accent);text-underline-offset:2px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{padding-block:34px 18px;border-bottom:3px solid var(--ink)}
+.kicker{font:500 12px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+h1{font:800 clamp(30px,6vw,46px)/1.05 var(--display);margin:10px 0;letter-spacing:-.01em;text-wrap:balance}
+.lede{margin:0;color:var(--muted);max-width:64ch}
+h2{font:800 21px/1.2 var(--display);margin:36px 0 10px;text-wrap:balance}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-top:20px}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px 22px}
+.ctrl{display:grid;gap:6px;min-width:0}
+.ctrl label,.ctrl .lbl{font:600 14px/1.3 var(--display)}
+.ctrl .hint{font:400 12.5px/1.4 var(--mono);color:var(--muted)}
+.sal{display:flex;align-items:center;gap:8px}
+.sal input[type=number]{width:100%;font:500 22px/1 var(--mono);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-variant-numeric:tabular-nums}
+.sal span{font:500 18px var(--mono);color:var(--muted)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select{font:500 15px/1.2 var(--display);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:600 14px/1 var(--display);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:9px 14px;cursor:pointer;min-width:42px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px;margin-top:18px}
+.card{background:var(--paper);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:10px;padding:12px 14px;min-width:0}
+.card h3{margin:0;font:700 15px/1.25 var(--display)}
+.card .sub{font:400 12px/1.35 var(--mono);color:var(--muted);margin-top:2px}
+.card .big{font:800 26px/1.1 var(--display);margin-top:10px;font-variant-numeric:tabular-nums}
+.card .row{display:flex;justify-content:space-between;gap:8px;font:400 13px/1.6 var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.card .row b{color:var(--ink);font-weight:500}
+.dif{font:600 13px/1.3 var(--display);margin-top:6px}
+.chartbox{position:relative;margin-top:10px}
+.chartbox svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.tip{position:absolute;pointer-events:none;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font:400 12px/1.45 var(--mono);box-shadow:0 4px 14px rgb(0 0 0/.12);white-space:nowrap;transform:translate(-50%,0)}
+@media (max-width:560px){.tip{font-size:11px}}
+.tip b{font-weight:500}
+.tip i{display:inline-block;width:10px;height:3px;vertical-align:3px;margin-right:6px;border-radius:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font:400 13px/1.3 var(--mono);color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:18px;height:3px;vertical-align:4px;margin-right:6px;border-radius:2px}
+.cap{font:400 12.5px/1.45 var(--mono);color:var(--muted);margin:6px 0 0}
+.tw{overflow-x:auto;margin-top:12px}
+table{border-collapse:collapse;width:100%;min-width:520px;font:400 14px/1.35 var(--body)}
+th{font:500 11px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:right;padding:6px 8px;border-bottom:2px solid var(--ink)}
+th:first-child,td:first-child{text-align:left}
+td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:0}
+.esc{display:grid;gap:12px;margin-top:12px}
+.esc article{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:8px;padding:12px 16px}
+.esc h3{margin:0 0 4px;font:700 16px/1.3 var(--display)}
+.esc p{margin:6px 0 0;font-size:15.5px}
+.esc .src{font:400 12.5px/1.7 var(--mono);display:flex;flex-wrap:wrap;gap:0 14px;margin-top:6px}
+.nota{background:var(--warn-soft);border-radius:8px;padding:12px 16px;margin-top:12px}
+.nota h3{margin:0 0 6px;font:700 15px var(--display);color:var(--warn)}
+ul.lst{margin:6px 0 0;padding-left:20px;display:grid;gap:6px;font-size:15.5px}
+footer{margin-top:40px;border-top:3px solid var(--ink);padding-top:12px;font-size:14px;color:var(--muted)}
+details summary{cursor:pointer;font:600 15px/1.4 var(--display);color:var(--accent)}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="kicker">Pyxis · Especial 29N · cálculo propio</div>
+  <h1>¿Cuánto IRPF pagarías con cada propuesta?</h1>
+  <p class="lede">Para un asalariado: lo que paga hoy con el IRPF de 2026 y lo que pagaría con las rebajas o subidas que los programas del 29N concretan lo bastante para calcularlas. Solo cuenta lo que dicen sus propuestas; lo que no tiene cifras se explica abajo.</p>
+</header>
+
+<section class="panel" aria-label="Tus datos">
+  <div class="ctrls">
+    <div class="ctrl">
+      <label for="bruto">Salario bruto anual</label>
+      <div class="sal"><input id="bruto" type="number" inputmode="numeric" min="0" max="2000000" step="500" value="30000"><span>€</span></div>
+      <input id="brutoR" type="range" min="12000" max="150000" step="500" value="30000" aria-label="Salario bruto anual">
+    </div>
+    <div class="ctrl">
+      <span class="lbl" id="hl">Hijos a tu cargo</span>
+      <div class="seg" role="group" aria-labelledby="hl" id="hijos">
+        <button type="button" data-v="0" aria-pressed="true">0</button><button type="button" data-v="1" aria-pressed="false">1</button><button type="button" data-v="2" aria-pressed="false">2</button><button type="button" data-v="3" aria-pressed="false">3</button><button type="button" data-v="4" aria-pressed="false">4 o más</button>
+      </div>
+      <span class="hint">Mayores de 3 años; aplicas tú todo el mínimo por descendientes.</span>
+    </div>
+    <div class="ctrl">
+      <label for="joven">PP · rebaja para jóvenes (18-35 años)</label>
+      <select id="joven"><option value="0">No aplica</option><option value="1">Primer año de trabajo (100 %)</option><option value="0.75">Segundo año (75 %)</option><option value="0.5">Tercer año (50 %)</option><option value="0.25">Cuarto año (25 %)</option></select>
+    </div>
+    <div class="ctrl">
+      <label for="defl">PP · deflactar la tarifa: <span id="deflv">0 %</span></label>
+      <input id="defl" type="range" min="0" max="20" step="1" value="0">
+      <span class="hint">El programa no dice cuánto. Elige tú cuánto suben los límites de los tramos.</span>
+    </div>
+  </div>
+</section>
+
+<div class="res" id="res" aria-live="polite"></div>
+
+<h2>Tipo efectivo según el salario</h2>
+<div class="panel">
+  <div class="chartbox" id="chart"></div>
+  <div class="legend" id="legend"></div>
+  <p class="cap">IRPF anual dividido entre el salario bruto, con los hijos y opciones elegidos arriba. La línea vertical marca tu salario. Pasa el dedo o el ratón por la gráfica para ver cada valor. Las líneas que coinciden con la de hoy se superponen: el Frente Amplio solo cambia desde 300.000 € (está en la tabla). El neto al mes es en 12 pagas.</p>
+  <details style="margin-top:10px"><summary>Ver como tabla</summary><div class="tw" id="tabla"></div></details>
+</div>
+
+<h2>Qué se ha calculado en cada caso</h2>
+<div class="esc" id="esc"></div>
+
+<div class="nota">
+  <h3>Lo que no se puede calcular</h3>
+  <ul class="lst">
+    <li><b>PP.</b> Promete elevar los mínimos personales y familiares, pero no dice cuánto; tampoco cuánto deflactaría la tarifa (por eso eliges tú el porcentaje).</li>
+    <li><b>Frente Amplio.</b> Añadiría tramos desde 120.000 € con tipos más altos, pero solo fija el máximo (52 % desde 300.000 €), y ampliaría la reducción por rentas del trabajo hasta 27.000 € sin dar la cuantía. La calculadora solo aplica el 52 %: entre 120.000 y 300.000 € el resultado es un mínimo.</li>
+    <li><b>Vox.</b> Su programa del 29N no fija tipos ni tramos. Se usa la propuesta que describió su portavoz económico en octubre (mínimo exento de 22.000 €, 15 % hasta 70.000 € y 25 % por encima, cuatro puntos menos por hijo). En 2024 registró en el Congreso una versión que solo cambiaba la mitad estatal del impuesto.</li>
+    <li><b>PSOE y Podemos.</b> No proponen cambios en el IRPF de los salarios: el PSOE sube el de las rentas del ahorro y Podemos, otros impuestos. Para un asalariado, su resultado es el de hoy.</li>
+  </ul>
+</div>
+
+<h2>Supuestos</h2>
+<ul class="lst">
+  <li>Todo tu ingreso es salario de un solo pagador, y declaras de forma individual.</li>
+  <li>Cotización a la Seguridad Social del trabajador de 2026: 6,5 % (contingencias comunes, desempleo, formación y MEI) hasta la base máxima de 61.214 € al año. No incluye la cotización de solidaridad de los sueldos que la superan.</li>
+  <li>Gastos deducibles de 2.000 €, reducción por rendimientos del trabajo y deducción para salarios bajos (590,89 € hasta el SMI de 17.094 €) vigentes en 2026.</li>
+  <li>La mitad autonómica del impuesto se calcula con la misma escala que la estatal. Cada comunidad tiene la suya: el resultado real puede variar en cientos de euros según dónde vivas.</li>
+  <li>Sin otras deducciones (vivienda, planes de pensiones, autonómicas) ni otras rentas.</li>
+  <li>Es una estimación para comparar propuestas, no un borrador de la declaración ni un consejo fiscal.</li>
+</ul>
+
+<footer>
+  <p>Cálculo propio de Pyxis con las normas del IRPF de 2026 y las propuestas citadas. La cifra de Vox se ha contrastado con la estimación del Ministerio de Economía para un salario de 100.000 € (18.935 € de ahorro; aquí, unos 18.950 €). Fuentes: <a href="https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2024/c03-rendimientos-trabajo/rendimiento-neto-trabajo-integrar-base-imponible/fase-3-determinacion-rendimiento-neto-reducido.html" target="_blank" rel="noopener">Agencia Tributaria (reducción por rendimientos del trabajo)</a> · <a href="https://www.hacienda.gob.es/es-ES/Prensa/Noticias/Paginas/2026/20260217-NP-CM-SMI-DEDUCCION-2026.aspx" target="_blank" rel="noopener">Ministerio de Hacienda (deducción de 2026)</a> · <a href="https://www.sage.com/es-es/blog/cotizaciones-a-la-seguridad-social-conceptos-bases-y-porcentajes/" target="_blank" rel="noopener">Sage (cotizaciones 2026)</a>.</p>
+</footer>
+</div>
+
+<script>
+/*IRPF*/
+(function(){
+  const $=s=>document.querySelector(s);
+  const eur=v=>Math.round(v).toLocaleString("es-ES")+" €";
+  const pct=v=>(v*100).toLocaleString("es-ES",{minimumFractionDigits:1,maximumFractionDigits:1})+" %";
+  const ESC=[
+    {k:"actual",n:"Hoy (IRPF 2026)",c:"--s-actual",d:"Normas vigentes en 2026.",
+     t:"El impuesto de hoy: escala general del 19 % al 47 %, mínimo personal de 5.550 €, reducción por rendimientos del trabajo y deducción para que quien cobra el SMI no pague. También es el resultado para el PSOE y Podemos, que no cambian el IRPF de los salarios.",
+     f:[["Agencia Tributaria","https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2024/c03-rendimientos-trabajo/rendimiento-neto-trabajo-integrar-base-imponible/fase-3-determinacion-rendimiento-neto-reducido.html"],["Ministerio de Hacienda","https://www.hacienda.gob.es/es-ES/Prensa/Noticias/Paginas/2026/20260217-NP-CM-SMI-DEDUCCION-2026.aspx"],["Demócrata: propuestas fiscales del PSOE, FA y Podemos","https://www.democrata.es/elecciones-generales-espana/partidos-subir-impuestos-elecciones-29n/"]]},
+    {k:"pp",n:"PP",c:"--s-pp",d:"Deflactación que elijas y rebaja para jóvenes.",
+     t:"Aplica las dos medidas cuantificables de su programa: subir los límites de los tramos en el porcentaje que elijas (deflactar la tarifa) y, si tienes entre 18 y 35 años, rebajar la cuota un 100 %, 75 %, 50 % y 25 % en tus cuatro primeros años de trabajo. Su promesa de que el SMI no pague IRPF ya se cumple hoy con la deducción de 2026.",
+     f:[["Merca2: propuestas económicas del PP","https://www.merca2.es/2026/11/19/propuestas-economicas-pp-2510463/"],["Demócrata: compromisos para jóvenes","https://www.democrata.es/actualidad/feijoo-jovenes-nueve-rebajas-fiscales-vivienda-empleo-familia/"]]},
+    {k:"vox",n:"Vox",c:"--s-vox",d:"Propuesta de octubre de 2026.",
+     t:"Sustituye la escala por dos tipos: nada hasta 22.000 € de base, 15 % hasta 70.000 € y 25 % por encima, con cuatro puntos menos por cada hijo. Mantiene la cotización y la reducción por rendimientos del trabajo. Su portavoz cifra el coste en 46.000 millones al año; el Ministerio de Economía, en 85.000 millones.",
+     f:[["elDiario.es: la propuesta de Figaredo","https://www.eldiario.es/1_cf4690"],["Rankia: el programa de Vox no fija tipos","https://www.rankia.com/blog/opiniones/7554202-programa-vox-2026-analisis-economico-sentido-comun"],["Congreso: proposición de ley de 2024","https://www.congreso.es/public_oficiales/L15/CONG/BOCG/B/BOCG-15-B-98-1.PDF"]]},
+    {k:"fa",n:"Frente Amplio",c:"--s-fa",d:"Tipo máximo del 52 % (un mínimo).",
+     t:"Aplica la única cifra concreta de su reforma del IRPF: un tipo marginal máximo del 52 % desde 300.000 €, frente al 47 % de hoy. Sus tramos nuevos desde 120.000 € y la ampliación de la reducción para rentas bajas no tienen cuantía, así que no se aplican.",
+     f:[["Demócrata: la reforma fiscal del Frente Amplio","https://www.democrata.es/elecciones-generales-espana/reforma-fiscal-frente-amplio-programa-electoral-29n/"]]},
+  ];
+  const st={bruto:30000,hijos:0,joven:0,deflacta:0};
+  const col=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const opts=()=>({hijos:st.hijos,joven:st.joven,deflacta:st.deflacta});
+
+  function tarjetas(){
+    const r=IRPF.calcular(st.bruto,opts()), base=r.res.actual;
+    $("#res").innerHTML=ESC.map(e=>{ const x=r.res[e.k], d=x.irpf-base.irpf;
+      return '<article class="card" style="--c:var('+e.c+')"><h3>'+e.n+'</h3><div class="sub">'+e.d+'</div>'
+        +'<div class="big">'+eur(x.irpf)+'<span style="font:400 13px var(--mono);color:var(--muted)"> al año</span></div>'
+        +'<div class="row"><span>Tipo efectivo</span><b>'+pct(x.tipo)+'</b></div>'
+        +'<div class="row"><span>Neto al mes</span><b>'+eur(x.neto/12)+'</b></div>'
+        +(e.k==="actual"?'<div class="dif" style="color:var(--muted)">Cotización: '+eur(r.cotizacion)+' al año</div>'
+          :'<div class="dif">'+(Math.abs(d)<1?'Igual que hoy':(d<0?'Pagarías '+eur(-d)+' menos al año':'Pagarías '+eur(d)+' más al año'))+'</div>')+'</article>'; }).join("");
+  }
+
+  const X0=12000, X1=150000; let W=760,H=380,L=48,R=96,T=20,B=330;
+  function serie(){ const pts=[]; for(let b=X0;b<=X1;b+=500){ const r=IRPF.calcular(b,opts()).res; pts.push([b,r]); } return pts; }
+  function grafica(){
+    W=Math.max(320,Math.round($("#chart").clientWidth||760)); const m=W<560; H=m?300:380; R=m?82:96; B=H-48; L=m?40:48;
+    const pts=serie(); let ymax=0; pts.forEach(([,r])=>ESC.forEach(e=>{ ymax=Math.max(ymax,r[e.k].tipo); }));
+    ymax=Math.ceil(ymax*100/5)*5/100||.05;
+    const X=b=>L+(b-X0)/(X1-X0)*(W-L-R), Y=v=>B-v/ymax*(B-T);
+    let o='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Tipo efectivo del IRPF según el salario bruto, en cada escenario. Los mismos datos están en la tabla." font-family="IBM Plex Mono, ui-monospace, monospace">';
+    for(let v=0;v<=ymax+1e-9;v+=.05){ const y=Y(v).toFixed(1); o+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="var(--grid)"/><text x="'+(L-8)+'" y="'+(+y+4)+'" font-size="12" fill="var(--muted)" text-anchor="end">'+Math.round(v*100)+' %</text>'; }
+    for(let b=20000;b<=X1;b+=(W<560?40000:20000)){ const x=X(b).toFixed(1); o+='<text x="'+x+'" y="'+(B+22)+'" font-size="12" fill="var(--muted)" text-anchor="middle">'+(b/1000)+' mil</text>'; }
+    o+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+B+'" y2="'+B+'" stroke="var(--muted)"/>';
+    o+='<text x="'+((L+W-R)/2)+'" y="'+(H-8)+'" font-size="12" fill="var(--muted)" text-anchor="middle">Salario bruto anual (€)</text>';
+    const ends=[];
+    ESC.slice().reverse().forEach(e=>{ const d=pts.map(([b,r],i)=>(i?"L":"M")+X(b).toFixed(1)+","+Y(r[e.k].tipo).toFixed(1)).join(" ");
+      o+='<path d="'+d+'" fill="none" stroke="var('+e.c+')" stroke-width="2" stroke-linejoin="round"'+(e.k==="actual"?' stroke-dasharray="6 4"':'')+'/>'; ends.push([e,Y(pts[pts.length-1][1][e.k].tipo)]); });
+    ends.sort((a,b)=>a[1]-b[1]); for(let i=1;i<ends.length;i++) if(ends[i][1]-ends[i-1][1]<15) ends[i][1]=ends[i-1][1]+15;
+    ends.forEach(([e,y])=>{ o+='<text x="'+(W-R+8)+'" y="'+(y+4).toFixed(1)+'" font-size="12.5" fill="var(--ink)">'+(e.k==='fa'?'F. Amplio':e.n.replace(" (IRPF 2026)",""))+'</text>'; });
+    if(st.bruto>=X0&&st.bruto<=X1){ const x=X(st.bruto).toFixed(1); o+='<line x1="'+x+'" x2="'+x+'" y1="'+T+'" y2="'+B+'" stroke="var(--muted)" stroke-width="1.5"/><text x="'+x+'" y="'+(T+2)+'" dy="-4" font-size="11.5" fill="var(--muted)" text-anchor="middle">tu salario</text>'; }
+    o+='<line class="cx" y1="'+T+'" y2="'+B+'" stroke="var(--ink)" stroke-opacity=".35" visibility="hidden"/><rect class="hit" x="'+L+'" y="'+T+'" width="'+(W-L-R)+'" height="'+(B-T)+'" fill="transparent"/></svg><div class="tip" hidden></div>';
+    const box=$("#chart"); box.innerHTML=o;
+    const svg=box.querySelector("svg"), tip=box.querySelector(".tip"), cx=svg.querySelector(".cx");
+    function mv(ev){ const r=svg.getBoundingClientRect(), xv=(ev.clientX-r.left)/r.width*W; const b=Math.min(X1,Math.max(X0,Math.round(((xv-L)/(W-L-R)*(X1-X0)+X0)/500)*500));
+      const p=pts[Math.round((b-X0)/500)]; if(!p) return; const px=X(b);
+      cx.setAttribute("x1",px); cx.setAttribute("x2",px); cx.setAttribute("visibility","visible");
+      tip.innerHTML='<b>'+eur(b)+' brutos</b><br>'+ESC.map(e=>'<i style="background:var('+e.c+')"></i>'+(e.k==='fa'?'F. Amplio':e.n.replace(" (IRPF 2026)",""))+' '+pct(p[1][e.k].tipo)+' · '+eur(p[1][e.k].irpf)).join("<br>");
+      tip.hidden=false; const bw=box.clientWidth, x=px/W*r.width; const tw=tip.offsetWidth/2+4; tip.style.left=Math.min(Math.max(x,tw),bw-tw)+"px"; tip.style.top=(T/H*r.height+6)+"px"; }
+    const hit=svg.querySelector(".hit"); hit.addEventListener("pointermove",mv); hit.addEventListener("pointerdown",mv); hit.addEventListener("pointerleave",()=>{ tip.hidden=true; cx.setAttribute("visibility","hidden"); });
+    $("#legend").innerHTML=ESC.map(e=>'<span><i style="background:var('+e.c+')'+(e.k==="actual"?';background:repeating-linear-gradient(90deg,var('+e.c+') 0 6px,transparent 6px 10px)':'')+'"></i>'+e.n+'</span>').join("");
+    const filas=[15000,20000,25000,30000,40000,50000,60000,80000,100000,150000,300000,500000];
+    $("#tabla").innerHTML='<table><thead><tr><th>Salario bruto</th>'+ESC.map(e=>'<th>'+e.n.replace(" (IRPF 2026)","")+'</th>').join("")+'</tr></thead><tbody>'+filas.map(b=>{ const r=IRPF.calcular(b,opts()).res; return '<tr><td>'+eur(b)+'</td>'+ESC.map(e=>'<td>'+eur(r[e.k].irpf)+'<br><span style="font:400 12px var(--mono);color:var(--muted)">'+pct(r[e.k].tipo)+'</span></td>').join("")+'</tr>'; }).join("")+'</tbody></table>';
+  }
+  $("#esc").innerHTML=ESC.map(e=>'<article style="--c:var('+e.c+')"><h3>'+e.n+'</h3><p>'+e.t+'</p><div class="src">'+e.f.map(([n,u])=>'<a href="'+u+'" target="_blank" rel="noopener">'+n+'</a>').join("")+'</div></article>').join("");
+
+  let raf=0; function todo(){ cancelAnimationFrame(raf); raf=requestAnimationFrame(()=>{ tarjetas(); grafica(); }); }
+  const bi=$("#bruto"), br=$("#brutoR");
+  bi.addEventListener("input",()=>{ const v=Math.max(0,Math.min(2e6,+bi.value||0)); st.bruto=v; br.value=Math.min(150000,Math.max(12000,v)); todo(); });
+  br.addEventListener("input",()=>{ st.bruto=+br.value; bi.value=br.value; todo(); });
+  document.querySelectorAll("#hijos button").forEach(b=>b.addEventListener("click",()=>{ st.hijos=+b.dataset.v; document.querySelectorAll("#hijos button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); todo(); }));
+  $("#joven").addEventListener("change",e=>{ st.joven=+e.target.value; todo(); });
+  $("#defl").addEventListener("input",e=>{ st.deflacta=+e.target.value/100; $("#deflv").textContent=e.target.value+" %"; todo(); });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",todo);
+  let rw=0; addEventListener("resize",()=>{ const w=$("#chart").clientWidth; if(w!==rw){ rw=w; todo(); } });
+  todo();
+})();
+</script>
