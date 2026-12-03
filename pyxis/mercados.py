@@ -203,7 +203,8 @@ def main(argv: list[str] | None = None) -> int:
         estado[s["id"]] = {"titulo": s["titulo"], "unidad": s["unidad"], **resumen(datos, "%" in s["unidad"])}
         hemeroteca[s["id"]] = {"titulo": s["titulo"], "unidad": s["unidad"], "pie": s.get("pie", ""),
                                "fuente": s.get("fuente_texto", ""), "frecuencia": s.get("frecuencia", "Cierres diarios"),
-                               "puntos": compacta(datos, a.anios)}
+                               "puntos": compacta(datos, a.anios),
+                               **{k: s[k] for k in ("metodo", "lectura", "aviso") if s.get(k)}}
         print(f"{s['id']:<14} ok  {estado[s['id']]['fecha']}  {estado[s['id']]['ultimo']}")
         time.sleep(1)
     (datos_dir / "hemeroteca.json").write_text(json.dumps(

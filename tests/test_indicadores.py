@@ -16,3 +16,11 @@ def test_construir_tabla_y_union():
     fila = res["tabla"][0]
     assert (fila["valor_referencia"], fila["ultimo_periodo"], fila["ultimo"], fila["ue_ultimo"]) == (1.0, "2026", 5.0, 6.0)
     assert res["series"]["x"]["comparar_nombre"] == "UE-27"
+
+
+def test_construir_conserva_explicaciones():
+    inf = {"indicadores": {"a": {"datos": {"ES": {"2025": 2.0}}}}}
+    cfg = {"series": [{"id": "x", "clave": "a", "titulo": "X", "serie_ue": "",
+                       "metodo": "Cómo se calcula", "lectura": "Cómo leerla", "aviso": "Ojo"}]}
+    reg = construir(cfg, [inf])["series"]["x"]
+    assert (reg["metodo"], reg["lectura"], reg["aviso"]) == ("Cómo se calcula", "Cómo leerla", "Ojo")

@@ -69,7 +69,7 @@ def construir(config: dict, informes: list[dict]) -> dict:
         if not es:
             continue
         desde = s.get("desde", "2015")
-        reg = {k: s[k] for k in ("titulo", "unidad", "frecuencia", "fuente", "pie") if k in s}
+        reg = {k: s[k] for k in ("titulo", "unidad", "frecuencia", "fuente", "pie", "metodo", "lectura", "aviso") if k in s}
         reg["puntos"] = puntos(es, desde)
         if ue:
             reg["comparar"] = puntos(ue, desde)
