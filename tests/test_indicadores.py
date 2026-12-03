@@ -24,3 +24,16 @@ def test_construir_conserva_explicaciones():
                        "metodo": "Cómo se calcula", "lectura": "Cómo leerla", "aviso": "Ojo"}]}
     reg = construir(cfg, [inf])["series"]["x"]
     assert (reg["metodo"], reg["lectura"], reg["aviso"]) == ("Cómo se calcula", "Cómo leerla", "Ojo")
+
+
+def test_deflactar():
+    from pyxis.indicadores import deflactar
+    real, base = deflactar({"2023": 100.0, "2024": 110.0, "2025-S1": 121.0}, {"2023": 1.0, "2024": 10.0, "2025": 10.0})
+    assert base == "2025"
+    assert real == {"2023": 121.0, "2024": 121.0, "2025-S1": 121.0}
+
+
+def test_deflactar_con_base():
+    from pyxis.indicadores import deflactar
+    real, base = deflactar({"2023": 100.0, "2024": 110.0}, {"2023": 1.0, "2024": 10.0, "2025": 10.0}, "2023")
+    assert (base, real) == ("2023", {"2023": 100.0, "2024": 100.0})

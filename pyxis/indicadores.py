@@ -45,6 +45,25 @@ def puntos(serie: dict[str, float], desde: str = "") -> str:
     return ";".join(f"{fecha(p)}:{v:g}" for p, v in sorted(serie.items()) if p >= desde and v is not None)
 
 
+def deflactar(serie: dict[str, float], inflacion: dict[str, float], base: str = "") -> tuple[dict[str, float], str]:
+    """Pasa una serie en euros corrientes a euros constantes de un año base (por defecto, el último con inflación media anual).
+
+    Índice de precios encadenado con la inflación anual (%): I[a] = I[a-1] * (1 + π[a] / 100).
+    Cada valor se multiplica por I[base] / I[año del periodo]; los periodos de años sin inflación se descartan.
+    """
+    anios = sorted(a for a, v in inflacion.items() if len(a) == 4 and v is not None)
+    if not anios:
+        return {}, ""
+    indice, nivel = {}, 100.0
+    for i, a in enumerate(anios):
+        if i:
+            nivel *= 1 + inflacion[a] / 100
+        indice[a] = nivel
+    base = base if base in indice else anios[-1]
+    real = {p: round(v * indice[base] / indice[p[:4]], 2) for p, v in serie.items() if v is not None and p[:4] in indice}
+    return real, base
+
+
 def construir(config: dict, informes: list[dict]) -> dict:
     datos = {}
     for inf in informes:
@@ -74,6 +93,16 @@ def construir(config: dict, informes: list[dict]) -> dict:
         if ue:
             reg["comparar"] = puntos(ue, desde)
             reg["comparar_nombre"] = "UE-27"
+        if s.get("deflactar"):  # versión en euros constantes, con la inflación de cada territorio
+            infl = datos.get(s["deflactar"], {}).get("datos", {})
+            es_r, base = deflactar(es, infl.get("ES", {}), s.get("deflactar_base", ""))
+            if es_r:
+                reg["real"] = puntos(es_r, desde)
+                reg["real_base"] = base
+                if ue:
+                    ue_r, _ = deflactar(ue, infl.get("EU27_2020", {}), base)
+                    if ue_r:
+                        reg["comparar_real"] = puntos(ue_r, desde)
         series[s["id"]] = reg
         ultimo = max(es)
         ref_p = ref if ref in es else next((p for p in sorted(es) if p.startswith(ref)), None)
