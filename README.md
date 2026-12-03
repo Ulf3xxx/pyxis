@@ -20,6 +20,7 @@ Las dos vías comparten un mismo formato de datos, de modo que lo que produce un
 | Recolector | Guarda los titulares de las fuentes (RSS y cuentas públicas de Bluesky) | Disponible |
 | Motor de ediciones | Redacta la edición con un modelo de lenguaje intercambiable | Pendiente |
 | Capa de conocimiento | Hechos, hilos y relaciones entre noticias; radar semanal | Pendiente |
+| Datos abiertos | Series de indicadores en CSV, con su fuente y cómo leerlas ([España 2018-2026](datos/espana-2018-2026/LEEME.md)) | Disponible |
 
 ## Principios
 
