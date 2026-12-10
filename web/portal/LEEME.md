@@ -1,0 +1,11 @@
+# Portal de Pyxis (la Hemeroteca)
+
+La Hemeroteca es la única puerta de entrada de Pyxis: menú «Hoy · Archivo · Especiales · Herramientas · Datos y método».
+La página viva es un artefacto de Claude (necesita sesión porque lee la base de datos de ediciones).
+
+- `vistas.js`: vistas del menú (Herramientas, Especiales, Datos y método) y de las herramientas integradas (calculadora del IRPF, explorador de indicadores).
+- `route.js`: enrutado por `#nombre` (`#hoy` lleva a la última edición).
+- `nuevo.css`: estilos del menú, las fichas de herramientas y el explorador.
+- `test.html`: banco de pruebas con datos de relleno.
+
+Cada herramienta vive una vez en `web/<herramienta>` y su `construir.py` genera la página suelta (`index.html`, para compartir sin sesión) y el componente que se incrusta aquí (`componente.css/html/js`).

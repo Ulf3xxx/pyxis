@@ -44,6 +44,26 @@ El [esquema de datos](esquema.md) es lo que las une.
 5. Radar semanal con mapas.
 6. Visor independiente y motor de ediciones intercambiable (pasos 5 y 7).
 
+## Estructura (decidida el 10 de diciembre de 2026)
+
+Todo se llama **Pyxis**. Tiene tres partes y una sola puerta de entrada, la página que hasta ahora era la Hemeroteca, con un menú: Hoy · Archivo · Especiales · Herramientas · Datos y método.
+
+| Parte | Qué es | Prueba para saber dónde va algo |
+|---|---|---|
+| Hemeroteca | Las noticias: ediciones diarias y especiales, de consulta diaria | Tiene fecha y se lee una vez |
+| Herramientas | Calculadoras y exploradores que responden a los datos de quien los usa | No caduca y se vuelve a ella |
+| Imprenta (repositorios) | Código, recolector, modelos y datos abiertos | Lo pueden comprobar o reutilizar otros |
+
+Cada herramienta vive una sola vez en `web/<herramienta>` y de ahí salen dos versiones: la integrada en la puerta de entrada y una página independiente para compartir sin iniciar sesión en Claude. Ideas tomadas de N.Geolitics (explicación de cada gráfica, euros constantes, simuladores, datos abiertos) y de deuda-publica-espana.com (cifras grandes por persona y en equivalencias tangibles, ritmo por segundo y por día, método y postura publicados), sin copiar lo que no: medidas propias llamadas «reales», fuentes débiles en las comparaciones y datos sin fecha a la vista.
+
+### Herramientas
+
+1. Calculadora del IRPF con las propuestas del 29N. Hecha; integrada en el menú el 10 de diciembre.
+2. Explorador de indicadores España-UE: las series del especial, sueltas, con su explicación, la versión sin inflación y los CSV.
+3. Contador de la deuda pública: dato oficial (PDE, Banco de España) por habitante y por persona ocupada, ritmo por segundo y por día estimado con los últimos trimestres (método a la vista), equivalencias tangibles con fuentes oficiales y la fecha del último dato junto a la cifra. Si se muestra una medida más amplia, como «cálculo propio» y al lado de la oficial.
+4. Tu salario y la inflación: elegir un oficio o profesión (clasificación oficial de ocupaciones, salarios de la Encuesta de Estructura Salarial del INE) y las horas semanales para estimar el salario, o escribir el bruto o el neto; mostrar cuánto se ha perdido o ganado en poder de compra y en qué afecta (ahorro, alimentación, hipoteca según el euríbor) y equivalencias tangibles (coche, metros cuadrados de vivienda en Madrid o Barcelona, crianza de dos hijos…), cada una con su fuente.
+5. Cobertura de los medios: espectro por historia y, cuando estén validados, los rasgos de los titulares.
+
 ## Líneas de trabajo añadidas
 
 - **Rasgos de sesgo por titular.** Medir rasgos observables de cada titular según el medio (lenguaje cargado, atribución de las declaraciones, actor que aparece como sujeto, qué medios cubren o callan la historia), mostrados como rasgos con su motivo, nunca como veredicto. Instrucciones abiertas y adaptadas al español, comprobadas contra una muestra etiquetada a mano. Depende de agrupar titulares por historia. Referencias en [referencias.md](referencias.md#medir-el-sesgo).

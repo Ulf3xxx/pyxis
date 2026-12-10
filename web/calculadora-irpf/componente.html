@@ -1,0 +1,70 @@
+<div class="pyx-irpf">
+<header>
+  <div class="kicker">Pyxis · Especial 29N · cálculo propio</div>
+  <h1>¿Cuánto IRPF pagarías con cada propuesta?</h1>
+  <p class="lede">Para un asalariado: lo que paga hoy con el IRPF de 2026 y lo que pagaría con las rebajas o subidas que los programas del 29N concretan lo bastante para calcularlas. Solo cuenta lo que dicen sus propuestas; lo que no tiene cifras se explica abajo.</p>
+</header>
+
+<section class="panel" aria-label="Tus datos">
+  <div class="ctrls">
+    <div class="ctrl">
+      <label for="irpf-bruto">Salario bruto anual</label>
+      <div class="sal"><input id="irpf-bruto" type="number" inputmode="numeric" min="0" max="2000000" step="500" value="30000"><span>€</span></div>
+      <input id="irpf-brutoR" type="range" min="12000" max="150000" step="500" value="30000" aria-label="Salario bruto anual">
+    </div>
+    <div class="ctrl">
+      <span class="lbl" id="irpf-hl">Hijos a tu cargo</span>
+      <div class="seg" role="group" aria-labelledby="irpf-hl" id="irpf-hijos">
+        <button type="button" data-v="0" aria-pressed="true">0</button><button type="button" data-v="1" aria-pressed="false">1</button><button type="button" data-v="2" aria-pressed="false">2</button><button type="button" data-v="3" aria-pressed="false">3</button><button type="button" data-v="4" aria-pressed="false">4 o más</button>
+      </div>
+      <span class="hint">Mayores de 3 años; aplicas tú todo el mínimo por descendientes.</span>
+    </div>
+    <div class="ctrl">
+      <label for="irpf-joven">PP · rebaja para jóvenes (18-35 años)</label>
+      <select id="irpf-joven"><option value="0">No aplica</option><option value="1">Primer año de trabajo (100 %)</option><option value="0.75">Segundo año (75 %)</option><option value="0.5">Tercer año (50 %)</option><option value="0.25">Cuarto año (25 %)</option></select>
+    </div>
+    <div class="ctrl">
+      <label for="irpf-defl">PP · deflactar la tarifa: <span id="irpf-deflv">0 %</span></label>
+      <input id="irpf-defl" type="range" min="0" max="20" step="1" value="0">
+      <span class="hint">El programa no dice cuánto. Elige tú cuánto suben los límites de los tramos.</span>
+    </div>
+  </div>
+</section>
+
+<div class="res" id="irpf-res" aria-live="polite"></div>
+
+<h2>Tipo efectivo según el salario</h2>
+<div class="panel">
+  <div class="chartbox" id="irpf-chart"></div>
+  <div class="legend" id="irpf-legend"></div>
+  <p class="cap">IRPF anual dividido entre el salario bruto, con los hijos y opciones elegidos arriba. La línea vertical marca tu salario. Pasa el dedo o el ratón por la gráfica para ver cada valor. Las líneas que coinciden con la de hoy se superponen: el Frente Amplio solo cambia desde 300.000 € (está en la tabla). El neto al mes es en 12 pagas.</p>
+  <details style="margin-top:10px"><summary>Ver como tabla</summary><div class="tw" id="irpf-tabla"></div></details>
+</div>
+
+<h2>Qué se ha calculado en cada caso</h2>
+<div class="esc" id="irpf-esc"></div>
+
+<div class="nota">
+  <h3>Lo que no se puede calcular</h3>
+  <ul class="lst">
+    <li><b>PP.</b> Promete elevar los mínimos personales y familiares, pero no dice cuánto; tampoco cuánto deflactaría la tarifa (por eso eliges tú el porcentaje).</li>
+    <li><b>Frente Amplio.</b> Añadiría tramos desde 120.000 € con tipos más altos, pero solo fija el máximo (52 % desde 300.000 €), y ampliaría la reducción por rentas del trabajo hasta 27.000 € sin dar la cuantía. La calculadora solo aplica el 52 %: entre 120.000 y 300.000 € el resultado es un mínimo.</li>
+    <li><b>Vox.</b> Su programa del 29N no fija tipos ni tramos. Se usa la propuesta que describió su portavoz económico en octubre (mínimo exento de 22.000 €, 15 % hasta 70.000 € y 25 % por encima, cuatro puntos menos por hijo). En 2024 registró en el Congreso una versión que solo cambiaba la mitad estatal del impuesto.</li>
+    <li><b>PSOE y Podemos.</b> No proponen cambios en el IRPF de los salarios: el PSOE sube el de las rentas del ahorro y Podemos, otros impuestos. Para un asalariado, su resultado es el de hoy.</li>
+  </ul>
+</div>
+
+<h2>Supuestos</h2>
+<ul class="lst">
+  <li>Todo tu ingreso es salario de un solo pagador, y declaras de forma individual.</li>
+  <li>Cotización a la Seguridad Social del trabajador de 2026: 6,5 % (contingencias comunes, desempleo, formación y MEI) hasta la base máxima de 61.214 € al año. No incluye la cotización de solidaridad de los sueldos que la superan.</li>
+  <li>Gastos deducibles de 2.000 €, reducción por rendimientos del trabajo y deducción para salarios bajos (590,89 € hasta el SMI de 17.094 €) vigentes en 2026.</li>
+  <li>La mitad autonómica del impuesto se calcula con la misma escala que la estatal. Cada comunidad tiene la suya: el resultado real puede variar en cientos de euros según dónde vivas.</li>
+  <li>Sin otras deducciones (vivienda, planes de pensiones, autonómicas) ni otras rentas.</li>
+  <li>Es una estimación para comparar propuestas, no un borrador de la declaración ni un consejo fiscal.</li>
+</ul>
+
+<footer>
+  <p>Cálculo propio de Pyxis con las normas del IRPF de 2026 y las propuestas citadas. La cifra de Vox se ha contrastado con la estimación del Ministerio de Economía para un salario de 100.000 € (18.935 € de ahorro; aquí, unos 18.950 €). Fuentes: <a href="https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2024/c03-rendimientos-trabajo/rendimiento-neto-trabajo-integrar-base-imponible/fase-3-determinacion-rendimiento-neto-reducido.html" target="_blank" rel="noopener">Agencia Tributaria (reducción por rendimientos del trabajo)</a> · <a href="https://www.hacienda.gob.es/es-ES/Prensa/Noticias/Paginas/2026/20260217-NP-CM-SMI-DEDUCCION-2026.aspx" target="_blank" rel="noopener">Ministerio de Hacienda (deducción de 2026)</a> · <a href="https://www.sage.com/es-es/blog/cotizaciones-a-la-seguridad-social-conceptos-bases-y-porcentajes/" target="_blank" rel="noopener">Sage (cotizaciones 2026)</a>.</p>
+</footer>
+</div>
