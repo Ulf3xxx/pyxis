@@ -1,0 +1,381 @@
+<meta charset="utf-8">
+<title>Tu salario y la inflación</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f5f6f8; --paper:#ffffff; --ink:#16202c; --muted:#5b6676; --line:#d9dee6; --grid:#e8ebf0;
+  --accent:#2f5d50; --accent-soft:#e3efeb; --warn:#8a5a00; --warn-soft:#f6ecd6;
+  --display:"Archivo",system-ui,sans-serif; --body:"Source Serif 4",Georgia,serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f141b; --paper:#161d27; --ink:#e4e8ee; --muted:#9aa5b4; --line:#2a3442; --grid:#222b37;
+  --accent:#7fc4b0; --accent-soft:#183029; --warn:#e0b56a; --warn-soft:#33280f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141b; --paper:#161d27; --ink:#e4e8ee; --muted:#9aa5b4; --line:#2a3442; --grid:#222b37;
+  --accent:#7fc4b0; --accent-soft:#183029; --warn:#e0b56a; --warn-soft:#33280f; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 56px}
+.wrap{max-width:860px;margin:0 auto}
+a{color:var(--accent);text-underline-offset:2px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+:root{--s-precios:#16202c;--s-medio:#1d84ce;--s-tuyo:#b0124f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--s-precios:#e4e8ee;--s-medio:#4a9be0;--s-tuyo:#e0538a}}
+:root[data-theme="dark"]{--s-precios:#e4e8ee;--s-medio:#4a9be0;--s-tuyo:#e0538a}
+.pyx-sal header{padding-block:34px 18px;border-bottom:3px solid var(--ink)}
+.pyx-sal .kicker{font:500 12px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.pyx-sal h1{font:800 clamp(30px,6vw,46px)/1.05 var(--display);margin:10px 0;letter-spacing:-.01em;text-wrap:balance}
+.pyx-sal .lede{margin:0;color:var(--muted);max-width:64ch}
+.pyx-sal h2{font:800 21px/1.2 var(--display);margin:36px 0 10px;text-wrap:balance}
+.pyx-sal .panel{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-top:20px}
+.pyx-sal .ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px 22px}
+.pyx-sal .ctrl{display:grid;gap:6px;min-width:0;align-content:start}
+.pyx-sal .ctrl.ancho{grid-column:1/-1}
+.pyx-sal .ctrl label,.pyx-sal .ctrl .lbl{font:600 14px/1.3 var(--display)}
+.pyx-sal .ctrl .sub-l{margin-top:6px;font-weight:500;color:var(--muted)}
+.pyx-sal .hint{font:400 12.5px/1.4 var(--mono);color:var(--muted)}
+.pyx-sal input[type=text],.pyx-sal input:not([type]),.pyx-sal select,.pyx-sal input[type=number]{font:500 15px/1.2 var(--display);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%;min-width:0}
+.pyx-sal input[type=number]{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.pyx-sal input[type=range]{width:100%;accent-color:var(--accent)}
+.pyx-sal .sal{display:flex;align-items:center;gap:8px}
+.pyx-sal .sal span{font:500 13px var(--mono);color:var(--muted);white-space:nowrap}
+.pyx-sal .seg{display:flex;flex-wrap:wrap;gap:6px}
+.pyx-sal .seg button{font:600 13.5px/1 var(--display);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:9px 12px;cursor:pointer}
+.pyx-sal .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pyx-sal .res{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:18px}
+.pyx-sal .imp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pyx-sal .card{background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:10px;padding:12px 14px;min-width:0;display:grid;gap:6px;align-content:start}
+.pyx-sal .card h3{margin:0;font:700 15px/1.3 var(--display)}
+.pyx-sal .card .big{font:800 28px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.pyx-sal .card .big span{font:500 14px var(--display);color:var(--muted)}
+.pyx-sal .card .mid{font:800 21px/1.2 var(--display);font-variant-numeric:tabular-nums}
+.pyx-sal .card p{margin:0;font-size:14.5px;line-height:1.45;color:var(--muted)}
+.pyx-sal .card p.txt{color:var(--ink);font-size:15px}
+.pyx-sal .card p b{color:var(--ink)}
+.pyx-sal .mini{display:grid;gap:4px;font:500 12.5px/1.3 var(--mono);color:var(--muted)}
+.pyx-sal .hip{display:grid;gap:6px}
+.pyx-sal .chartbox{position:relative}
+.pyx-sal .chartbox svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.pyx-sal .tip{position:absolute;pointer-events:none;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font:400 12px/1.5 var(--mono);box-shadow:0 4px 14px rgb(0 0 0/.12);white-space:nowrap;transform:translate(-50%,0)}
+.pyx-sal .tip b{font-weight:500}
+.pyx-sal .tip i,.pyx-sal .legend i{display:inline-block;width:16px;height:3px;vertical-align:4px;margin-right:6px;border-radius:2px}
+.pyx-sal .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font:400 13px/1.3 var(--mono);color:var(--muted);margin-top:8px}
+.pyx-sal .cap{font:400 12.5px/1.45 var(--mono);color:var(--muted);margin:6px 0 0}
+.pyx-sal details{margin-top:10px}
+.pyx-sal details summary{cursor:pointer;font:600 15px/1.4 var(--display);color:var(--accent)}
+.pyx-sal .tw{overflow-x:auto;margin-top:10px}
+.pyx-sal table{border-collapse:collapse;width:100%;min-width:420px;font:400 14px/1.35 var(--body)}
+.pyx-sal th{font:500 11px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:right;padding:6px 8px;border-bottom:2px solid var(--ink)}
+.pyx-sal td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;vertical-align:top}
+.pyx-sal th:first-child,.pyx-sal td:first-child{text-align:left}
+.pyx-sal td .sub{display:block;font:400 11.5px/1.3 var(--mono);color:var(--muted)}
+.pyx-sal .nota-p{font-size:15px;color:var(--muted);margin:10px 0 0;max-width:70ch}
+.pyx-sal ul.lst{margin:6px 0 0;padding-left:20px;display:grid;gap:8px;font-size:15.5px;max-width:72ch}
+.pyx-sal .fuentes{font-size:14.5px}
+.pyx-sal .act{font:400 12.5px/1.5 var(--mono);color:var(--muted);margin:24px 0 0;border-top:3px solid var(--ink);padding-top:12px}
+.pyx-sal [hidden]{display:none!important}
+@media (max-width:620px){.pyx-sal .imp{grid-template-columns:minmax(0,1fr)}}
+
+</style>
+<div class="wrap">
+<div class="pyx-sal">
+<header>
+  <div class="kicker">Pyxis · Herramientas · Salario e inflación</div>
+  <h1>Tu salario y la inflación</h1>
+  <p class="lede">Elige tu oficio o escribe tu sueldo y mira cuánto han subido los precios desde el año que elijas, si tu salario ha ganado o perdido poder de compra y en qué notas la inflación: la compra, los ahorros, la hipoteca y la vivienda.</p>
+</header>
+
+<section class="panel" aria-label="Tus datos">
+  <div class="ctrls">
+    <div class="ctrl ancho">
+      <label for="sal-oficio">Tu oficio</label>
+      <input id="sal-oficio" data-s="oficio" list="sal-oficios" placeholder="Escribe: enfermero, camarero, albañil…" autocomplete="off">
+      <datalist id="sal-oficios" data-s="oficios"></datalist>
+      <select data-s="grupo" aria-label="Grupo de ocupación"></select>
+      <span class="hint">El salario de referencia es la media de tu grupo de ocupación (INE, 2024), no el de tu oficio exacto.</span>
+    </div>
+    <div class="ctrl">
+      <label for="sal-horas">Horas a la semana: <b data-s="horasv">40</b></label>
+      <input id="sal-horas" data-s="horas" type="range" min="10" max="40" step="1" value="40">
+      <span class="hint">Para la estimación por oficio (proporcional a 40 horas).</span>
+    </div>
+    <div class="ctrl">
+      <span class="lbl" id="sal-modo-l">¿Qué salario uso?</span>
+      <div class="seg" role="group" aria-labelledby="sal-modo-l" data-s="modo">
+        <button type="button" data-v="oficio" aria-pressed="true">El de mi oficio</button><button type="button" data-v="bruto" aria-pressed="false">Escribo el bruto</button><button type="button" data-v="neto" aria-pressed="false">Escribo el neto</button>
+      </div>
+      <div class="sal" data-s="manual" hidden><input id="sal-manual" data-s="importe" type="number" inputmode="numeric" min="0" step="100" aria-label="Importe"><span data-s="unidad">€ brutos al año</span></div>
+    </div>
+    <div class="ctrl">
+      <label for="sal-ano">Comparar con el año</label>
+      <select id="sal-ano" data-s="ano"></select>
+      <label for="sal-antes" class="sub-l">Lo que ganabas ese año (bruto anual, opcional)</label>
+      <div class="sal"><input id="sal-antes" data-s="antes" type="number" inputmode="numeric" min="0" step="100" placeholder="Opcional"><span>€</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="res" data-s="res" aria-live="polite"></div>
+
+<h2>Precios y salarios desde <span data-s="anot"></span></h2>
+<div class="panel">
+  <div class="chartbox" data-s="chart"></div>
+  <div class="legend" data-s="legend"></div>
+  <p class="cap" data-s="chartcap"></p>
+  <details><summary>Ver como tabla</summary><div class="tw" data-s="tabla"></div></details>
+</div>
+
+<h2>En qué lo notas</h2>
+<div class="imp">
+  <article class="card"><h3>La compra</h3>
+    <label class="mini">Gasto en comida al mes <span class="sal"><input data-s="comida" type="number" inputmode="numeric" min="0" step="10" value="400" aria-label="Gasto en comida al mes"><span>€</span></span></label>
+    <div data-s="comidar"></div></article>
+  <article class="card"><h3>Luz, gas y agua</h3>
+    <label class="mini">Gasto en suministros al mes <span class="sal"><input data-s="sumi" type="number" inputmode="numeric" min="0" step="10" value="120" aria-label="Gasto en suministros al mes"><span>€</span></span></label>
+    <div data-s="sumir"></div></article>
+  <article class="card"><h3>Tus ahorros</h3>
+    <label class="mini">Dinero sin rentabilidad <span class="sal"><input data-s="ahorro" type="number" inputmode="numeric" min="0" step="500" value="10000" aria-label="Ahorro sin rentabilidad"><span>€</span></span></label>
+    <div data-s="ahorror"></div></article>
+  <article class="card"><h3>Hipoteca variable</h3>
+    <div class="hip">
+      <label class="mini">Capital pendiente <span class="sal"><input data-s="capital" type="number" inputmode="numeric" min="0" step="1000" value="150000"><span>€</span></span></label>
+      <label class="mini">Años que quedan <span class="sal"><input data-s="plazo" type="number" inputmode="numeric" min="1" max="40" step="1" value="25"><span>años</span></span></label>
+      <label class="mini">Diferencial <span class="sal"><input data-s="dif" type="number" inputmode="decimal" min="0" max="5" step="0.05" value="0.75"><span>%</span></span></label>
+    </div>
+    <div data-s="hipr"></div></article>
+</div>
+<p class="nota-p">Las cifras de gasto son ejemplos: cambia cada una por la tuya. Lo que suben los precios de cada grupo es la tasa interanual del INE; tu inflación real depende de en qué gastas.</p>
+
+<h2>A qué equivale tu sueldo en vivienda</h2>
+<div class="tw"><table data-s="viv"></table></div>
+<p class="nota-p">Valor de tasación de la vivienda libre del Ministerio de Vivienda: suele quedar por debajo del precio que se pide en los anuncios. El neto anual es tu sueldo neto de un año entero, sin gastar nada.</p>
+
+<h2>Cómo se calcula</h2>
+<ul class="lst">
+  <li><b>Salario de tu oficio.</b> Media de la ganancia bruta anual de tu grupo de ocupación en 2024 (INE), multiplicada por tus horas entre 40. La media del grupo mezcla jornadas completas y parciales, antigüedades y regiones: es una referencia, no tu sueldo.</li>
+  <li><b>Neto.</b> Se calcula con el modelo del IRPF de 2026 de la calculadora de Pyxis: salario de un solo pagador, sin hijos, cotización del trabajador del 6,5 % y la mitad autonómica igual que la estatal. Al mes, en 12 pagas.</li>
+  <li><b>Inflación.</b> IPC armonizado de Eurostat: media de cada año hasta 2025. Para 2026 se usa la media de las tasas interanuales de enero a noviembre (cálculo propio; la cifra oficial del año sale en enero).</li>
+  <li><b>Poder de compra.</b> Si escribes lo que ganabas, se compara tu subida con la de los precios. Si no, se compara con el salario neto de un trabajador medio (Eurostat), que llega hasta 2025.</li>
+  <li><b>Hipoteca.</b> Cuota de un préstamo francés con el euríbor a un año de hace doce meses y el de ahora, más tu diferencial, para el capital y los años que quedan. Tu banco aplica el euríbor del mes que diga tu contrato.</li>
+  <li>Es una herramienta para entender, no un consejo financiero.</li>
+</ul>
+
+<h2>Fuentes</h2>
+<ul class="lst fuentes" data-s="fuentes"></ul>
+<p class="act" data-s="act"></p>
+</div>
+<p class="act">Parte de <b>Pyxis</b>, un proyecto de código abierto: <a href="https://github.com/Ulf3xxx/pyxis/tree/main/web/salario-inflacion" target="_blank" rel="noopener">código y datos</a>.</p>
+</div>
+<script>
+const SAL_DATOS={"actualizado":"2026-12-10","grupos":{"T":["Media de todas las ocupaciones",29540.26],"A":["Directores y gerentes",63865.45],"B":["Profesionales de la salud y la enseñanza",40554.53],"C":["Otros técnicos y profesionales científicos e intelectuales",45513.91],"D":["Técnicos y profesionales de apoyo",34917.46],"E":["Empleados de oficina que no atienden al público",29918.88],"F":["Empleados de oficina que atienden al público",23138.15],"G":["Trabajadores de restauración y comercio",18918.65],"H":["Trabajadores de servicios de salud y cuidado de personas",19479.94],"I":["Trabajadores de protección y seguridad",35621.47],"J":["Trabajadores cualificados agrícolas, ganaderos, forestales y pesqueros",26045.04],"K":["Trabajadores cualificados de la construcción",24445.11],"L":["Trabajadores cualificados de la industria manufacturera",27531.44],"M":["Operadores de instalaciones y maquinaria fijas, y montadores",30835.88],"N":["Conductores y operadores de maquinaria móvil",24741.48],"O":["Trabajadores no cualificados en servicios",16062.57],"P":["Peones de la agricultura, pesca, construcción e industria",22030.03]},"grupos_fuente":["INE, Encuesta Anual de Estructura Salarial 2024 (ganancia media anual por grupo de ocupación de la CNO-11)","https://ine.es/dyngs/Prensa/es/EAES2024.htm"],"oficios":[["Director o gerente de empresa","A"],["Director de hotel o restaurante","A"],["Director de departamento (finanzas, ventas, recursos humanos…)","A"],["Director de centro educativo o sanitario","A"],["Médico","B"],["Enfermero","B"],["Farmacéutico","B"],["Fisioterapeuta","B"],["Psicólogo clínico","B"],["Dentista","B"],["Veterinario","B"],["Profesor de universidad","B"],["Profesor de secundaria o FP","B"],["Maestro de primaria o infantil","B"],["Educador social","C"],["Ingeniero","C"],["Arquitecto","C"],["Informático, programador o analista","C"],["Abogado","C"],["Economista o auditor","C"],["Periodista","C"],["Investigador o científico","C"],["Diseñador gráfico o web","C"],["Trabajador social","C"],["Traductor","C"],["Bibliotecario o archivero","C"],["Técnico de laboratorio","D"],["Técnico informático o de soporte","D"],["Delineante","D"],["Técnico en prevención de riesgos","D"],["Técnico de comercio o comercial","D"],["Agente inmobiliario","D"],["Técnico superior sanitario (radiología, laboratorio…)","D"],["Técnico en actividades deportivas","D"],["Administrativo","E"],["Contable o auxiliar contable","E"],["Auxiliar de oficina","E"],["Empleado de logística o almacén (administrativo)","E"],["Recepcionista","F"],["Teleoperador","F"],["Cajero de banco o de oficina","F"],["Empleado de agencia de viajes","F"],["Camarero","G"],["Cocinero","G"],["Dependiente o vendedor de tienda","G"],["Cajero de supermercado","G"],["Peluquero o esteticista","G"],["Técnico en cuidados de enfermería (TCAE)","H"],["Auxiliar de geriatría o cuidador","H"],["Cuidador de niños","H"],["Auxiliar de ayuda a domicilio","H"],["Policía","I"],["Bombero","I"],["Vigilante de seguridad","I"],["Agricultor o ganadero cualificado","J"],["Jardinero","J"],["Pescador","J"],["Albañil","K"],["Electricista de la construcción","K"],["Fontanero","K"],["Pintor","K"],["Carpintero de obra","K"],["Mecánico de vehículos","L"],["Soldador","L"],["Electricista o electrónico de mantenimiento","L"],["Panadero o pastelero","L"],["Carnicero o pescadero (elaboración)","L"],["Operador de máquinas en fábrica","M"],["Montador en cadena","M"],["Conductor de camión","N"],["Conductor de autobús","N"],["Taxista o conductor de VTC","N"],["Repartidor con vehículo","N"],["Carretillero","N"],["Limpiador","O"],["Empleado del hogar","O"],["Ayudante de cocina","O"],["Repartidor a pie o en bicicleta","O"],["Reponedor","O"],["Peón agrícola","P"],["Peón de la construcción","P"],["Peón de industria o de almacén","P"]],"ipca_anual":{"2015":-0.6,"2016":-0.3,"2017":2.0,"2018":1.7,"2019":0.8,"2020":-0.3,"2021":3.0,"2022":8.3,"2023":3.4,"2024":2.9,"2025":2.7},"ipca_anual_fuente":["Eurostat, IPC armonizado de España, tasa media anual (prc_hicp_aind)","https://ec.europa.eu/eurostat/databrowser/view/prc_hicp_aind/default/table"],"ipca_2026":{"meses":[2.4,2.5,3.4,3.5,3.6,3.6,3.9,4.6,5.0,4.9,4.1],"hasta":"noviembre","nota":"tasas interanuales de enero a octubre (Eurostat) y avance de noviembre (INE)","fuente":["INE, indicador adelantado del IPC y del IPCA de noviembre de 2026","https://ine.es/dyngs/Prensa/adIPC1126.pdf"]},"salario_neto_medio":{"2015":20844.9,"2016":20827.5,"2017":20948.7,"2018":21198.4,"2019":21481.8,"2020":20632.8,"2021":21668.5,"2022":22577.6,"2023":23597.1,"2024":26351.0,"2025":27040.7},"salario_neto_fuente":["Eurostat, salario neto anual de un trabajador medio soltero y sin hijos (earn_nt_net)","https://ec.europa.eu/eurostat/databrowser/view/earn_nt_net/default/table"],"grupos_ipc":{"mes":"octubre de 2026","general":4.9,"alimentos":2.4,"vivienda":7.6,"fuente":["INE, IPC de octubre de 2026","https://ine.es/dyngs/Prensa/IPC1026.pdf"]},"ipc_ultimo":{"valor":4.1,"mes":"noviembre de 2026 (avance)","fuente":["INE, indicador adelantado del IPC de noviembre de 2026","https://ine.es/dyngs/Prensa/adIPC1126.pdf"]},"euribor":{"ahora":3.314,"ahora_mes":"noviembre de 2026","antes":2.217,"antes_mes":"noviembre de 2025","fuente":["Banco de España, euríbor a un año de noviembre de 2026","https://www.bde.es/f/webbe/GAP/Secciones/SalaPrensa/NotasInformativas/26/presbe2026-115.pdf"]},"vivienda":[["España",2355.0,"segundo trimestre de 2026",["Ministerio de Vivienda, valor tasado de la vivienda libre (según CaixaBank Research)","https://www.caixabankresearch.com/es/publicaciones/notas-breves-actualidad-economica-y-financiera/espana/precio-vivienda-modera"]],["Provincia de Madrid",4089.6,"segundo trimestre de 2026",["Ministerio de Vivienda, valor tasado por provincias (según Bankinter)","https://www.bankinter.com/blog/economia/precio-vivienda-provincias-segundo-trimestre-2026"]],["Provincia de Barcelona",3207.7,"primer trimestre de 2026",["Ministerio de Vivienda, valor tasado por provincias (según El Cronista)","https://www.cronista.com/espana/economia-finanzas/confirmado-estas-son-las-5-provincias-mas-caras-para-comprar-una-vivienda-en-espana-madrid-supera-los-4000-euros-por-metro-cuadrado/"]]]};
+// Modelo del IRPF 2026 de un asalariado y de las propuestas de los programas del 29N.
+// Lo usan la página (index.html, que lo incrusta) y las pruebas (prueba.mjs).
+const IRPF = (() => {
+  const TRAMOS = [[12450, 9.5], [20200, 12], [35200, 15], [60000, 18.5], [300000, 22.5], [Infinity, 24.5]]; // escala estatal 2026
+  const BASE_MAX = 5101.20 * 12;   // base máxima de cotización 2026, anual
+  const COTIZ = 0.065;             // trabajador: 4,70 contingencias comunes + 1,55 desempleo + 0,10 FP + 0,15 MEI
+  const SMI = 17094;               // SMI 2026 en cómputo anual
+  const MIN_PERSONAL = 5550;
+  const MIN_DESC = [2400, 2700, 4000, 4500]; // 1.º, 2.º, 3.º y 4.º o más hijos
+
+  function escala(base, f = 1) {   // f multiplica los límites de los tramos (deflactación)
+    let cuota = 0, desde = 0;
+    for (const [hasta, tipo] of TRAMOS) {
+      const h = hasta * f;
+      if (base > desde) cuota += (Math.min(base, h) - desde) * tipo / 100;
+      if (base <= h) break;
+      desde = h;
+    }
+    return cuota;
+  }
+  function minimo(hijos) {
+    let m = MIN_PERSONAL;
+    for (let i = 0; i < hijos; i++) m += MIN_DESC[Math.min(i, 3)];
+    return m;
+  }
+  function reduccionTrabajo(rn) { // art. 20 LIRPF, vigente desde 2024
+    let r = 0;
+    if (rn <= 14852) r = 7302;
+    else if (rn <= 17673.52) r = 7302 - 1.75 * (rn - 14852);
+    else if (rn < 19747.5) r = 2364.34 - 1.14 * (rn - 17673.52);
+    return Math.max(0, Math.min(r, rn));
+  }
+  function deduccionSMI(bruto) {  // deducción por rendimientos del trabajo 2026
+    if (bruto <= SMI) return 590.89;
+    if (bruto < 20048.45) return Math.max(0, 590.89 - 0.2 * (bruto - SMI));
+    return 0;
+  }
+  function bases(bruto) {
+    const ss = COTIZ * Math.min(bruto, BASE_MAX);
+    const rn = Math.max(0, bruto - ss - 2000);
+    const red = reduccionTrabajo(rn);
+    return { ss, rn, red, bl: rn - red };
+  }
+  // Cuota de una de las dos mitades (estatal o autonómica) con la escala general
+  const mitad = (bl, min, f = 1) => Math.max(0, escala(bl, f) - escala(Math.min(bl, min), f));
+  const neta = (cuota, bruto) => Math.max(0, cuota - Math.min(cuota, deduccionSMI(bruto)));
+
+  // Cada escenario devuelve el IRPF anual (cuota líquida) de un salario bruto anual.
+  const ESCENARIOS = {
+    actual(bruto, o) {
+      const b = bases(bruto), m = minimo(o.hijos);
+      return neta(2 * mitad(b.bl, m), bruto);
+    },
+    pp(bruto, o) { // deflactación de la tarifa (o.deflacta, en tanto por uno) y reducción para jóvenes (o.joven)
+      const b = bases(bruto), m = minimo(o.hijos), f = 1 + (o.deflacta || 0);
+      return neta(2 * mitad(b.bl, m, f), bruto) * (1 - (o.joven || 0));
+    },
+    vox(bruto, o) { // propuesta descrita por su portavoz económico (octubre de 2026): todo el IRPF
+      const b = bases(bruto), h = o.hijos;
+      const t1 = Math.max(0, 15 - 4 * h), t2 = Math.max(0, 25 - 4 * h); // 4 puntos menos por hijo
+      return neta((t1 * Math.max(0, Math.min(b.bl, 70000) - 22000) + t2 * Math.max(0, b.bl - 70000)) / 100, bruto);
+    },
+    fa(bruto, o) { // tipo marginal máximo del 52 % desde 300.000 € (el resto de cambios no está cuantificado)
+      const b = bases(bruto), m = minimo(o.hijos);
+      return neta(2 * mitad(b.bl, m) + 0.05 * Math.max(0, b.bl - 300000), bruto);
+    },
+  };
+  function calcular(bruto, o) {
+    const b = bases(bruto), res = {};
+    for (const [k, f] of Object.entries(ESCENARIOS)) {
+      const irpf = f(bruto, o);
+      res[k] = { irpf, tipo: bruto > 0 ? irpf / bruto : 0, neto: bruto - b.ss - irpf };
+    }
+    return { cotizacion: b.ss, base: b.bl, res };
+  }
+  return { calcular, bases, escala, minimo, deduccionSMI, SMI, BASE_MAX };
+})();
+if (typeof module !== "undefined") module.exports = IRPF;
+
+// Tu salario y la inflación. Lo usan la página suelta y la vista integrada en Pyxis.
+// montarSalario(raiz, datos): raiz es el <div class="pyx-sal">. Necesita el modelo IRPF de la calculadora.
+function montarSalario(raiz, D){
+  const q=k=>raiz.querySelector('[data-s="'+k+'"]');
+  const n0=v=>Math.round(v).toLocaleString("es-ES",{useGrouping:"always"});
+  const eur=v=>n0(v)+" €";
+  const pc=(v,d=1)=>(v>0?"+":v<0?"−":"")+Math.abs(v*100).toLocaleString("es-ES",{minimumFractionDigits:d,maximumFractionDigits:d})+" %";
+  const pa=(v,d=1)=>Math.abs(v*100).toLocaleString("es-ES",{minimumFractionDigits:d,maximumFractionDigits:d})+" %";
+  const pp=(v,d=1)=>v.toLocaleString("es-ES",{minimumFractionDigits:d,maximumFractionDigits:d})+" %";
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const lk=f=>'<a href="'+esc(f[1])+'" target="_blank" rel="noopener">'+esc(f[0])+'</a>';
+
+  // Nivel de precios por año (2014 = 100) y 2026 estimado
+  const P={2014:100}; let y=2014;
+  Object.keys(D.ipca_anual).sort().forEach(a=>{ P[a]=P[y]*(1+D.ipca_anual[a]/100); y=a; });
+  const m26=D.ipca_2026.meses.reduce((s,v)=>s+v,0)/D.ipca_2026.meses.length;
+  P[2026]=P[2025]*(1+m26/100);
+  const ANOS=Object.keys(D.ipca_anual).map(Number).filter(a=>a<=2025);
+  const SN=D.salario_neto_medio;
+
+  const neto=b=>IRPF.calcular(Math.max(0,b),{hijos:0,joven:0,deflacta:0}).res.actual.neto;
+  function brutoDeNeto(nA){ let lo=0,hi=Math.max(20000,nA*3); for(let i=0;i<60;i++){ const m=(lo+hi)/2; if(neto(m)<nA) lo=m; else hi=m; } return (lo+hi)/2; }
+
+  // Controles
+  const G=D.grupos, sel=q("grupo"), dl=q("oficios"), of=q("oficio");
+  sel.innerHTML=Object.entries(G).map(([k,[n]])=>'<option value="'+k+'">'+esc(n)+'</option>').join("");
+  dl.innerHTML=D.oficios.map(([n])=>'<option value="'+esc(n)+'">').join("");
+  q("ano").innerHTML=ANOS.slice().reverse().map(a=>'<option'+(a===2019?' selected':'')+'>'+a+'</option>').join("");
+  const st={modo:"oficio",grupo:"T",horas:40};
+  of.addEventListener("input",()=>{ const o=D.oficios.find(([n])=>n.toLowerCase()===of.value.trim().toLowerCase()); if(o){ st.grupo=o[1]; sel.value=o[1]; todo(); } });
+  sel.addEventListener("change",()=>{ st.grupo=sel.value; of.value=""; todo(); });
+  q("horas").addEventListener("input",e=>{ st.horas=+e.target.value; q("horasv").textContent=e.target.value; todo(); });
+  raiz.querySelectorAll('[data-s="modo"] button').forEach(b=>b.addEventListener("click",()=>{
+    st.modo=b.dataset.v; raiz.querySelectorAll('[data-s="modo"] button').forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+    q("manual").hidden=st.modo==="oficio"; q("unidad").textContent=st.modo==="neto"?"€ netos al mes":"€ brutos al año";
+    const imp=q("importe"); if(!imp.value){ const b0=G[st.grupo][1]*st.horas/40; imp.value=st.modo==="neto"?Math.round(neto(b0)/12/10)*10:Math.round(b0/100)*100; }
+    todo(); }));
+  ["importe","ano","antes","comida","sumi","ahorro","capital","plazo","dif"].forEach(k=>q(k).addEventListener("input",todo));
+
+  function cuota(C,tAnual,anos){ const i=tAnual/1200, n=anos*12; return i===0?C/n:C*i/(1-Math.pow(1+i,-n)); }
+
+  const X0=2015, X1=2026;
+  function grafica(a0, propio){
+    const box=q("chart"); const W=Math.max(300,Math.round(box.clientWidth||700)), m=W<560, H=m?260:320, L=m?40:48, R=m?40:112, T=18, B=H-34;
+    const pr=[], sa=[]; for(let a=a0;a<=2026;a++){ pr.push([a,P[a]/P[a0]*100]); if(SN[a]&&SN[a0]) sa.push([a,SN[a]/SN[a0]*100]); }
+    const series=[["Precios (IPC armonizado)","--s-precios",pr,a=>a===2026?"2026 (estimado)":String(a)],["Salario neto medio","--s-medio",sa,a=>String(a)]];
+    if(propio) series.push(["Tu salario","--s-tuyo",propio,a=>String(a)]);
+    const vals=series.flatMap(s=>s[2].map(p=>p[1])); let lo=Math.floor(Math.min(95,...vals)/5)*5, hi=Math.ceil(Math.max(...vals)/5)*5;
+    const X=a=>L+(a-a0)/Math.max(1,2026-a0)*(W-L-R), Y=v=>B-(v-lo)/(hi-lo)*(B-T);
+    let o='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Evolución de los precios y de los salarios desde '+a0+', con '+a0+' igual a 100. Los datos están en la tabla." font-family="IBM Plex Mono, ui-monospace, monospace">';
+    const paso=hi-lo>40?10:5;
+    for(let v=lo;v<=hi;v+=paso){ const yy=Y(v).toFixed(1); o+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+yy+'" y2="'+yy+'" stroke="var(--grid)"/><text x="'+(L-8)+'" y="'+(+yy+4)+'" font-size="12" fill="var(--muted)" text-anchor="end">'+v+'</text>'; }
+    const cada=(2026-a0)>6&&m?2:1;
+    for(let a=a0;a<=2026;a+=cada){ const xx=X(a).toFixed(1); o+='<text x="'+xx+'" y="'+(B+20)+'" font-size="12" fill="var(--muted)" text-anchor="middle">'+(m?"’"+String(a).slice(2):a)+'</text>'; }
+    o+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+B+'" y2="'+B+'" stroke="var(--muted)"/>';
+    const ends=[];
+    series.forEach(([n,c,pts],i)=>{ if(pts.length<2) return;
+      o+='<path d="'+pts.map((p,j)=>(j?"L":"M")+X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)).join(" ")+'" fill="none" stroke="var('+c+')" stroke-width="2" stroke-linejoin="round"'+(i===0?' stroke-dasharray="6 4"':'')+'/>';
+      pts.forEach(p=>{ o+='<circle cx="'+X(p[0]).toFixed(1)+'" cy="'+Y(p[1]).toFixed(1)+'" r="3" fill="var('+c+')" stroke="var(--paper)" stroke-width="1"/>'; });
+      const u=pts[pts.length-1]; ends.push([n,c,X(u[0]),Y(u[1]),u[1]]); });
+    ends.sort((a,b)=>a[3]-b[3]); for(let i=1;i<ends.length;i++) if(ends[i][3]-ends[i-1][3]<15) ends[i][3]=ends[i-1][3]+15;
+    ends.forEach(([n,c,xx,yy,v])=>{ o+='<text x="'+(W-R+8)+'" y="'+(yy+4).toFixed(1)+'" font-size="12" fill="var(--ink)">'+n0(v)+(m?'':' · '+(n.startsWith("Precios")?"precios":n.startsWith("Tu")?"tú":"medio"))+'</text>'; });
+    o+='<line class="cx" y1="'+T+'" y2="'+B+'" stroke="var(--ink)" stroke-opacity=".35" visibility="hidden"/><rect class="hit" x="'+L+'" y="'+T+'" width="'+(W-L-R)+'" height="'+(B-T)+'" fill="transparent"/></svg><div class="tip" hidden></div>';
+    box.innerHTML=o;
+    const svg=box.querySelector("svg"), tip=box.querySelector(".tip"), cx=svg.querySelector(".cx");
+    function mv(ev){ const r=svg.getBoundingClientRect(), xv=(ev.clientX-r.left)/r.width*W; const a=Math.min(2026,Math.max(a0,Math.round(a0+(xv-L)/(W-L-R)*(2026-a0))));
+      const px=X(a); cx.setAttribute("x1",px); cx.setAttribute("x2",px); cx.setAttribute("visibility","visible");
+      tip.innerHTML='<b>'+(a===2026?"2026 (estimado)":a)+'</b>'+series.map(([n,c,pts])=>{ const p=pts.find(z=>z[0]===a); return p?'<br><i style="background:var('+c+')"></i>'+esc(n)+': '+n0(p[1]):""; }).join("");
+      tip.hidden=false; const tw=tip.offsetWidth/2+4, x=px/W*r.width; tip.style.left=Math.min(Math.max(x,tw),box.clientWidth-tw)+"px"; tip.style.top="6px"; }
+    const hit=svg.querySelector(".hit"); hit.addEventListener("pointermove",mv); hit.addEventListener("pointerdown",mv);
+    hit.addEventListener("pointerleave",()=>{ tip.hidden=true; cx.setAttribute("visibility","hidden"); });
+    q("legend").innerHTML=series.map(([n,c],i)=>'<span><i style="background:'+(i===0?'repeating-linear-gradient(90deg,var('+c+') 0 6px,transparent 6px 10px)':'var('+c+')')+'"></i>'+esc(n)+'</span>').join("");
+    q("tabla").innerHTML='<table><thead><tr><th>Año</th>'+series.map(([n])=>'<th>'+esc(n)+'</th>').join("")+'</tr></thead><tbody>'+pr.map(([a])=>'<tr><td>'+(a===2026?"2026 (estimado)":a)+'</td>'+series.map(([,,pts])=>{ const p=pts.find(z=>z[0]===a); return '<td>'+(p?n0(p[1]):"—")+'</td>'; }).join("")+'</tr>').join("")+'</tbody></table>';
+  }
+
+  let raf=0; function todo(){ cancelAnimationFrame(raf); raf=requestAnimationFrame(pinta); }
+  let ultA0=null, ultProp=null;
+  function pinta(){
+    const g=G[st.grupo]; let bruto;
+    const imp=+q("importe").value||0;
+    if(st.modo==="oficio") bruto=g[1]*st.horas/40;
+    else if(st.modo==="bruto") bruto=imp;
+    else bruto=brutoDeNeto(imp*12);
+    const nA=neto(bruto), nM=nA/12;
+    const a0=+q("ano").value, infl=P[2026]/P[a0]-1;
+    const antes=+q("antes").value||0;
+    let real, realTxt, propio=null;
+    if(antes>0){ 
+      real=(bruto/antes)/(P[2026]/P[a0])-1; propio=[[a0,100],[2026,bruto/antes*100]];
+      realTxt='Tu bruto ha '+(bruto>=antes?'subido':'bajado')+' un '+pa(bruto/antes-1)+' desde '+a0+' y los precios han subido un '+pa(infl)+'. En poder de compra, '+(real>=0?'has <b>ganado un '+pa(real)+'</b>':'has <b>perdido un '+pa(real)+'</b>')+': unos '+eur(Math.abs(real)*bruto/(1+real))+' brutos al año a precios de hoy.';
+    } else {
+      const ref=SN[2025]/SN[a0]-1, refR=(SN[2025]/SN[a0])/(P[2025]/P[a0])-1;
+      realTxt='Sin tu sueldo de '+a0+' no se puede saber si has ganado o perdido. Como referencia, el salario neto de un trabajador medio '+(ref>=0?'subió':'bajó')+' un '+pa(ref)+' entre '+a0+' y 2025, y los precios subieron un '+pa(P[2025]/P[a0]-1)+': '+(refR>=0?'una ganancia':'una pérdida')+' de poder de compra del '+pa(refR)+'. Escribe lo que ganabas para ver tu caso.';
+    }
+    const mismo=nA/(1+infl);
+    q("res").innerHTML=
+      '<article class="card big1"><h3>Tu salario</h3><div class="big">'+eur(nM)+'<span> netos al mes</span></div><p>'+eur(bruto)+' brutos al año'+(st.modo==="oficio"?(st.grupo==="T"?' · media de todas las ocupaciones':' · media de «'+esc(g[0].toLowerCase())+'»')+(st.horas<40?' a '+st.horas+' h':''):'')+'. Con el IRPF de 2026, sin hijos, en 12 pagas.</p></article>'
+      +'<article class="card"><h3>Precios desde '+a0+'</h3><div class="big">'+pc(infl)+'</div><p>Lo que costaba 100 € en '+a0+' cuesta hoy unos '+eur(100*(1+infl))+'. Tu neto anual de hoy compraría lo que '+eur(mismo)+' en '+a0+'.</p></article>'
+      +'<article class="card"><h3>Poder de compra</h3><p class="txt">'+realTxt+'</p></article>';
+    q("anot").textContent=a0;
+    q("chartcap").textContent=a0+" = 100. Precios: IPC armonizado, media anual; 2026 estimado con los meses de enero a "+D.ipca_2026.hasta+". Salario neto medio de Eurostat hasta 2025."+(propio?" Tu salario: los dos importes que has escrito, en bruto.":"");
+    const k=a0+"|"+(propio?propio[1][1].toFixed(2):"");
+    if(k!==ultA0){ ultA0=k; grafica(a0,propio); }
+
+    const GI=D.grupos_ipc, com=+q("comida").value||0, sum=+q("sumi").value||0, aho=+q("ahorro").value||0;
+    q("comidar").innerHTML='<div class="mid">+'+eur(com*12*GI.alimentos/100)+' al año</div><p>Los alimentos y bebidas sin alcohol cuestan un '+pp(GI.alimentos)+' más que hace un año ('+esc(GI.mes)+').</p>';
+    q("sumir").innerHTML='<div class="mid">+'+eur(sum*12*GI.vivienda/100)+' al año</div><p>El grupo de vivienda (luz, gas, agua y alquiler) sube un '+pp(GI.vivienda)+' interanual ('+esc(GI.mes)+').</p>';
+    const u=D.ipc_ultimo.valor/100;
+    q("ahorror").innerHTML='<div class="mid">−'+eur(aho*(1-1/(1+u)))+' en un año</div><p>Con precios un '+pp(D.ipc_ultimo.valor)+' más altos ('+esc(D.ipc_ultimo.mes)+'), '+eur(aho)+' compran lo que '+eur(aho/(1+u))+' hace un año. Desde '+a0+' habrían perdido '+eur(aho*(1-1/(1+infl)))+' de poder de compra.</p>';
+    const C=+q("capital").value||0, n=+q("plazo").value||0, dif=+q("dif").value||0, E=D.euribor;
+    if(C>0&&n>0){ const c0=cuota(C,E.antes+dif,n), c1=cuota(C,E.ahora+dif,n), d=c1-c0;
+      q("hipr").innerHTML='<div class="mid">'+(d>=0?"+":"−")+eur(Math.abs(d))+' al mes</div><p>Cuota de '+eur(c1)+' con el euríbor de '+esc(E.ahora_mes)+' ('+pp(E.ahora,3)+') frente a '+eur(c0)+' con el de '+esc(E.antes_mes)+' ('+pp(E.antes,3)+'). Es el '+pp(c1/nM*100,0)+' de tu neto mensual.</p>'; }
+    else q("hipr").innerHTML='<p>Escribe el capital y los años que quedan.</p>';
+
+    q("viv").innerHTML='<thead><tr><th>Dónde</th><th>€/m²</th><th>m² por un año de neto</th><th>Años de neto para 80 m²</th></tr></thead><tbody>'+D.vivienda.map(([d,v,t])=>'<tr><td>'+esc(d)+'<span class="sub">'+esc(t)+'</span></td><td>'+n0(v)+'</td><td>'+(nA/v).toLocaleString("es-ES",{maximumFractionDigits:1})+'</td><td>'+(80*v/nA).toLocaleString("es-ES",{maximumFractionDigits:1})+'</td></tr>').join("")+'</tbody>';
+  }
+
+  const F=[D.grupos_fuente,D.ipca_anual_fuente,D.ipca_2026.fuente,D.salario_neto_fuente,D.grupos_ipc.fuente,D.euribor.fuente,...D.vivienda.map(v=>v[3])];
+  q("fuentes").innerHTML=F.map(f=>'<li>'+lk(f)+'</li>').join("");
+  q("act").textContent="Datos revisados el "+D.actualizado.split("-").reverse().join("/")+". Cálculos propios de Pyxis con datos oficiales; no es un consejo financiero.";
+
+  pinta();
+  const box=q("chart"); let rw=box.clientWidth;
+  const ro=new ResizeObserver(()=>{ if(!raiz.isConnected){ ro.disconnect(); return; } if(box.clientWidth!==rw){ rw=box.clientWidth; ultA0=null; pinta(); } });
+  ro.observe(box);
+}
+if (typeof module !== "undefined") module.exports = montarSalario;
+
+montarSalario(document.querySelector(".pyx-sal"),SAL_DATOS);
+</script>

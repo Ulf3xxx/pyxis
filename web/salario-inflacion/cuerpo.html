@@ -1,0 +1,86 @@
+<div class="pyx-sal">
+<header>
+  <div class="kicker">Pyxis · Herramientas · Salario e inflación</div>
+  <h1>Tu salario y la inflación</h1>
+  <p class="lede">Elige tu oficio o escribe tu sueldo y mira cuánto han subido los precios desde el año que elijas, si tu salario ha ganado o perdido poder de compra y en qué notas la inflación: la compra, los ahorros, la hipoteca y la vivienda.</p>
+</header>
+
+<section class="panel" aria-label="Tus datos">
+  <div class="ctrls">
+    <div class="ctrl ancho">
+      <label for="sal-oficio">Tu oficio</label>
+      <input id="sal-oficio" data-s="oficio" list="sal-oficios" placeholder="Escribe: enfermero, camarero, albañil…" autocomplete="off">
+      <datalist id="sal-oficios" data-s="oficios"></datalist>
+      <select data-s="grupo" aria-label="Grupo de ocupación"></select>
+      <span class="hint">El salario de referencia es la media de tu grupo de ocupación (INE, 2024), no el de tu oficio exacto.</span>
+    </div>
+    <div class="ctrl">
+      <label for="sal-horas">Horas a la semana: <b data-s="horasv">40</b></label>
+      <input id="sal-horas" data-s="horas" type="range" min="10" max="40" step="1" value="40">
+      <span class="hint">Para la estimación por oficio (proporcional a 40 horas).</span>
+    </div>
+    <div class="ctrl">
+      <span class="lbl" id="sal-modo-l">¿Qué salario uso?</span>
+      <div class="seg" role="group" aria-labelledby="sal-modo-l" data-s="modo">
+        <button type="button" data-v="oficio" aria-pressed="true">El de mi oficio</button><button type="button" data-v="bruto" aria-pressed="false">Escribo el bruto</button><button type="button" data-v="neto" aria-pressed="false">Escribo el neto</button>
+      </div>
+      <div class="sal" data-s="manual" hidden><input id="sal-manual" data-s="importe" type="number" inputmode="numeric" min="0" step="100" aria-label="Importe"><span data-s="unidad">€ brutos al año</span></div>
+    </div>
+    <div class="ctrl">
+      <label for="sal-ano">Comparar con el año</label>
+      <select id="sal-ano" data-s="ano"></select>
+      <label for="sal-antes" class="sub-l">Lo que ganabas ese año (bruto anual, opcional)</label>
+      <div class="sal"><input id="sal-antes" data-s="antes" type="number" inputmode="numeric" min="0" step="100" placeholder="Opcional"><span>€</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="res" data-s="res" aria-live="polite"></div>
+
+<h2>Precios y salarios desde <span data-s="anot"></span></h2>
+<div class="panel">
+  <div class="chartbox" data-s="chart"></div>
+  <div class="legend" data-s="legend"></div>
+  <p class="cap" data-s="chartcap"></p>
+  <details><summary>Ver como tabla</summary><div class="tw" data-s="tabla"></div></details>
+</div>
+
+<h2>En qué lo notas</h2>
+<div class="imp">
+  <article class="card"><h3>La compra</h3>
+    <label class="mini">Gasto en comida al mes <span class="sal"><input data-s="comida" type="number" inputmode="numeric" min="0" step="10" value="400" aria-label="Gasto en comida al mes"><span>€</span></span></label>
+    <div data-s="comidar"></div></article>
+  <article class="card"><h3>Luz, gas y agua</h3>
+    <label class="mini">Gasto en suministros al mes <span class="sal"><input data-s="sumi" type="number" inputmode="numeric" min="0" step="10" value="120" aria-label="Gasto en suministros al mes"><span>€</span></span></label>
+    <div data-s="sumir"></div></article>
+  <article class="card"><h3>Tus ahorros</h3>
+    <label class="mini">Dinero sin rentabilidad <span class="sal"><input data-s="ahorro" type="number" inputmode="numeric" min="0" step="500" value="10000" aria-label="Ahorro sin rentabilidad"><span>€</span></span></label>
+    <div data-s="ahorror"></div></article>
+  <article class="card"><h3>Hipoteca variable</h3>
+    <div class="hip">
+      <label class="mini">Capital pendiente <span class="sal"><input data-s="capital" type="number" inputmode="numeric" min="0" step="1000" value="150000"><span>€</span></span></label>
+      <label class="mini">Años que quedan <span class="sal"><input data-s="plazo" type="number" inputmode="numeric" min="1" max="40" step="1" value="25"><span>años</span></span></label>
+      <label class="mini">Diferencial <span class="sal"><input data-s="dif" type="number" inputmode="decimal" min="0" max="5" step="0.05" value="0.75"><span>%</span></span></label>
+    </div>
+    <div data-s="hipr"></div></article>
+</div>
+<p class="nota-p">Las cifras de gasto son ejemplos: cambia cada una por la tuya. Lo que suben los precios de cada grupo es la tasa interanual del INE; tu inflación real depende de en qué gastas.</p>
+
+<h2>A qué equivale tu sueldo en vivienda</h2>
+<div class="tw"><table data-s="viv"></table></div>
+<p class="nota-p">Valor de tasación de la vivienda libre del Ministerio de Vivienda: suele quedar por debajo del precio que se pide en los anuncios. El neto anual es tu sueldo neto de un año entero, sin gastar nada.</p>
+
+<h2>Cómo se calcula</h2>
+<ul class="lst">
+  <li><b>Salario de tu oficio.</b> Media de la ganancia bruta anual de tu grupo de ocupación en 2024 (INE), multiplicada por tus horas entre 40. La media del grupo mezcla jornadas completas y parciales, antigüedades y regiones: es una referencia, no tu sueldo.</li>
+  <li><b>Neto.</b> Se calcula con el modelo del IRPF de 2026 de la calculadora de Pyxis: salario de un solo pagador, sin hijos, cotización del trabajador del 6,5 % y la mitad autonómica igual que la estatal. Al mes, en 12 pagas.</li>
+  <li><b>Inflación.</b> IPC armonizado de Eurostat: media de cada año hasta 2025. Para 2026 se usa la media de las tasas interanuales de enero a noviembre (cálculo propio; la cifra oficial del año sale en enero).</li>
+  <li><b>Poder de compra.</b> Si escribes lo que ganabas, se compara tu subida con la de los precios. Si no, se compara con el salario neto de un trabajador medio (Eurostat), que llega hasta 2025.</li>
+  <li><b>Hipoteca.</b> Cuota de un préstamo francés con el euríbor a un año de hace doce meses y el de ahora, más tu diferencial, para el capital y los años que quedan. Tu banco aplica el euríbor del mes que diga tu contrato.</li>
+  <li>Es una herramienta para entender, no un consejo financiero.</li>
+</ul>
+
+<h2>Fuentes</h2>
+<ul class="lst fuentes" data-s="fuentes"></ul>
+<p class="act" data-s="act"></p>
+</div>
