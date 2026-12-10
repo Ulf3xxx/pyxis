@@ -9,3 +9,5 @@ La página viva es un artefacto de Claude (necesita sesión porque lee la base d
 - `test.html`: banco de pruebas con datos de relleno.
 
 Cada herramienta vive una vez en `web/<herramienta>` y su `construir.py` genera la página suelta (`index.html`, para compartir sin sesión) y el componente que se incrusta aquí (`componente.css/html/js`).
+
+`pagina-viva.html` es una copia de la página publicada tal como está (incluidos los cambios hechos desde la propia página). Es la referencia: las piezas de arriba sirven para probar y reconstruir partes.

@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pyxis</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400;500&family=Audiowide&display=swap">
+<style>
+/* Layout: misma tipografía que las ediciones; buscador pegajoso, fichas por día y barra de espectro rojo-blanco-azul por noticia. El acento es verde para no confundirse con el rojo y el azul del espectro. */
+:root{
+  --bg:#f5f6f8; --paper:#ffffff; --ink:#16202c; --muted:#5b6676; --line:#d9dee6;
+  --accent:#2f5d50; --accent-soft:#e3efeb; --noon:#8a5a00; --noon-soft:#f6ecd6; --mark:#fff1b8;
+  --izq:#c62828; --centro:#ffffff; --dcha:#1f4fa3; --bar-edge:#c3cad4;
+  --display:"Archivo",system-ui,sans-serif; --body:"Source Serif 4",Georgia,serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f141b; --paper:#161d27; --ink:#e4e8ee; --muted:#9aa5b4; --line:#2a3442;
+  --accent:#7fc4b0; --accent-soft:#183029; --noon:#e0b56a; --noon-soft:#33280f; --mark:#5a4a12;
+  --izq:#e05252; --centro:#eef1f5; --dcha:#5b8ce0; --bar-edge:#3a4656; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141b; --paper:#161d27; --ink:#e4e8ee; --muted:#9aa5b4; --line:#2a3442;
+  --accent:#7fc4b0; --accent-soft:#183029; --noon:#e0b56a; --noon-soft:#33280f; --mark:#5a4a12;
+  --izq:#e05252; --centro:#eef1f5; --dcha:#5b8ce0; --bar-edge:#3a4656; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 56px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:780px;margin:0 auto}
+a{color:var(--accent);text-underline-offset:2px}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+header.mast{padding-block:36px 18px;border-bottom:3px solid var(--ink)}
+.kicker{font:500 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+h1{font:800 clamp(32px,6.5vw,50px)/1.02 var(--display);margin:10px 0 10px;letter-spacing:-.015em;text-wrap:balance}
+.lede{margin:0;color:var(--muted);max-width:62ch}
+.stats{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px;font:400 13px/1.4 var(--mono);color:var(--muted)}
+.stats b{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font:400 12.5px/1 var(--mono);color:var(--muted);align-items:center}
+.sw{display:inline-block;width:12px;height:12px;border-radius:2px;border:1px solid var(--bar-edge);vertical-align:-2px;margin-right:5px}
+
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:14px 12px;border-bottom:1px solid var(--line);display:grid;gap:10px}
+.search{position:relative}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:var(--muted);fill:none;stroke-width:2}
+#q{width:100%;font:400 17px/1 var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:13px 40px 13px 42px}
+#q::placeholder{color:var(--muted)}
+#clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--muted);font:500 20px/1 var(--display);padding:6px 10px;cursor:pointer;border-radius:6px}
+#clear:hover{color:var(--ink);background:var(--accent-soft)}
+.filters{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{font:600 13px/1 var(--display);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:8px 13px;cursor:pointer}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sep{width:1px;height:20px;background:var(--line);margin-inline:4px}
+.count{margin-left:auto;font:400 12.5px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+
+.month{font:800 13px/1 var(--display);text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:34px 0 10px;display:flex;align-items:center;gap:10px}
+.month::after{content:"";flex:1;height:1px;background:var(--line)}
+.day{display:grid;grid-template-columns:76px minmax(0,1fr);gap:16px;padding-block:18px;border-bottom:1px solid var(--line)}
+.date .dnum{font:800 38px/1 var(--display);font-variant-numeric:tabular-nums}
+.date .dname{font:500 12px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-top:4px}
+.eds{display:grid;gap:14px;min-width:0}
+.ed{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:14px 16px;min-width:0}
+.ed-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-bottom:6px}
+.badge{font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:5px 8px;border-radius:4px;background:var(--accent-soft);color:var(--accent)}
+.badge.mediodia{background:var(--noon-soft);color:var(--noon)}
+.badge.noche{background:var(--ink);color:var(--bg)}
+.badge.prueba{background:transparent;border:1px dashed var(--muted);color:var(--muted)}
+.ed-time{font:400 12.5px var(--mono);color:var(--muted)}
+.open{margin-left:auto;font:600 13.5px/1 var(--display);text-decoration:none;white-space:nowrap}
+.open:hover{text-decoration:underline}
+.resumen{margin:0 0 8px;font-weight:600}
+.ed ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:15px}
+.ed li::marker{color:var(--muted)}
+.ed .more{font:400 12.5px var(--mono);color:var(--muted);margin-top:6px}
+.agg{margin:2px 0 10px}
+.agg .lbl{font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+
+.news{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.news li{display:grid;gap:5px}
+.news .t{font-size:15.5px;line-height:1.4}
+.sec{font:500 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:6px}
+.spec{display:grid;gap:4px;max-width:420px}
+.bar3{display:flex;height:9px;border-radius:5px;overflow:hidden;border:1px solid var(--bar-edge);background:var(--paper)}
+.bar3 span{display:block;height:100%}
+.bar3 .i{background:var(--izq)} .bar3 .c{background:var(--centro)} .bar3 .d{background:var(--dcha)}
+.bar3 .c + .d,.bar3 .i + .c{border-left:1px solid var(--bar-edge)}
+.speclbl{font:400 11.5px/1.3 var(--mono);color:var(--muted);font-variant-numeric:tabular-nums;display:flex;flex-wrap:wrap;gap:2px 10px}
+.speclbl b{font-weight:500;color:var(--ink)}
+.blind{font:500 10.5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:3px 6px;border-radius:3px;border:1px solid currentColor}
+.blind.L{color:var(--izq)} .blind.R{color:var(--dcha)}
+.thin{font:400 11.5px var(--mono);color:var(--muted)}
+mark{background:var(--mark);color:inherit;padding:0 1px;border-radius:2px}
+
+.state{margin-top:40px;padding:28px 22px;background:var(--paper);border:1px dashed var(--line);border-radius:8px;color:var(--muted)}
+.state h2{font:800 20px/1.2 var(--display);color:var(--ink);margin:0 0 6px}
+.state p{margin:0}
+
+details.panel{margin-top:44px;border-top:3px solid var(--ink);padding-top:14px}
+details.panel summary{cursor:pointer;font:800 20px/1.2 var(--display);list-style:none;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+details.panel summary::-webkit-details-marker{display:none}
+details.panel summary span{font:400 12.5px var(--mono);color:var(--muted)}
+.method{color:var(--muted);font-size:15px;max-width:66ch;margin:12px 0 4px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.col h3{font:800 14px/1 var(--display);text-transform:uppercase;letter-spacing:.08em;margin:0 0 8px;padding-bottom:6px;border-bottom:3px solid var(--bar-edge)}
+.col.L h3{border-color:var(--izq)} .col.R h3{border-color:var(--dcha)}
+.col ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.col li{font-size:15px;line-height:1.3}
+.col .sub{display:block;font:400 11.5px/1.4 var(--mono);color:var(--muted);margin-top:2px}
+.prov{font:500 10.5px var(--mono);color:var(--noon)}
+
+.cats{display:grid;gap:22px;margin-top:14px}
+.cat h3{font:800 14px/1 var(--display);text-transform:uppercase;letter-spacing:.08em;margin:0 0 6px;padding-bottom:6px;border-bottom:3px solid var(--accent)}
+.cat .uso{font-size:14.5px;color:var(--muted);margin:0 0 10px;max-width:70ch}
+.cat ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px 18px}
+.cat li{font-size:15px;line-height:1.3;min-width:0}
+.cat .sub{display:block;font:400 11.5px/1.4 var(--mono);color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+/* Vista de edición */
+.back{display:inline-flex;gap:6px;align-items:center;font:600 13.5px/1 var(--display);text-decoration:none;padding-block:18px 0}
+.back:hover{text-decoration:underline}
+.ev-meta{font:400 13px/1.5 var(--mono);color:var(--muted)}
+.toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;padding-block:10px;scrollbar-width:none}
+.toc a{flex:none;font:600 13px/1 var(--display);text-decoration:none;color:var(--ink);padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--paper)}
+.toc a:hover{border-color:var(--accent);color:var(--accent)}
+.toc{flex-wrap:wrap;overflow-x:visible}
+#ev-top,#ev-fuentes,.esec,[id^="prog-"]{scroll-margin-top:calc(80px + env(safe-area-inset-top,0px))}
+.tocsel{display:none;width:100%;font:600 16px/1.2 var(--display);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+@media (max-width:700px){.toc.hasSel a{display:none}.toc.hasSel .tocsel{display:block}}
+.essential{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin-top:22px}
+.essential h2{font:800 15px/1 var(--display);text-transform:uppercase;letter-spacing:.08em;margin:0 0 12px}
+.essential ol{margin:0;padding-left:22px;display:grid;gap:8px}
+.essential li::marker{font:500 14px var(--mono);color:var(--accent)}
+.esec{margin-top:40px;scroll-margin-top:64px}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.sec-head h2{font:800 26px/1.1 var(--display);margin:0}
+.sec-head span{font:400 12px var(--mono);color:var(--muted)}
+.esec.geo .sec-head{border-color:var(--accent)} .esec.geo .sec-head h2{color:var(--accent)}
+.secnote{font-size:15px;color:var(--muted);margin:10px 0 0}
+.story{padding-block:18px;border-bottom:1px solid var(--line)}
+.story h3{font:700 20px/1.25 var(--display);margin:0 0 6px;text-wrap:balance}
+.story p{margin:0 0 8px}
+.upd{font:500 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--noon);background:var(--noon-soft);padding:3px 6px;border-radius:3px;vertical-align:3px;margin-right:6px}
+.why{font-size:15.5px;color:var(--muted)}
+.why b,.lens b{font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink);margin-right:6px}
+.lens{font-size:15px;background:var(--accent-soft);padding:8px 12px;border-radius:4px}
+.src{font:400 12.5px/1.7 var(--mono);color:var(--muted);display:flex;flex-wrap:wrap;gap:0 12px}
+.block{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent);padding:16px 18px;margin-top:22px}
+.block h3{font:800 14px/1 var(--display);text-transform:uppercase;letter-spacing:.08em;margin:0 0 10px;color:var(--accent)}
+.block .item{padding-block:10px;border-top:1px solid var(--line)}
+.block .item:first-of-type{border-top:0;padding-top:0}
+.block h4{font:700 16.5px/1.3 var(--display);margin:2px 0 4px}
+.block .item p{margin:0;font-size:15.5px}
+.tag{font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.efoot{margin-top:44px;border-top:3px solid var(--ink);padding-top:14px}
+.efoot h2{font:800 18px var(--display);margin:0 0 8px}
+.chk{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 16px;font:400 12.5px/1.45 var(--mono);color:var(--muted)}
+.chk b{font-weight:500;color:var(--ink)}
+.st-leida{color:var(--accent)} .st-buscador{color:var(--noon)} .st-no{color:var(--muted);text-decoration:line-through}
+.efoot p{font-size:14px;color:var(--muted)}
+:root{--yt:#a8322a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--yt:#f0897d}}
+:root[data-theme="dark"]{--yt:#f0897d}
+.yt{margin-top:14px;border-left:3px solid var(--yt);padding:2px 0 2px 14px;display:grid;gap:12px}
+.yt-i h4{margin:2px 0 4px;font:700 16px/1.3 var(--display);text-wrap:balance}
+.yt-i h4 a{color:var(--ink)}
+.yt-tag{font:500 11.5px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--yt)}
+.yt-i p{margin:2px 0;font-size:15px}
+.yt-i p b{font-family:var(--display);font-weight:600;font-size:13px;margin-right:6px;color:var(--muted)}
+.yt-note{font:400 12px/1.4 var(--mono);color:var(--muted);margin:0}
+.yt-sec{margin-top:22px}
+.yt-sec>h3{font:700 15px/1.3 var(--display);color:var(--yt);margin:0 0 6px;text-transform:uppercase;letter-spacing:.04em}
+.gchart{margin:16px 0 6px;border-radius:8px;overflow:hidden;background:#0e2230;position:relative;max-width:100%}
+.gchart svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.gchart .gtip{position:absolute;pointer-events:none;background:#f4efe6;color:#0e2230;font:500 13px/1.3 var(--mono);padding:5px 8px;border-radius:5px;white-space:nowrap;transform:translate(-50%,-115%)}
+.gchart .gtip[hidden]{display:none}
+.gtogp{margin:-2px 0 10px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.gtog{font:600 13px/1 var(--display);color:var(--accent);background:var(--accent-soft);border:1px solid var(--line);border-radius:999px;padding:7px 12px;cursor:pointer}
+.gtog[aria-pressed="true"]{background:var(--accent);color:var(--paper)}
+.gexp{margin:-2px 0 14px;border-left:3px solid var(--line);padding:2px 0 2px 12px}
+.gexp summary{cursor:pointer;font:600 13.5px/1.4 var(--display);color:var(--accent)}
+.gexp p{margin:6px 0 0;font-size:14.5px;line-height:1.5}
+.gexp p b{font:600 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;margin-right:6px}
+.radar-ch{margin-top:12px}
+.radar-ch h4{margin:0 0 4px;font:700 14px/1.3 var(--display)}
+.radar-ch ul{margin:0;padding-left:18px}
+.radar-ch li{margin:2px 0;font-size:15px}
+.radar-ch .when{font:400 12px/1 var(--mono);color:var(--muted);margin-right:6px;font-variant-numeric:tabular-nums}
+details.vr summary{cursor:pointer;font:600 15px/1.3 var(--display);color:var(--accent)}
+.esp-link{margin:14px 0 0}
+.esp-link a{display:inline-flex;gap:10px;align-items:baseline;font:700 15px/1.35 var(--display);text-decoration:none;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:6px;padding:10px 14px}
+.esp-link a:hover{border-color:var(--accent)}
+.esp-link span{font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.tw{overflow-x:auto;margin:12px 0 6px}
+table.ind{border-collapse:collapse;width:100%;min-width:520px;font:400 14px/1.35 var(--body)}
+table.ind th{font:500 11px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;padding:6px 8px;border-bottom:2px solid var(--ink)}
+table.ind td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top;font-variant-numeric:tabular-nums}
+table.ind td:not(:first-child){text-align:right;white-space:nowrap} table.ind th:not(:first-child){text-align:right}
+table.ind .sub{display:block;font:400 11.5px/1.3 var(--mono);color:var(--muted)}
+ol.crono{list-style:none;margin:16px 0 0;padding:0 0 0 14px;border-left:2px solid var(--line);display:grid;gap:14px}
+ol.crono li{position:relative}
+ol.crono li::before{content:"";position:absolute;left:-21px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--accent)}
+ol.crono .cf,ol.vida .cf{font:500 12px/1.3 var(--mono);color:var(--muted);margin-right:8px;font-variant-numeric:tabular-nums}
+ol.crono b{display:block;font:700 16px/1.3 var(--display);margin-top:2px}
+ol.crono p{margin:3px 0 0;font-size:15px}
+.elec{margin:18px 0}
+.elec h4{font:700 16px/1.3 var(--display);margin:0 0 6px}
+.seats{position:relative;display:flex;gap:1px;height:22px;border-radius:4px;overflow:hidden;background:var(--line)}
+.seats span{display:block;height:100%;min-width:1px}
+.seats .maj{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink)}
+.seatlbl{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font:400 12.5px/1.4 var(--mono);color:var(--muted)}
+.seatlbl b{color:var(--ink);font-weight:500}
+.ptd{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:16px}
+.ptc{background:var(--paper);border:1px solid var(--line);border-top:5px solid var(--muted);border-radius:8px;padding:14px 16px;min-width:0}
+.ptc h3{font:800 20px/1.2 var(--display);margin:4px 0 6px}
+.ptc p{margin:0 0 8px;font-size:15px}
+.ptc .cand b{font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;margin-right:6px;color:var(--muted)}
+ol.vida{list-style:none;margin:8px 0;padding:0;display:grid;gap:5px;font-size:14.5px;border-top:1px solid var(--line);padding-top:8px}
+.esec.pend{opacity:.75}
+@media (max-width:600px){ .cols{grid-template-columns:1fr} }
+@media (max-width:520px){
+  .day{grid-template-columns:1fr;gap:8px}
+  .date{display:flex;align-items:baseline;gap:10px}
+  .date .dnum{font-size:28px}
+  .open{margin-left:0}
+  .sep{display:none}
+}
+.vchip{display:inline-block;font:600 11.5px/1 var(--display);letter-spacing:.02em;padding:4px 7px;border-radius:4px;white-space:nowrap;vertical-align:1px}
+.v-ok{color:var(--accent);background:var(--accent-soft)}
+.v-mid{color:var(--noon);background:var(--noon-soft)}
+.v-bad{color:var(--bg);background:var(--muted)}
+.crit{display:grid;gap:6px;margin:12px 0 18px}
+.crit details,.med{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.crit summary,.med summary{cursor:pointer;font:600 15px/1.4 var(--display)}
+.crit ul{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+.med{margin-top:8px}
+.med summary .tag{margin-right:6px}
+.med .chips{display:inline-flex;gap:5px;margin-left:8px;flex-wrap:wrap}
+.med p{margin:8px 0}
+table.prog td:first-child{white-space:nowrap}
+.ibar{display:block;height:6px;background:var(--line);border-radius:3px;margin-top:4px;min-width:80px}
+.ibar span{display:block;height:100%;background:var(--accent);border-radius:3px}
+.cday{margin-top:14px}
+.cday h4{font:700 14px/1.3 var(--display);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 6px}
+.claves{display:grid;gap:10px;margin:12px 0}
+.claves div{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:6px;padding:10px 14px}
+.claves h4{margin:0 0 4px;font:700 15px/1.3 var(--display)}
+.claves p{margin:0}
+.escg{display:grid;gap:14px;margin-top:14px}
+.esc{background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--muted);border-radius:8px;padding:14px 16px;min-width:0}
+.esc h3{margin:0;font:800 20px/1.2 var(--display)}
+.esc .cand{margin:2px 0 8px;color:var(--muted);font-size:14px}
+.pc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:8px 0}
+@media (max-width:620px){.pc{grid-template-columns:minmax(0,1fr)}}
+.pc h4{margin:0 0 4px;font:700 13px/1.2 var(--display);text-transform:uppercase;letter-spacing:.06em}
+.pc .pf h4{color:var(--accent)}
+.pc .pn h4{color:var(--muted)}
+.pc ul{margin:0;padding-left:18px;display:grid;gap:6px}
+.esc .enc,.esc .gob{margin:8px 0;font-size:15px}
+/* Pyxis: menú, herramientas y método */
+.topnav{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;padding-block:12px 10px;border-bottom:1px solid var(--line)}
+.topnav .marca{font:400 clamp(28px,5vw,38px)/1 "Audiowide",var(--display);letter-spacing:.06em;color:var(--ink);text-decoration:none;margin-right:auto}
+.topnav .marca span{color:var(--accent)}
+.topnav .tn{display:flex;flex-wrap:wrap;gap:4px}
+.topnav .tn a{font:600 13.5px/1 var(--display);color:var(--muted);text-decoration:none;padding:8px 10px;border-radius:999px}
+.topnav .tn a:hover{color:var(--ink);background:var(--accent-soft)}
+.topnav .tn a[aria-current="page"]{color:var(--bg);background:var(--ink)}
+@media (max-width:520px){.topnav .marca{width:100%;margin-right:0}.topnav .tn a{padding:7px 9px;font-size:13px}}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:22px}
+.hcard{display:flex;flex-direction:column;gap:6px;background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:10px;padding:14px 16px;color:var(--ink);text-decoration:none;min-width:0}
+a.hcard:hover{border-color:var(--accent)}
+.hcard h2{font:700 18px/1.25 var(--display);margin:0;text-wrap:balance}
+.hcard p{margin:0;font-size:15px;color:var(--muted)}
+.hcard .htag{font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.hcard .hgo{margin-top:auto;font:600 13.5px var(--display);color:var(--accent)}
+.hcard.prox{border-top-color:var(--line);opacity:.8}
+.hcard.prox .htag{color:var(--muted)}
+.msec{margin-top:26px;max-width:68ch}
+.msec h2{font:800 20px/1.2 var(--display);margin:0 0 6px}
+.msec p{margin:0 0 10px}
+.exp{display:grid;grid-template-columns:240px minmax(0,1fr);gap:22px;margin-top:20px;align-items:start}
+.expl{position:sticky;top:calc(10px + env(safe-area-inset-top,0px));display:grid;gap:12px;max-height:calc(100vh - 20px);overflow:auto;padding-right:4px}
+.expg h3{font:500 11px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+.expg button{display:block;width:100%;text-align:left;font:500 14px/1.3 var(--display);color:var(--ink);background:none;border:0;border-left:3px solid transparent;padding:5px 8px;cursor:pointer;border-radius:0 6px 6px 0}
+.expg button:hover{background:var(--accent-soft)}
+.expg button[aria-pressed="true"]{border-left-color:var(--accent);background:var(--accent-soft);font-weight:700}
+.expsel{display:none;width:100%;font:600 16px/1.2 var(--display);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.expv{min-width:0}
+@media (max-width:760px){.exp{grid-template-columns:1fr}.expl{position:static;max-height:none}.expg{display:none}.expsel{display:block}}
+/* Contador de la deuda (generado desde web/deuda-publica/componente.css) */
+.pyx-deuda header{padding-block:34px 18px;border-bottom:3px solid var(--ink)}
+.pyx-deuda .kicker{font:500 12px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.pyx-deuda h1{font:800 clamp(30px,6vw,46px)/1.05 var(--display);margin:10px 0;letter-spacing:-.01em;text-wrap:balance}
+.pyx-deuda .lede{margin:0;color:var(--muted);max-width:64ch}
+.pyx-deuda h2{font:800 21px/1.2 var(--display);margin:38px 0 10px;text-wrap:balance}
+.pyx-deuda .et{font:500 12px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.pyx-deuda .oficial{margin-top:22px;background:var(--paper);border:1px solid var(--line);border-top:5px solid var(--ink);border-radius:10px;padding:16px 18px}
+.pyx-deuda .cifra{font:800 clamp(32px,8vw,58px)/1.05 var(--display);font-variant-numeric:tabular-nums;margin:8px 0 6px;letter-spacing:-.01em;overflow-wrap:anywhere}
+.pyx-deuda .cifra span{font:500 clamp(15px,3vw,20px)/1 var(--display);color:var(--muted);letter-spacing:0}
+.pyx-deuda .sub{margin:0;font:400 13px/1.5 var(--mono);color:var(--muted)}
+.pyx-deuda .estim{margin-top:12px;border:1px dashed var(--line);border-radius:10px;padding:14px 18px}
+.pyx-deuda .cp{display:inline-block;margin-left:6px;font:500 10.5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--warn);background:var(--warn-soft);padding:4px 6px;border-radius:4px;vertical-align:1px}
+.pyx-deuda .cont{font:500 clamp(20px,5vw,32px)/1.2 var(--mono);font-variant-numeric:tabular-nums;margin:8px 0 6px;overflow-wrap:anywhere}
+.pyx-deuda .desde{margin:8px 0 0;font:600 14px/1.4 var(--display);color:var(--accent)}
+.pyx-deuda .pers{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.pyx-deuda .ficha{background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:10px;padding:12px 14px;min-width:0}
+.pyx-deuda .ficha h3{margin:0;font:700 15px/1.4 var(--display)}
+.pyx-deuda .ficha select{font:600 15px/1.2 var(--display);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:2px 6px;margin:0 2px}
+.pyx-deuda .ficha .big{font:800 30px/1.1 var(--display);margin:8px 0 4px;font-variant-numeric:tabular-nums}
+.pyx-deuda .ficha p{margin:0;font:400 12.5px/1.45 var(--mono);color:var(--muted)}
+.pyx-deuda .nota-p{font-size:15px;color:var(--muted);margin:10px 0 0;max-width:70ch}
+.pyx-deuda .ritmo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.pyx-deuda .ritmo div{background:var(--paper);padding:10px 14px;display:grid;gap:2px}
+.pyx-deuda .ritmo span{font:500 11px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.pyx-deuda .ritmo b{font:700 18px/1.2 var(--display);font-variant-numeric:tabular-nums}
+.pyx-deuda .equiv{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.pyx-deuda .equiv li{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:10px 14px;font-size:16px}
+.pyx-deuda .equiv .src{display:block;margin-top:4px;font:400 12px/1.5 var(--mono)}
+.pyx-deuda .panel{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.pyx-deuda .chartbox{position:relative}
+.pyx-deuda .chartbox svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.pyx-deuda .tip{position:absolute;pointer-events:none;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font:400 12px/1.45 var(--mono);box-shadow:0 4px 14px rgb(0 0 0/.12);white-space:nowrap;transform:translate(-50%,-100%)}
+.pyx-deuda .tip b{font-weight:500}
+.pyx-deuda .cap{font:400 12.5px/1.45 var(--mono);color:var(--muted);margin:8px 0 0}
+.pyx-deuda details{margin-top:10px}
+.pyx-deuda details summary{cursor:pointer;font:600 15px/1.4 var(--display);color:var(--accent)}
+.pyx-deuda .tw{overflow-x:auto;margin-top:10px}
+.pyx-deuda table{border-collapse:collapse;width:100%;min-width:360px;font:400 14px/1.35 var(--body)}
+.pyx-deuda th{font:500 11px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:right;padding:6px 8px;border-bottom:2px solid var(--ink)}
+.pyx-deuda td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+.pyx-deuda th:first-child,.pyx-deuda td:first-child{text-align:left}
+.pyx-deuda ul.lst{margin:6px 0 0;padding-left:20px;display:grid;gap:8px;font-size:15.5px;max-width:72ch}
+.pyx-deuda .fuentes{font-size:14.5px}
+.pyx-deuda .act{font:400 12.5px/1.5 var(--mono);color:var(--muted);margin:24px 0 0;border-top:3px solid var(--ink);padding-top:12px}
+@media (max-width:560px){.pyx-deuda .ritmo{grid-template-columns:repeat(2,minmax(0,1fr))}.pyx-deuda .ritmo b{font-size:16px}}
+/* Calculadora del IRPF (generado desde web/calculadora-irpf/componente.css) */
+:root{--grid:#e8ebf0;--warn:#8a5a00;--warn-soft:#f6ecd6;--s-actual:#16202c;--s-pp:#1d84ce;--s-vox:#4fa82e;--s-fa:#b0124f;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--grid:#222b37;--warn:#e0b56a;--warn-soft:#33280f;--s-actual:#e4e8ee;--s-pp:#4a9be0;--s-vox:#55a933;--s-fa:#e0538a;}}
+:root[data-theme="dark"]{--grid:#222b37;--warn:#e0b56a;--warn-soft:#33280f;--s-actual:#e4e8ee;--s-pp:#4a9be0;--s-vox:#55a933;--s-fa:#e0538a;}
+.pyx-irpf header{padding-block:34px 18px;border-bottom:3px solid var(--ink)}
+.pyx-irpf .kicker{font:500 12px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.pyx-irpf h1{font:800 clamp(30px,6vw,46px)/1.05 var(--display);margin:10px 0;letter-spacing:-.01em;text-wrap:balance}
+.pyx-irpf .lede{margin:0;color:var(--muted);max-width:64ch}
+.pyx-irpf h2{font:800 21px/1.2 var(--display);margin:36px 0 10px;text-wrap:balance}
+.pyx-irpf .panel{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-top:20px}
+.pyx-irpf .ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px 22px}
+.pyx-irpf .ctrl{display:grid;gap:6px;min-width:0;align-content:start}
+.pyx-irpf .ctrl label,.pyx-irpf .ctrl .lbl{font:600 14px/1.3 var(--display)}
+.pyx-irpf .ctrl .hint{font:400 12.5px/1.4 var(--mono);color:var(--muted)}
+.pyx-irpf .sal{display:flex;align-items:center;gap:8px}
+.pyx-irpf .sal input[type=number]{width:100%;font:500 22px/1 var(--mono);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-variant-numeric:tabular-nums}
+.pyx-irpf .sal span{font:500 18px var(--mono);color:var(--muted)}
+.pyx-irpf input[type=range]{width:100%;accent-color:var(--accent)}
+.pyx-irpf select{font:500 15px/1.2 var(--display);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%}
+.pyx-irpf .seg{display:flex;flex-wrap:wrap;gap:6px}
+.pyx-irpf .seg button{font:600 14px/1 var(--display);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:9px 14px;cursor:pointer;min-width:42px}
+.pyx-irpf .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pyx-irpf .res{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px;margin-top:18px}
+.pyx-irpf .card{background:var(--paper);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:10px;padding:12px 14px;min-width:0}
+.pyx-irpf .card h3{margin:0;font:700 15px/1.25 var(--display)}
+.pyx-irpf .card .sub{font:400 12px/1.35 var(--mono);color:var(--muted);margin-top:2px}
+.pyx-irpf .card .big{font:800 26px/1.1 var(--display);margin-top:10px;font-variant-numeric:tabular-nums}
+.pyx-irpf .card .row{display:flex;justify-content:space-between;gap:6px;white-space:nowrap;font:400 12px/1.6 var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.pyx-irpf .card .row b{color:var(--ink);font-weight:500}
+.pyx-irpf .dif{font:600 13px/1.3 var(--display);margin-top:6px}
+.pyx-irpf .chartbox{position:relative;margin-top:10px}
+.pyx-irpf .chartbox svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.pyx-irpf .tip{position:absolute;pointer-events:none;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font:400 12px/1.45 var(--mono);box-shadow:0 4px 14px rgb(0 0 0/.12);white-space:nowrap;transform:translate(-50%,0)}
+@media (max-width:560px){.pyx-irpf .tip{font-size:11px}}
+.pyx-irpf .tip b{font-weight:500}
+.pyx-irpf .tip i{display:inline-block;width:10px;height:3px;vertical-align:3px;margin-right:6px;border-radius:2px}
+.pyx-irpf .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font:400 13px/1.3 var(--mono);color:var(--muted);margin-top:8px}
+.pyx-irpf .legend i{display:inline-block;width:18px;height:3px;vertical-align:4px;margin-right:6px;border-radius:2px}
+.pyx-irpf .cap{font:400 12.5px/1.45 var(--mono);color:var(--muted);margin:6px 0 0}
+.pyx-irpf .tw{overflow-x:auto;margin-top:12px}
+.pyx-irpf table{border-collapse:collapse;width:100%;min-width:520px;font:400 14px/1.35 var(--body)}
+.pyx-irpf th{font:500 11px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:right;padding:6px 8px;border-bottom:2px solid var(--ink)}
+.pyx-irpf th:first-child,.pyx-irpf td:first-child{text-align:left}
+.pyx-irpf td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+.pyx-irpf .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:0}
+.pyx-irpf .esc{display:grid;gap:12px;margin-top:12px;background:none;border:0;border-radius:0;padding:0}
+.pyx-irpf .esc article{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:8px;padding:12px 16px}
+.pyx-irpf .esc h3{margin:0 0 4px;font:700 16px/1.3 var(--display)}
+.pyx-irpf .esc p{margin:6px 0 0;font-size:15.5px}
+.pyx-irpf .esc .src{font:400 12.5px/1.7 var(--mono);display:flex;flex-wrap:wrap;gap:0 14px;margin-top:6px}
+.pyx-irpf .nota{background:var(--warn-soft);border-radius:8px;padding:12px 16px;margin-top:12px}
+.pyx-irpf .nota h3{margin:0 0 6px;font:700 15px var(--display);color:var(--warn)}
+.pyx-irpf ul.lst{margin:6px 0 0;padding-left:20px;display:grid;gap:6px;font-size:15.5px}
+.pyx-irpf footer{margin-top:40px;border-top:3px solid var(--ink);padding-top:12px;font-size:14px;color:var(--muted)}
+.pyx-irpf details summary{cursor:pointer;font:600 15px/1.4 var(--display);color:var(--accent)}
+</style>
+
+<div class="wrap">
+<nav class="topnav" aria-label="Pyxis"><a class="marca" href="#archivo">Pyx<span>i</span>s</a><div class="tn"><a href="#hoy" data-tn="hoy">Hoy</a><a href="#archivo" data-tn="archivo">Archivo</a><a href="#especiales" data-tn="especiales">Especiales</a><a href="#herramientas" data-tn="herramientas">Herramientas</a><a href="#metodo" data-tn="metodo">Datos y método</a></div></nav>
+<div id="archivo">
+  <header class="mast">
+    <div class="kicker">Pyxis · Hemeroteca · Resúmenes de 09:00, 12:00 y 20:00</div>
+    <h1>Hemeroteca de noticias</h1>
+    <p class="lede">Todas las ediciones del resumen diario, de la más reciente a la más antigua. Busca por tema, país, persona, empresa o medio.</p>
+    <p class="esp-link" id="esplink" hidden><a href="#29n"><span>Especial</span> Elecciones generales del 29N: resultados, radiografía 2018-2026, campaña y programas →</a></p>
+    <div class="stats" id="stats"><span>Cargando archivo…</span></div>
+    <div class="legend" id="legend" aria-label="Leyenda del espectro" hidden>
+      <span><i class="sw" style="background:var(--izq)"></i>Izquierda</span>
+      <span><i class="sw" style="background:var(--centro)"></i>Centro</span>
+      <span><i class="sw" style="background:var(--dcha)"></i>Derecha</span>
+      <span>% de medios del panel que cubren la noticia</span>
+    </div>
+  </header>
+
+  <div class="bar">
+    <div class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      <input id="q" type="search" placeholder="Buscar: Irán, huelga, BCE, El Mundo…" autocomplete="off" aria-label="Buscar en las ediciones">
+      <button id="clear" type="button" aria-label="Borrar búsqueda" hidden>×</button>
+    </div>
+    <div class="filters" role="group" aria-label="Filtros">
+      <button class="chip ed-f" type="button" data-f="todas" aria-pressed="true">Todas</button>
+      <button class="chip ed-f" type="button" data-f="manana" aria-pressed="false">Mañana · 09:00</button>
+      <button class="chip ed-f" type="button" data-f="mediodia" aria-pressed="false">Mediodía · 12:00</button>
+      <button class="chip ed-f" type="button" data-f="noche" aria-pressed="false">Noche · 20:00</button>
+      <span class="sep" id="blindsep" aria-hidden="true" hidden></span>
+      <button class="chip" type="button" id="blindf" hidden aria-pressed="false" title="Noticias cubiertas en un 70 % o más por un solo lado del espectro">Puntos ciegos</button>
+      <span class="count" id="count"></span>
+    </div>
+  </div>
+
+  <main id="list" aria-live="polite">
+    <div class="state" id="empty">
+      <h2>El archivo se está cargando</h2>
+      <p>Aquí aparecerá cada edición en cuanto se publique: hacia las 09:00, las 12:00 y las 20:00, todos los días.</p>
+    </div>
+  </main>
+
+  <details class="panel" id="panel">
+    <summary>Panel de medios <span id="panelcount">cargando…</span></summary>
+    <p class="method">Medios españoles que usan los resúmenes como fuente, agrupados por línea editorial: izquierda (izquierda y centroizquierda), centro y derecha (centroderecha y derecha). La clasificación de cada medio sale de la fuente indicada; las marcadas como provisionales no tienen calificación de agencias y son una propuesta revisable.</p>
+    <p class="method"><b>Cómo se calcula la barra.</b> Desde el 23 de noviembre el recolector lee los titulares de todo el panel. Cada edición agrupa automáticamente los titulares de las últimas 24 horas por historia y mide qué proporción de los medios de cada grupo la publica; las tres proporciones se igualan a 100, para que el grupo con más medios no pese más. Mide quién cubre la historia, no cómo la cuenta. Un punto ciego es una historia cubierta en un 70 % o más por un solo lado, con al menos 3 medios, y se revisa antes de marcarla.</p>
+    <div class="cols" id="cols"></div>
+  </details>
+
+  <details class="panel" id="extra">
+    <summary>Fuentes complementarias <span id="extracount">cargando…</span></summary>
+    <p class="method">Medios internacionales, análisis y canales de vídeo que los resúmenes consultan además del panel. Cada grupo indica cómo se usa en las ediciones.</p>
+    <div class="cats" id="cats"></div>
+  </details>
+</div>
+<div id="edicion" hidden></div>
+</div>
+
+<script>
+/* Pyxis · calculadora del IRPF (generado desde web/calculadora-irpf) */
+const IRPF_HTML="<div class=\"pyx-irpf\">\n<header>\n  <div class=\"kicker\">Pyxis · Especial 29N · cálculo propio<\/div>\n  <h1>¿Cuánto IRPF pagarías con cada propuesta según los programas electorales del 29N?<\/h1>\n  <p class=\"lede\">Para un asalariado: lo que paga hoy con el IRPF de 2026 y lo que pagaría con las rebajas o subidas que los programas del 29N concretan lo bastante para calcularlas. Solo cuenta lo que dicen sus propuestas; lo que no tiene cifras se explica abajo.<\/p>\n<\/header>\n\n<section class=\"panel\" aria-label=\"Tus datos\">\n  <div class=\"ctrls\">\n    <div class=\"ctrl\">\n      <label for=\"irpf-bruto\">Salario bruto anual<\/label>\n      <div class=\"sal\"><input id=\"irpf-bruto\" type=\"number\" inputmode=\"numeric\" min=\"0\" max=\"2000000\" step=\"500\" value=\"30000\"><span>€<\/span><\/div>\n      <input id=\"irpf-brutoR\" type=\"range\" min=\"12000\" max=\"150000\" step=\"500\" value=\"30000\" aria-label=\"Salario bruto anual\">\n    <\/div>\n    <div class=\"ctrl\">\n      <span class=\"lbl\" id=\"irpf-hl\">Hijos a tu cargo<\/span>\n      <div class=\"seg\" role=\"group\" aria-labelledby=\"irpf-hl\" id=\"irpf-hijos\">\n        <button type=\"button\" data-v=\"0\" aria-pressed=\"true\">0<\/button><button type=\"button\" data-v=\"1\" aria-pressed=\"false\">1<\/button><button type=\"button\" data-v=\"2\" aria-pressed=\"false\">2<\/button><button type=\"button\" data-v=\"3\" aria-pressed=\"false\">3<\/button><button type=\"button\" data-v=\"4\" aria-pressed=\"false\">4 o más<\/button>\n      <\/div>\n      <span class=\"hint\">Mayores de 3 años; aplicas tú todo el mínimo por descendientes.<\/span>\n    <\/div>\n    <div class=\"ctrl\">\n      <label for=\"irpf-joven\">PP · rebaja para jóvenes (18-35 años)<\/label>\n      <select id=\"irpf-joven\"><option value=\"0\">No aplica<\/option><option value=\"1\">Primer año de trabajo (100 %)<\/option><option value=\"0.75\">Segundo año (75 %)<\/option><option value=\"0.5\">Tercer año (50 %)<\/option><option value=\"0.25\">Cuarto año (25 %)<\/option><\/select>\n    <\/div>\n    <div class=\"ctrl\">\n      <label for=\"irpf-defl\">PP · deflactar la tarifa: <span id=\"irpf-deflv\">0 %<\/span><\/label>\n      <input id=\"irpf-defl\" type=\"range\" min=\"0\" max=\"20\" step=\"1\" value=\"0\">\n      <span class=\"hint\">El programa no dice cuánto. Elige tú cuánto suben los límites de los tramos.<\/span>\n    <\/div>\n  <\/div>\n<\/section>\n\n<div class=\"res\" id=\"irpf-res\" aria-live=\"polite\"><\/div>\n\n<h2>Tipo efectivo según el salario<\/h2>\n<div class=\"panel\">\n  <div class=\"chartbox\" id=\"irpf-chart\"><\/div>\n  <div class=\"legend\" id=\"irpf-legend\"><\/div>\n  <p class=\"cap\">IRPF anual dividido entre el salario bruto, con los hijos y opciones elegidos arriba. La línea vertical marca tu salario. Pasa el dedo o el ratón por la gráfica para ver cada valor. Las líneas que coinciden con la de hoy se superponen: el Frente Amplio solo cambia desde 300.000 € (está en la tabla). El neto al mes es en 12 pagas.<\/p>\n  <details style=\"margin-top:10px\"><summary>Ver como tabla<\/summary><div class=\"tw\" id=\"irpf-tabla\"><\/div><\/details>\n<\/div>\n\n<h2>Qué se ha calculado en cada caso<\/h2>\n<div class=\"esc\" id=\"irpf-esc\"><\/div>\n\n<div class=\"nota\">\n  <h3>Lo que no se puede calcular<\/h3>\n  <ul class=\"lst\">\n    <li><b>PP.<\/b> Promete elevar los mínimos personales y familiares, pero no dice cuánto; tampoco cuánto deflactaría la tarifa (por eso eliges tú el porcentaje).<\/li>\n    <li><b>Frente Amplio.<\/b> Añadiría tramos desde 120.000 € con tipos más altos, pero solo fija el máximo (52 % desde 300.000 €), y ampliaría la reducción por rentas del trabajo hasta 27.000 € sin dar la cuantía. La calculadora solo aplica el 52 %: entre 120.000 y 300.000 € el resultado es un mínimo.<\/li>\n    <li><b>Vox.<\/b> Su programa del 29N no fija tipos ni tramos. Se usa la propuesta que describió su portavoz económico en octubre (mínimo exento de 22.000 €, 15 % hasta 70.000 € y 25 % por encima, cuatro puntos menos por hijo). En 2024 registró en el Congreso una versión que solo cambiaba la mitad estatal del impuesto.<\/li>\n    <li><b>PSOE y Podemos.<\/b> No proponen cambios en el IRPF de los salarios: el PSOE sube el de las rentas del ahorro y Podemos, otros impuestos. Para un asalariado, su resultado es el de hoy.<\/li>\n  <\/ul>\n<\/div>\n\n<h2>Supuestos<\/h2>\n<ul class=\"lst\">\n  <li>Todo tu ingreso es salario de un solo pagador, y declaras de forma individual.<\/li>\n  <li>Cotización a la Seguridad Social del trabajador de 2026: 6,5 % (contingencias comunes, desempleo, formación y MEI) hasta la base máxima de 61.214 € al año. No incluye la cotización de solidaridad de los sueldos que la superan.<\/li>\n  <li>Gastos deducibles de 2.000 €, reducción por rendimientos del trabajo y deducción para salarios bajos (590,89 € hasta el SMI de 17.094 €) vigentes en 2026.<\/li>\n  <li>La mitad autonómica del impuesto se calcula con la misma escala que la estatal. Cada comunidad tiene la suya: el resultado real puede variar en cientos de euros según dónde vivas.<\/li>\n  <li>Sin otras deducciones (vivienda, planes de pensiones, autonómicas) ni otras rentas.<\/li>\n  <li>Es una estimación para comparar propuestas, no un borrador de la declaración ni un consejo fiscal.<\/li>\n<\/ul>\n\n<footer>\n  <p>Cálculo propio de Pyxis con las normas del IRPF de 2026 y las propuestas citadas. La cifra de Vox se ha contrastado con la estimación del Ministerio de Economía para un salario de 100.000 € (18.935 € de ahorro; aquí, unos 18.950 €). Fuentes: <a href=\"https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2024/c03-rendimientos-trabajo/rendimiento-neto-trabajo-integrar-base-imponible/fase-3-determinacion-rendimiento-neto-reducido.html\" target=\"_blank\" rel=\"noopener\">Agencia Tributaria (reducción por rendimientos del trabajo)<\/a> · <a href=\"https://www.hacienda.gob.es/es-ES/Prensa/Noticias/Paginas/2026/20260217-NP-CM-SMI-DEDUCCION-2026.aspx\" target=\"_blank\" rel=\"noopener\">Ministerio de Hacienda (deducción de 2026)<\/a> · <a href=\"https://www.sage.com/es-es/blog/cotizaciones-a-la-seguridad-social-conceptos-bases-y-porcentajes/\" target=\"_blank\" rel=\"noopener\">Sage (cotizaciones 2026)<\/a>.<\/p>\n<\/footer>\n<\/div>\n";
+// Modelo del IRPF 2026 de un asalariado y de las propuestas de los programas del 29N (web/calculadora-irpf/irpf.js).
+const IRPF = (() => {
+  const TRAMOS = [[12450, 9.5], [20200, 12], [35200, 15], [60000, 18.5], [300000, 22.5], [Infinity, 24.5]];
+  const BASE_MAX = 5101.20 * 12;
+  const COTIZ = 0.065;
+  const SMI = 17094;
+  const MIN_PERSONAL = 5550;
+  const MIN_DESC = [2400, 2700, 4000, 4500];
+  function escala(base, f = 1) {
+    let cuota = 0, desde = 0;
+    for (const [hasta, tipo] of TRAMOS) {
+      const h = hasta * f;
+      if (base > desde) cuota += (Math.min(base, h) - desde) * tipo / 100;
+      if (base <= h) break;
+      desde = h;
+    }
+    return cuota;
+  }
+  function minimo(hijos) {
+    let m = MIN_PERSONAL;
+    for (let i = 0; i < hijos; i++) m += MIN_DESC[Math.min(i, 3)];
+    return m;
+  }
+  function reduccionTrabajo(rn) {
+    let r = 0;
+    if (rn <= 14852) r = 7302;
+    else if (rn <= 17673.52) r = 7302 - 1.75 * (rn - 14852);
+    else if (rn < 19747.5) r = 2364.34 - 1.14 * (rn - 17673.52);
+    return Math.max(0, Math.min(r, rn));
+  }
+  function deduccionSMI(bruto) {
+    if (bruto <= SMI) return 590.89;
+    if (bruto < 20048.45) return Math.max(0, 590.89 - 0.2 * (bruto - SMI));
+    return 0;
+  }
+  function bases(bruto) {
+    const ss = COTIZ * Math.min(bruto, BASE_MAX);
+    const rn = Math.max(0, bruto - ss - 2000);
+    const red = reduccionTrabajo(rn);
+    return { ss, rn, red, bl: rn - red };
+  }
+  const mitad = (bl, min, f = 1) => Math.max(0, escala(bl, f) - escala(Math.min(bl, min), f));
+  const neta = (cuota, bruto) => Math.max(0, cuota - Math.min(cuota, deduccionSMI(bruto)));
+  const ESCENARIOS = {
+    actual(bruto, o) { const b = bases(bruto), m = minimo(o.hijos); return neta(2 * mitad(b.bl, m), bruto); },
+    pp(bruto, o) { const b = bases(bruto), m = minimo(o.hijos), f = 1 + (o.deflacta || 0); return neta(2 * mitad(b.bl, m, f), bruto) * (1 - (o.joven || 0)); },
+    vox(bruto, o) { const b = bases(bruto), h = o.hijos; const t1 = Math.max(0, 15 - 4 * h), t2 = Math.max(0, 25 - 4 * h); return neta((t1 * Math.max(0, Math.min(b.bl, 70000) - 22000) + t2 * Math.max(0, b.bl - 70000)) / 100, bruto); },
+    fa(bruto, o) { const b = bases(bruto), m = minimo(o.hijos); return neta(2 * mitad(b.bl, m) + 0.05 * Math.max(0, b.bl - 300000), bruto); },
+  };
+  function calcular(bruto, o) {
+    const b = bases(bruto), res = {};
+    for (const [k, f] of Object.entries(ESCENARIOS)) { const irpf = f(bruto, o); res[k] = { irpf, tipo: bruto > 0 ? irpf / bruto : 0, neto: bruto - b.ss - irpf }; }
+    return { cotizacion: b.ss, base: b.bl, res };
+  }
+  return { calcular, bases, escala, minimo, deduccionSMI, SMI, BASE_MAX };
+})();
+function montarIRPF(){
+  const $=s=>document.querySelector(s);
+  const eur=v=>Math.round(v).toLocaleString("es-ES")+" €";
+  const pct=v=>(v*100).toLocaleString("es-ES",{minimumFractionDigits:1,maximumFractionDigits:1})+" %";
+  const ESC=[
+    {k:"actual",n:"Hoy (IRPF 2026)",c:"--s-actual",d:"Normas vigentes en 2026.",
+     t:"El impuesto de hoy: escala general del 19 % al 47 %, mínimo personal de 5.550 €, reducción por rendimientos del trabajo y deducción para que quien cobra el SMI no pague. También es el resultado para el PSOE y Podemos, que no cambian el IRPF de los salarios.",
+     f:[["Agencia Tributaria","https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2024/c03-rendimientos-trabajo/rendimiento-neto-trabajo-integrar-base-imponible/fase-3-determinacion-rendimiento-neto-reducido.html"],["Ministerio de Hacienda","https://www.hacienda.gob.es/es-ES/Prensa/Noticias/Paginas/2026/20260217-NP-CM-SMI-DEDUCCION-2026.aspx"],["Demócrata: propuestas fiscales del PSOE, FA y Podemos","https://www.democrata.es/elecciones-generales-espana/partidos-subir-impuestos-elecciones-29n/"]]},
+    {k:"pp",n:"PP",c:"--s-pp",d:"Deflactación que elijas y rebaja para jóvenes.",
+     t:"Aplica las dos medidas cuantificables de su programa: subir los límites de los tramos en el porcentaje que elijas (deflactar la tarifa) y, si tienes entre 18 y 35 años, rebajar la cuota un 100 %, 75 %, 50 % y 25 % en tus cuatro primeros años de trabajo. Su promesa de que el SMI no pague IRPF ya se cumple hoy con la deducción de 2026.",
+     f:[["Merca2: propuestas económicas del PP","https://www.merca2.es/2026/11/19/propuestas-economicas-pp-2510463/"],["Demócrata: compromisos para jóvenes","https://www.democrata.es/actualidad/feijoo-jovenes-nueve-rebajas-fiscales-vivienda-empleo-familia/"]]},
+    {k:"vox",n:"Vox",c:"--s-vox",d:"Propuesta de octubre de 2026.",
+     t:"Sustituye la escala por dos tipos: nada hasta 22.000 € de base, 15 % hasta 70.000 € y 25 % por encima, con cuatro puntos menos por cada hijo. Mantiene la cotización y la reducción por rendimientos del trabajo. Su portavoz cifra el coste en 46.000 millones al año; el Ministerio de Economía, en 85.000 millones.",
+     f:[["elDiario.es: la propuesta de Figaredo","https://www.eldiario.es/1_cf4690"],["Rankia: el programa de Vox no fija tipos","https://www.rankia.com/blog/opiniones/7554202-programa-vox-2026-analisis-economico-sentido-comun"],["Congreso: proposición de ley de 2024","https://www.congreso.es/public_oficiales/L15/CONG/BOCG/B/BOCG-15-B-98-1.PDF"]]},
+    {k:"fa",n:"Frente Amplio",c:"--s-fa",d:"Tipo máximo del 52 % (un mínimo).",
+     t:"Aplica la única cifra concreta de su reforma del IRPF: un tipo marginal máximo del 52 % desde 300.000 €, frente al 47 % de hoy. Sus tramos nuevos desde 120.000 € y la ampliación de la reducción para rentas bajas no tienen cuantía, así que no se aplican.",
+     f:[["Demócrata: la reforma fiscal del Frente Amplio","https://www.democrata.es/elecciones-generales-espana/reforma-fiscal-frente-amplio-programa-electoral-29n/"]]},
+  ];
+  const st={bruto:30000,hijos:0,joven:0,deflacta:0};
+  const opts=()=>({hijos:st.hijos,joven:st.joven,deflacta:st.deflacta});
+  function tarjetas(){
+    const r=IRPF.calcular(st.bruto,opts()), base=r.res.actual;
+    $("#irpf-res").innerHTML=ESC.map(e=>{ const x=r.res[e.k], d=x.irpf-base.irpf;
+      return '<article class="card" style="--c:var('+e.c+')"><h3>'+e.n+'</h3><div class="sub">'+e.d+'</div>'
+        +'<div class="big">'+eur(x.irpf)+'<span style="font:400 13px var(--mono);color:var(--muted)"> al año</span></div>'
+        +'<div class="row"><span>Tipo efectivo</span><b>'+pct(x.tipo)+'</b></div>'
+        +'<div class="row"><span>Neto al mes</span><b>'+eur(x.neto/12)+'</b></div>'
+        +(e.k==="actual"?'<div class="dif" style="color:var(--muted)">Cotización: '+eur(r.cotizacion)+' al año</div>'
+          :'<div class="dif">'+(Math.abs(d)<1?'Igual que hoy':(d<0?'Pagarías '+eur(-d)+' menos al año':'Pagarías '+eur(d)+' más al año'))+'</div>')+'</article>'; }).join("");
+  }
+  const X0=12000, X1=150000; let W=760,H=380,L=48,R=96,T=20,B=330;
+  function serie(){ const pts=[]; for(let b=X0;b<=X1;b+=500){ const r=IRPF.calcular(b,opts()).res; pts.push([b,r]); } return pts; }
+  function grafica(){
+    W=Math.max(320,Math.round($("#irpf-chart").clientWidth||760)); const m=W<560; H=m?300:380; R=m?82:96; B=H-48; L=m?40:48;
+    const pts=serie(); let ymax=0; pts.forEach(([,r])=>ESC.forEach(e=>{ ymax=Math.max(ymax,r[e.k].tipo); }));
+    ymax=Math.ceil(ymax*100/5)*5/100||.05;
+    const X=b=>L+(b-X0)/(X1-X0)*(W-L-R), Y=v=>B-v/ymax*(B-T);
+    let o='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Tipo efectivo del IRPF según el salario bruto, en cada escenario. Los mismos datos están en la tabla." font-family="IBM Plex Mono, ui-monospace, monospace">';
+    for(let v=0;v<=ymax+1e-9;v+=.05){ const y=Y(v).toFixed(1); o+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="var(--grid)"/><text x="'+(L-8)+'" y="'+(+y+4)+'" font-size="12" fill="var(--muted)" text-anchor="end">'+Math.round(v*100)+' %</text>'; }
+    for(let b=20000;b<=X1;b+=(W<560?40000:20000)){ const x=X(b).toFixed(1); o+='<text x="'+x+'" y="'+(B+22)+'" font-size="12" fill="var(--muted)" text-anchor="middle">'+(b/1000)+' mil</text>'; }
+    o+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+B+'" y2="'+B+'" stroke="var(--muted)"/>';
+    o+='<text x="'+((L+W-R)/2)+'" y="'+(H-8)+'" font-size="12" fill="var(--muted)" text-anchor="middle">Salario bruto anual (€)</text>';
+    const ends=[];
+    ESC.slice().reverse().forEach(e=>{ const d=pts.map(([b,r],i)=>(i?"L":"M")+X(b).toFixed(1)+","+Y(r[e.k].tipo).toFixed(1)).join(" ");
+      o+='<path d="'+d+'" fill="none" stroke="var('+e.c+')" stroke-width="2" stroke-linejoin="round"'+(e.k==="actual"?' stroke-dasharray="6 4"':'')+'/>'; ends.push([e,Y(pts[pts.length-1][1][e.k].tipo)]); });
+    ends.sort((a,b)=>a[1]-b[1]); for(let i=1;i<ends.length;i++) if(ends[i][1]-ends[i-1][1]<15) ends[i][1]=ends[i-1][1]+15;
+    ends.forEach(([e,y])=>{ o+='<text x="'+(W-R+8)+'" y="'+(y+4).toFixed(1)+'" font-size="12.5" fill="var(--ink)">'+(e.k==='fa'?'F. Amplio':e.n.replace(" (IRPF 2026)",""))+'</text>'; });
+    if(st.bruto>=X0&&st.bruto<=X1){ const x=X(st.bruto).toFixed(1); o+='<line x1="'+x+'" x2="'+x+'" y1="'+T+'" y2="'+B+'" stroke="var(--muted)" stroke-width="1.5"/><text x="'+x+'" y="'+(T+2)+'" dy="-4" font-size="11.5" fill="var(--muted)" text-anchor="middle">tu salario</text>'; }
+    o+='<line class="cx" y1="'+T+'" y2="'+B+'" stroke="var(--ink)" stroke-opacity=".35" visibility="hidden"/><rect class="hit" x="'+L+'" y="'+T+'" width="'+(W-L-R)+'" height="'+(B-T)+'" fill="transparent"/></svg><div class="tip" hidden></div>';
+    const box=$("#irpf-chart"); box.innerHTML=o;
+    const svg=box.querySelector("svg"), tip=box.querySelector(".tip"), cx=svg.querySelector(".cx");
+    function mv(ev){ const r=svg.getBoundingClientRect(), xv=(ev.clientX-r.left)/r.width*W; const b=Math.min(X1,Math.max(X0,Math.round(((xv-L)/(W-L-R)*(X1-X0)+X0)/500)*500));
+      const p=pts[Math.round((b-X0)/500)]; if(!p) return; const px=X(b);
+      cx.setAttribute("x1",px); cx.setAttribute("x2",px); cx.setAttribute("visibility","visible");
+      tip.innerHTML='<b>'+eur(b)+' brutos</b><br>'+ESC.map(e=>'<i style="background:var('+e.c+')"></i>'+(e.k==='fa'?'F. Amplio':e.n.replace(" (IRPF 2026)",""))+' '+pct(p[1][e.k].tipo)+' · '+eur(p[1][e.k].irpf)).join("<br>");
+      tip.hidden=false; const bw=box.clientWidth, x=px/W*r.width; const tw=tip.offsetWidth/2+4; tip.style.left=Math.min(Math.max(x,tw),bw-tw)+"px"; tip.style.top=(T/H*r.height+6)+"px"; }
+    const hit=svg.querySelector(".hit"); hit.addEventListener("pointermove",mv); hit.addEventListener("pointerdown",mv); hit.addEventListener("pointerleave",()=>{ tip.hidden=true; cx.setAttribute("visibility","hidden"); });
+    $("#irpf-legend").innerHTML=ESC.map(e=>'<span><i style="background:var('+e.c+')'+(e.k==="actual"?';background:repeating-linear-gradient(90deg,var('+e.c+') 0 6px,transparent 6px 10px)':'')+'"></i>'+e.n+'</span>').join("");
+    const filas=[15000,20000,25000,30000,40000,50000,60000,80000,100000,150000,300000,500000];
+    $("#irpf-tabla").innerHTML='<table><thead><tr><th>Salario bruto</th>'+ESC.map(e=>'<th>'+e.n.replace(" (IRPF 2026)","")+'</th>').join("")+'</tr></thead><tbody>'+filas.map(b=>{ const r=IRPF.calcular(b,opts()).res; return '<tr><td>'+eur(b)+'</td>'+ESC.map(e=>'<td>'+eur(r[e.k].irpf)+'<br><span style="font:400 12px var(--mono);color:var(--muted)">'+pct(r[e.k].tipo)+'</span></td>').join("")+'</tr>'; }).join("")+'</tbody></table>';
+  }
+  $("#irpf-esc").innerHTML=ESC.map(e=>'<article style="--c:var('+e.c+')"><h3>'+e.n+'</h3><p>'+e.t+'</p><div class="src">'+e.f.map(([n,u])=>'<a href="'+u+'" target="_blank" rel="noopener">'+n+'</a>').join("")+'</div></article>').join("");
+  let raf=0; function todo(){ cancelAnimationFrame(raf); raf=requestAnimationFrame(()=>{ tarjetas(); grafica(); }); }
+  const bi=$("#irpf-bruto"), br=$("#irpf-brutoR");
+  bi.addEventListener("input",()=>{ const v=Math.max(0,Math.min(2e6,+bi.value||0)); st.bruto=v; br.value=Math.min(150000,Math.max(12000,v)); todo(); });
+  br.addEventListener("input",()=>{ st.bruto=+br.value; bi.value=br.value; todo(); });
+  document.querySelectorAll("#irpf-hijos button").forEach(b=>b.addEventListener("click",()=>{ st.hijos=+b.dataset.v; document.querySelectorAll("#irpf-hijos button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); todo(); }));
+  $("#irpf-joven").addEventListener("change",e=>{ st.joven=+e.target.value; todo(); });
+  $("#irpf-defl").addEventListener("input",e=>{ st.deflacta=+e.target.value/100; $("#irpf-deflv").textContent=e.target.value+" %"; todo(); });
+  window.__irpfTodo=todo;
+  if(!window.__irpfOyentes){ window.__irpfOyentes=1; let rw=0;
+    const otra=()=>{ const c=document.getElementById("irpf-chart"); if(c&&window.__irpfTodo) window.__irpfTodo(); };
+    matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",otra);
+    addEventListener("resize",()=>{ const c=document.getElementById("irpf-chart"); if(c&&c.clientWidth!==rw){ rw=c.clientWidth; otra(); } }); }
+  todo();
+}
+</script>
+<script>
+/* Pyxis · contador de la deuda pública (generado desde web/deuda-publica) */
+const DEUDA_HTML="<div class=\"pyx-deuda\">\n<header>\n  <div class=\"kicker\">Pyxis · Herramientas · Deuda pública<\/div>\n  <h1>Contador de la deuda pública<\/h1>\n  <p class=\"lede\">Lo que deben todas las administraciones públicas de España según el dato oficial, cuánto toca por persona, a qué ritmo crece y a qué equivale. Cada cifra lleva su fecha y su fuente.<\/p>\n<\/header>\n\n<section class=\"oficial\" aria-label=\"Dato oficial\">\n  <div class=\"et\">Dato oficial · <span data-d=\"fecha\"><\/span><\/div>\n  <div class=\"cifra\" data-d=\"oficial\"><\/div>\n  <div class=\"sub\" data-d=\"oficialsub\"><\/div>\n<\/section>\n\n<section class=\"estim\" aria-label=\"Estimación a hoy\">\n  <div class=\"et\">Estimación a este momento <span class=\"cp\">cálculo propio<\/span><\/div>\n  <div class=\"cont\" data-d=\"cont\" aria-live=\"off\"><\/div>\n  <p class=\"sub\" data-d=\"estimsub\"><\/p>\n  <p class=\"desde\" data-d=\"desde\"><\/p>\n<\/section>\n\n<h2>Cuánto toca por persona<\/h2>\n<div class=\"pers\">\n  <article class=\"ficha\"><h3>Por habitante<\/h3><div class=\"big\" data-d=\"hab\"><\/div><p data-d=\"habsub\"><\/p><\/article>\n  <article class=\"ficha\"><h3>Por persona ocupada<\/h3><div class=\"big\" data-d=\"ocu\"><\/div><p data-d=\"ocusub\"><\/p><\/article>\n  <article class=\"ficha hogar\"><h3><label for=\"deuda-hogar\">En un hogar de<\/label> <select id=\"deuda-hogar\" data-d=\"hogarsel\"><option>1<\/option><option>2<\/option><option selected>3<\/option><option>4<\/option><option>5<\/option><option>6<\/option><\/select> personas<\/h3><div class=\"big\" data-d=\"hogar\"><\/div><p>La parte de la deuda que corresponde a ese número de habitantes.<\/p><\/article>\n<\/div>\n<p class=\"nota-p\">Repartir la deuda por persona es una forma de dar escala a la cifra, no una factura: la deuda pública no se cobra por cabeza, se paga con los impuestos y se refinancia con nueva deuda.<\/p>\n\n<h2>A qué ritmo crece<\/h2>\n<div class=\"ritmo\" data-d=\"ritmo\"><\/div>\n<p class=\"nota-p\" data-d=\"ritmonota\"><\/p>\n\n<h2>A qué equivale<\/h2>\n<ul class=\"equiv\" data-d=\"equiv\"><\/ul>\n\n<h2>Cómo ha evolucionado<\/h2>\n<div class=\"panel\">\n  <div class=\"chartbox\" data-d=\"chart\"><\/div>\n  <p class=\"cap\">Deuda de las administraciones públicas según el Protocolo de Déficit Excesivo, en miles de millones de euros: cierre de cada año de 2021 a 2024 y cada mes desde mayo de 2025. Los saldos mensuales suben y bajan con el calendario de emisiones y vencimientos. Pasa el dedo o el ratón por la gráfica para ver cada valor.<\/p>\n  <details><summary>Ver como tabla<\/summary><div class=\"tw\" data-d=\"tabla\"><\/div><\/details>\n<\/div>\n\n<h2>Cómo se calcula<\/h2>\n<ul class=\"lst\">\n  <li><b>El dato oficial<\/b> es la deuda según el Protocolo de Déficit Excesivo (PDE) que publica el Banco de España: la de todas las administraciones (Estado, comunidades autónomas, ayuntamientos y Seguridad Social) en efectivo, depósitos, valores y préstamos, sin contar la que se deben entre ellas. Es la medida que usan la Unión Europea y las reglas fiscales. El dato mensual es un avance y puede revisarse.<\/li>\n  <li><b>La estimación a este momento<\/b> parte del último dato oficial y le suma, segundo a segundo, el aumento medio de los últimos doce meses. No es un dato: la deuda real sube y baja de un mes a otro, y la cifra se corregirá cuando el Banco de España publique el siguiente avance.<\/li>\n  <li><b>Por persona<\/b> se divide el dato oficial entre la población residente (INE) o entre las personas ocupadas (EPA). El porcentaje del PIB es el que publica el Banco de España.<\/li>\n  <li><b>Lo que no incluye.<\/b> No cuenta las facturas pendientes con proveedores, los compromisos futuros de pensiones ni la deuda de las empresas públicas, y no descuenta lo que las administraciones tienen en activos. Hay medidas más amplias o netas; esta herramienta muestra solo la oficial para que se pueda comparar con la de cualquier otro país de la UE.<\/li>\n<\/ul>\n\n<h2>Fuentes<\/h2>\n<ul class=\"lst fuentes\" data-d=\"fuentes\"><\/ul>\n<p class=\"act\" data-d=\"act\"><\/p>\n<\/div>\n";
+const DEUDA_DATOS={"actualizado":"2026-12-10","deuda":{"valor":1767154,"unidad":"millones de euros","fecha":"2026-09-30","pib_pct":100.3,"publicado":"2026-11-17","nota":"avance mensual, puede revisarse","fuente":["Banco de España, avance de la deuda PDE de septiembre de 2026","https://www.bde.es/wbe/es/noticias-eventos/actualidad-banco-espana/deuda-aapp-septiembre26.html"]},"hace_un_ano":{"valor":1709354,"fecha":"2025-09-30"},"serie":[["2021-12-31",1429404],["2022-12-31",1504105],["2023-12-31",1575377],["2024-12-31",1620578],["2025-05-31",1663362],["2025-06-30",1690911],["2025-07-31",1680337],["2025-08-31",1699473],["2025-09-30",1709354],["2025-10-31",1693244],["2025-11-30",1698294],["2025-12-31",1698355],["2026-01-31",1706835],["2026-02-28",1723373],["2026-03-31",1739641],["2026-04-30",1736007],["2026-05-31",1729545],["2026-06-30",1762936],["2026-07-31",1743967],["2026-08-31",1749585],["2026-09-30",1767154]],"serie_fuente":["Banco de España, Boletín Estadístico, cuadro 11.1 (deuda PDE de las AAPP)","https://www.bde.es/webbe/es/estadisticas/compartido/datos/pdf/a11b.pdf"],"poblacion":{"valor":49935642,"fecha":"2026-10-01","fuente":["INE, Estadística Continua de Población a 1 de octubre de 2026 (provisional)","https://www.ine.es/dyngs/Prensa/ECP3T26.htm"]},"ocupados":{"valor":22852600,"periodo":"tercer trimestre de 2026","fuente":["INE, Encuesta de Población Activa, tercer trimestre de 2026","https://ine.es/dyngs/Prensa/EPA3T26.htm"]},"salario":{"valor":29540.26,"ano":2024,"fuente":["INE, Encuesta Anual de Estructura Salarial 2024","https://ine.es/dyngs/Prensa/es/EAES2024.htm"]},"intereses":{"valor":40314,"ano":2025,"pib_pct":2.39,"deficit":40330,"poblacion":49596499,"fuente":["IGAE, cuentas de las Administraciones Públicas, cuarto trimestre de 2025","https://www.igae.pap.hacienda.gob.es/sitios/igae/es-ES/Contabilidad/ContabilidadNacional/Publicaciones/Documents/Cap_Trim/IT_4T_2025.pdf"]},"proxima":{"fecha":"2026-12-18","que":"avance de octubre de 2026"}};
+// Contador de la deuda pública. Lo usan la página suelta y la vista integrada en Pyxis.
+// montarDeuda(raiz, datos): raiz es el <div class="pyx-deuda">; datos, el contenido de datos.json.
+function montarDeuda(raiz, D){
+  const q=k=>raiz.querySelector('[data-d="'+k+'"]');
+  const MES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+  const MESC=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+  const fl=(s)=>{ const [a,m,d]=s.split("-").map(Number); return d+" de "+MES[m-1]+" de "+a; };
+  const n0=v=>Math.round(v).toLocaleString("es-ES",{useGrouping:"always"});
+  const nd=(v,d)=>v.toLocaleString("es-ES",{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:"always"});
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const lk=f=>'<a href="'+esc(f[1])+'" target="_blank" rel="noopener">'+esc(f[0])+'</a>';
+  const fin=s=>{ const [a,m,d]=s.split("-").map(Number); return Date.UTC(a,m-1,d,23,0,0); }; // final del día, hora de Madrid en invierno
+
+  const dz=D.deuda, V=dz.valor*1e6;                       // euros
+  const dias=(fin(dz.fecha)-fin(D.hace_un_ano.fecha))/864e5;
+  const porDia=(dz.valor-D.hace_un_ano.valor)*1e6/dias;   // euros al día, media de los últimos 12 meses
+  const porSeg=porDia/86400, t0=fin(dz.fecha), abierta=Date.now();
+  const hab=V/D.poblacion.valor, ocu=V/D.ocupados.valor;
+
+  q("fecha").textContent=fl(dz.fecha);
+  q("oficial").innerHTML=n0(dz.valor)+' <span>millones de €</span>';
+  q("oficialsub").innerHTML=nd(dz.valor/1e6,2)+' billones de euros · '+nd(dz.pib_pct,1)+' % del PIB · Banco de España, '+esc(dz.nota)+', publicado el '+fl(dz.publicado)+'. Próximo dato: '+esc(D.proxima.que)+', el '+fl(D.proxima.fecha)+'.';
+  q("estimsub").textContent="Último dato oficial más "+n0(porDia/1e6)+" millones de euros por cada día transcurrido desde el "+fl(dz.fecha)+", que es el aumento medio de los últimos doce meses.";
+
+  const cont=q("cont"), desde=q("desde");
+  const lento=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let ult=0;
+  function tick(t){
+    if(!raiz.isConnected) return;
+    if(!ult||t-ult>(lento?1000:100)){ ult=t;
+      const ahora=Date.now(), e=V+porSeg*Math.max(0,(ahora-t0)/1000);
+      cont.textContent=n0(e)+" €";
+      desde.textContent="Desde que abriste esta página: +"+n0(porSeg*(ahora-abierta)/1000)+" € (estimación).";
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+  if(Date.now()>fin(D.proxima.fecha)+3*864e5){
+    q("estimsub").textContent+=" Puede haber un dato oficial más reciente que el de esta página.";
+  }
+
+  q("hab").textContent=n0(hab)+" €";
+  q("habsub").innerHTML="Entre "+n0(D.poblacion.valor)+" habitantes (INE, "+fl(D.poblacion.fecha)+").";
+  q("ocu").textContent=n0(ocu)+" €";
+  q("ocusub").innerHTML="Entre "+n0(D.ocupados.valor)+" personas ocupadas (EPA, "+esc(D.ocupados.periodo)+").";
+  const sel=q("hogarsel"), hog=q("hogar");
+  const pinta=()=>{ hog.textContent=n0(hab*(+sel.value||1))+" €"; };
+  sel.addEventListener("change",pinta); pinta();
+
+  const R=[["Al año",porDia*365],["Al mes",porDia*365/12],["Al día",porDia],["A la hora",porDia/24],["Al minuto",porDia/1440],["Al segundo",porSeg]];
+  q("ritmo").innerHTML=R.map(([k,v])=>'<div><span>'+k+'</span><b>'+(v>=1e6?nd(v/1e6,v>=1e8?0:1)+' millones €':n0(v)+' €')+'</b></div>').join("");
+  q("ritmonota").textContent="Cálculo propio: diferencia entre la deuda de "+MES[+dz.fecha.slice(5,7)-1]+" de "+dz.fecha.slice(0,4)+" y la del mismo mes del año anterior ("+n0(D.hace_un_ano.valor)+" millones), un "+nd((dz.valor/D.hace_un_ano.valor-1)*100,1)+" % más, repartida por igual a lo largo del año. Por habitante son unos "+n0(porDia*365/D.poblacion.valor)+" € más cada año. En el mismo periodo la deuda bajó en porcentaje del PIB, porque la economía creció más deprisa que la deuda.";
+
+  const I=D.intereses, S=D.salario;
+  const E=[
+    ["La deuda por habitante equivale a <b>"+nd(hab/S.valor,1)+" años</b> del salario medio bruto ("+n0(S.valor)+" € en "+S.ano+"), y la deuda por persona ocupada, a <b>"+nd(ocu/S.valor,1)+" años</b>.",[S.fuente]],
+    ["En intereses de la deuda, las administraciones pagaron <b>"+n0(I.valor)+" millones de euros</b> en "+I.ano+" ("+nd(I.pib_pct,2)+" % del PIB): unos <b>"+n0(I.valor*1e6/I.poblacion)+" € por habitante</b>, o "+n0(I.valor/365)+" millones al día.",[I.fuente]],
+    ["Ese gasto en intereses fue casi igual que todo el déficit de "+I.ano+" ("+n0(I.deficit)+" millones): sin contar los intereses, ingresos y gastos públicos quedaron prácticamente equilibrados.",[I.fuente]],
+    ["El aumento de un solo día ("+n0(porDia/1e6)+" millones de euros) equivale al salario medio bruto de un año de <b>"+n0(porDia/S.valor)+" trabajadores</b>.",[S.fuente]],
+  ];
+  q("equiv").innerHTML=E.map(([t,f])=>'<li>'+t+' <span class="src">'+f.map(lk).join(" · ")+'</span></li>').join("");
+
+  const F=[dz.fuente,D.serie_fuente,D.poblacion.fuente,D.ocupados.fuente,S.fuente,I.fuente];
+  q("fuentes").innerHTML=F.map(f=>'<li>'+lk(f)+'</li>').join("");
+  q("act").textContent="Datos revisados el "+fl(D.actualizado)+". La estimación es un cálculo propio de Pyxis y no sustituye al dato oficial.";
+
+  // Gráfica
+  const P=D.serie.map(([f,v])=>[fin(f),v/1000,f]);       // miles de millones
+  const box=q("chart");
+  function grafica(){
+    const W=Math.max(300,Math.round(box.clientWidth||700)), m=W<560, H=m?260:320, L=m?44:52, Rm=m?14:20, T=18, B=H-34;
+    const x0=P[0][0], x1=P[P.length-1][0];
+    let lo=Math.floor(Math.min(...P.map(p=>p[1]))/100)*100, hi=Math.ceil(Math.max(...P.map(p=>p[1]))/100)*100;
+    const X=t=>L+(t-x0)/(x1-x0)*(W-L-Rm), Y=v=>B-(v-lo)/(hi-lo)*(B-T);
+    let o='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Deuda pública en miles de millones de euros, de '+n0(P[0][1])+' a finales de 2021 a '+n0(P[P.length-1][1])+' en septiembre de 2026. Los datos están en la tabla." font-family="IBM Plex Mono, ui-monospace, monospace">';
+    for(let v=lo;v<=hi;v+=100){ const y=Y(v).toFixed(1); o+='<line x1="'+L+'" x2="'+(W-Rm)+'" y1="'+y+'" y2="'+y+'" stroke="var(--grid)"/><text x="'+(L-8)+'" y="'+(+y+4)+'" font-size="12" fill="var(--muted)" text-anchor="end">'+n0(v)+'</text>'; }
+    for(let a=2022;a<=2026;a++){ const x=X(Date.UTC(a,0,1)).toFixed(1); o+='<line x1="'+x+'" x2="'+x+'" y1="'+B+'" y2="'+(B+5)+'" stroke="var(--muted)"/><text x="'+x+'" y="'+(B+20)+'" font-size="12" fill="var(--muted)" text-anchor="middle">'+a+'</text>'; }
+    o+='<line x1="'+L+'" x2="'+(W-Rm)+'" y1="'+B+'" y2="'+B+'" stroke="var(--muted)"/>';
+    o+='<path d="'+P.map((p,i)=>(i?"L":"M")+X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)).join(" ")+'" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>';
+    P.forEach((p,i)=>{ o+='<circle cx="'+X(p[0]).toFixed(1)+'" cy="'+Y(p[1]).toFixed(1)+'" r="'+(i===P.length-1?4.5:2.5)+'" fill="var(--accent)" stroke="var(--paper)" stroke-width="'+(i===P.length-1?2:1)+'"/>'; });
+    const u=P[P.length-1]; o+='<text x="'+(X(u[0])-8).toFixed(1)+'" y="'+(Y(u[1])-10).toFixed(1)+'" font-size="12.5" fill="var(--ink)" text-anchor="end">'+n0(u[1])+' mm €</text>';
+    o+='<line class="cx" y1="'+T+'" y2="'+B+'" stroke="var(--ink)" stroke-opacity=".35" visibility="hidden"/><rect class="hit" x="'+L+'" y="'+T+'" width="'+(W-L-Rm)+'" height="'+(B-T)+'" fill="transparent"/></svg><div class="tip" hidden></div>';
+    box.innerHTML=o;
+    const svg=box.querySelector("svg"), tip=box.querySelector(".tip"), cx=svg.querySelector(".cx");
+    function mv(ev){ const r=svg.getBoundingClientRect(), xv=(ev.clientX-r.left)/r.width*W;
+      let b=P[0], bd=1e18; P.forEach(p=>{ const d=Math.abs(X(p[0])-xv); if(d<bd){bd=d;b=p;} });
+      const px=X(b[0]); cx.setAttribute("x1",px); cx.setAttribute("x2",px); cx.setAttribute("visibility","visible");
+      const [a,mm]=b[2].split("-").map(Number);
+      tip.innerHTML='<b>'+(mm===12&&a<2025?"Cierre de "+a:MESC[mm-1]+" "+a)+'</b><br>'+n0(b[1]*1000)+' millones €';
+      tip.hidden=false; const tw=tip.offsetWidth/2+4, x=px/W*r.width; tip.style.left=Math.min(Math.max(x,tw),box.clientWidth-tw)+"px"; tip.style.top=(Y(b[1])/H*r.height-12)+"px"; }
+    const hit=svg.querySelector(".hit"); hit.addEventListener("pointermove",mv); hit.addEventListener("pointerdown",mv);
+    hit.addEventListener("pointerleave",()=>{ tip.hidden=true; cx.setAttribute("visibility","hidden"); });
+  }
+  q("tabla").innerHTML='<table><thead><tr><th>Fecha</th><th>Millones de €</th><th>Cambio desde el dato anterior</th></tr></thead><tbody>'+D.serie.map(([f,v],i)=>{ const [a,mm]=f.split("-").map(Number); const pr=i?D.serie[i-1][1]:null; return '<tr><td>'+(mm===12&&a<2025?"Cierre de "+a:MES[mm-1]+" de "+a)+'</td><td>'+n0(v)+'</td><td>'+(pr==null?"":(v>=pr?"+":"−")+n0(Math.abs(v-pr)))+'</td></tr>'; }).reverse().join("")+'</tbody></table>';
+  grafica();
+  let rw=box.clientWidth;
+  const ro=new ResizeObserver(()=>{ if(!raiz.isConnected){ ro.disconnect(); return; } if(box.clientWidth!==rw){ rw=box.clientWidth; grafica(); } });
+  ro.observe(box);
+}
+if (typeof module !== "undefined") module.exports = montarDeuda;
+</script>
+<script>
+(function(){
+  const MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+  const DIAS=["dom","lun","mar","mié","jue","vie","sáb"];
+  const LABEL={manana:"Mañana",mediodia:"Mediodía",noche:"Noche",prueba:"Prueba"};
+  const ORDER={noche:0,mediodia:1,manana:2,prueba:3};
+  const ESPECTRO={izquierda:"Izquierda",centroizquierda:"Centroizquierda",centro:"Centro",centroderecha:"Centroderecha",derecha:"Derecha"};
+  let rows=[], filter="todas", query="", blind=false, DB=null;
+  function radarParse(texto){
+    const porCanal=new Map();
+    String(texto||"").split("\n").forEach(l=>{
+      const p=l.split(" | "); if(p.length<4) return;
+      const canal=p[1].trim(), url=p[p.length-1].trim().split(" — ")[0], titulo=p.slice(2,p.length-1).join(" | ").trim();
+      if(!porCanal.has(canal)) porCanal.set(canal,[]);
+      const lista=porCanal.get(canal); if(!lista.some(v=>v.url===url)) lista.push({when:p[0].trim(),titulo,url});
+    });
+    return porCanal;
+  }
+  function radarHTML(texto){
+    const m=radarParse(texto); let n=0;
+    const html=[...m.entries()].map(([canal,vs])=>{ n+=vs.length; return '<div class="radar-ch"><h4>'+esc(canal)+' · '+vs.length+'</h4><ul>'+vs.map(v=>'<li><span class="when">'+esc(v.when)+'</span><a href="'+esc(safeUrl(v.url,false))+'" target="_blank" rel="noopener">'+esc(v.titulo)+'</a></li>').join("")+'</ul></div>'; }).join("");
+    return {html,n,canales:m.size};
+  }
+  let MERC=null, ESP=null, ESP_DATOS=null; const REALES=new Set();
+  document.addEventListener("click",e=>{ const b=e.target.closest("[data-realtog]"); if(!b) return; const id=b.dataset.realtog; REALES.has(id)?REALES.delete(id):REALES.add(id); shownId=null; route(); const nb=document.querySelector('[data-realtog="'+id+'"]'); if(nb) nb.focus({preventScroll:true}); });
+  const MES3=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+  function puntosSerie(txt){ return String(txt||"").split(";").map(p=>{ const [f,v]=p.split(":"); if(!f||f.length!==8) return null; return [new Date(+f.slice(0,4),+f.slice(4,6)-1,+f.slice(6,8)),Number(v)]; }).filter(x=>x&&isFinite(x[1])); }
+  function fmtNum(v,dec){ return Number(v).toLocaleString("es-ES",{minimumFractionDigits:dec,maximumFractionDigits:dec}); }
+  function chartHTML(id,store){
+    const S=store||MERC; const s=S&&S.series&&S.series[id]; if(!s) return "";
+    const RL=REALES.has(id)&&!!s.real;
+    const pts=puntosSerie(RL?s.real:s.puntos); if(pts.length<2) return "";
+    const cmp=(RL?s.comparar_real:s.comparar)?puntosSerie(RL?s.comparar_real:s.comparar).filter(p=>p[0]>=pts[0][0]&&p[0]<=pts[pts.length-1][0]):[];
+    const W=860,H=610,L=92,R=46,T=200,B=470;
+    const f0=pts[0][0],f1=pts[pts.length-1][0], span=Math.max(f1-f0,1);
+    const todos=pts.concat(cmp); let vmin=Math.min(...todos.map(p=>p[1])), vmax=Math.max(...todos.map(p=>p[1]));
+    const hol=(vmax-vmin)*0.04||Math.abs(vmax)*0.02||1; vmin-=hol; vmax+=hol;
+    const bruto=(vmax-vmin)/6, ex=Math.pow(10,Math.floor(Math.log10(bruto)));
+    const paso=[1,2,2.5,5,10].map(f=>f*ex).find(x=>x>=bruto);
+    const y0=Math.floor(vmin/paso)*paso, y1=Math.ceil(vmax/paso)*paso;
+    let dec=0; while(dec<4 && Math.abs(paso*Math.pow(10,dec)-Math.round(paso*Math.pow(10,dec)))>1e-9) dec++;
+    const X=f=>L+(f-f0)/span*(W-L-R), Y=v=>B-(v-y0)/(y1-y0)*(B-T);
+    const mensual=/mensual/i.test(s.frecuencia||""), anual=/anual|semestral/i.test(s.frecuencia||"");
+    const tfs=Math.min(48,Math.floor(1400/Math.max(1,String(s.titulo).length)));
+    let o='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(s.titulo+": "+s.unidad)+'" font-family="IBM Plex Sans, Inter, system-ui, sans-serif">';
+    o+='<text x="48" y="52" font-size="17" letter-spacing="1.5" fill="#7fd8cf">'+(store?'DATOS':'MERCADOS')+'<tspan dx="16" fill="#a9b8c2">/</tspan><tspan dx="16">'+MES3[f0.getMonth()].toUpperCase()+' '+f0.getFullYear()+' — '+MES3[f1.getMonth()].toUpperCase()+' '+f1.getFullYear()+'</tspan></text>';
+    o+='<text x="44" y="112" font-size="'+tfs+'" font-weight="800" fill="#f4efe6" font-family="Archivo, Arial Black, sans-serif">'+esc(s.titulo)+'</text>';
+    o+='<text x="48" y="158" font-size="19" fill="#a9b8c2">'+esc(s.unidad)+(RL?' · sin inflación, base '+esc(s.real_base):'')+' · '+(store?esc(s.frecuencia||""):(mensual?esc(s.frecuencia):"Cierres semanales"))+'</text>';
+    for(let v=y0;v<=y1+paso/2;v+=paso){ const y=Y(v); o+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="#2b4250"/><text x="'+(L-12)+'" y="'+(y+6).toFixed(1)+'" font-size="16" fill="#a9b8c2" text-anchor="end">'+fmtNum(v,dec)+'</text>'; }
+    for(let i=0;i<5;i++){ const f=new Date(+f0+span*i/4), x=X(f); o+='<line x1="'+x.toFixed(1)+'" x2="'+x.toFixed(1)+'" y1="'+B+'" y2="'+(B+6)+'" stroke="#a9b8c2"/><text x="'+x.toFixed(1)+'" y="'+(B+30)+'" font-size="17" fill="#a9b8c2" text-anchor="'+(i===0?"start":i===4?"end":"middle")+'">'+MES3[f.getMonth()][0].toUpperCase()+MES3[f.getMonth()].slice(1)+' '+String(f.getFullYear()%100).padStart(2,"0")+'</text>'; }
+    if(cmp.length>1){ o+='<path d="'+cmp.map((p,i)=>(i?"L":"M")+X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)).join(" ")+'" fill="none" stroke="#a9b8c2" stroke-width="2" stroke-dasharray="6 5" stroke-linejoin="round"/>'; o+='<g font-size="17"><line x1="'+(W-R-250)+'" x2="'+(W-R-226)+'" y1="152" y2="152" stroke="#5fd0c5" stroke-width="3"/><text x="'+(W-R-220)+'" y="158" fill="#f4efe6">España</text><line x1="'+(W-R-120)+'" x2="'+(W-R-96)+'" y1="152" y2="152" stroke="#a9b8c2" stroke-width="2" stroke-dasharray="6 5"/><text x="'+(W-R-90)+'" y="158" fill="#a9b8c2">'+esc(s.comparar_nombre||"Comparación")+'</text></g>'; }
+    o+='<path d="'+pts.map((p,i)=>(i?"L":"M")+X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)).join(" ")+'" fill="none" stroke="#5fd0c5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+    const u=pts[pts.length-1]; o+='<circle cx="'+X(u[0]).toFixed(1)+'" cy="'+Y(u[1]).toFixed(1)+'" r="6" fill="#5fd0c5" stroke="#0e2230" stroke-width="2"/>';
+    o+='<line class="gx" y1="'+T+'" y2="'+B+'" stroke="#f4efe6" stroke-opacity=".5" visibility="hidden"/><circle class="gp" r="6" fill="#f4efe6" stroke="#0e2230" stroke-width="2" visibility="hidden"/>';
+    o+='<rect class="gh" x="'+L+'" y="'+T+'" width="'+(W-L-R)+'" height="'+(B-T)+'" fill="transparent"/>';
+    if(s.pie) o+='<text x="48" y="'+(H-46)+'" font-size="21" fill="#f4efe6">'+esc(s.pie)+'</text>';
+    o+='<text x="48" y="'+(H-16)+'" font-size="14" fill="#a9b8c2">Fuente: '+esc(s.fuente)+' · Datos hasta '+(anual?String(u[0].getFullYear()):(mensual?"":"el "+u[0].getDate()+" ")+MES3[u[0].getMonth()]+' '+u[0].getFullYear())+'</text></svg>';
+    return '<figure class="gchart"'+(store?' data-store="esp"':'')+(RL?' data-real="1"':'')+' data-serie="'+esc(id)+'" data-dec="'+dec+'" data-geo="'+[L,R,T,B,W,+f0,span,y0,y1].join(",")+'">'+o+'<div class="gtip" hidden></div></figure>'+(s.real?'<p class="gtogp"><button type="button" class="gtog" data-realtog="'+esc(id)+'" aria-pressed="'+RL+'">'+(RL?'Ver sin descontar la inflación':'Ver descontando la inflación')+'</button>'+(RL?' <span class="thin">'+(/^Euros/.test(s.unidad)?'Euros de ':'Precios de ')+esc(s.real_base)+' · cálculo propio</span>':'')+'</p>':'')+expHTML(s);
+  }
+  function expHTML(s){
+    const f=[["metodo","Cómo se calcula"],["lectura","Cómo leerla"],["aviso","Ojo"]].filter(x=>s&&s[x[0]]);
+    return f.length?'<details class="gexp"><summary>Cómo se calcula y cómo leerla</summary>'+f.map(x=>'<p><b>'+x[1]+'</b>'+esc(s[x[0]])+'</p>').join("")+'</details>':'';
+  }
+  function activarGraficas(root){
+    root.querySelectorAll(".gchart").forEach(fig=>{
+      const S=fig.dataset.store==="esp"?ESP_DATOS:MERC; const s=S&&S.series&&S.series[fig.dataset.serie]; if(!s) return;
+      const pts=puntosSerie(fig.dataset.real&&s.real?s.real:s.puntos), [L,R,T,B,W,f0,span,y0,y1]=fig.dataset.geo.split(",").map(Number), dec=+fig.dataset.dec;
+      const svg=fig.querySelector("svg"), gx=svg.querySelector(".gx"), gp=svg.querySelector(".gp"), tip=fig.querySelector(".gtip");
+      const X=f=>L+(f-f0)/span*(W-L-R), Y=v=>B-(v-y0)/(y1-y0)*(B-T);
+      function mover(ev){
+        const r=svg.getBoundingClientRect(), x=(ev.clientX-r.left)/r.width*W;
+        let best=pts[0],bd=1e9; pts.forEach(p=>{ const d=Math.abs(X(p[0])-x); if(d<bd){bd=d;best=p;} });
+        const px=X(best[0]), py=Y(best[1]);
+        gx.setAttribute("x1",px); gx.setAttribute("x2",px); gx.setAttribute("visibility","visible");
+        gp.setAttribute("cx",px); gp.setAttribute("cy",py); gp.setAttribute("visibility","visible");
+        const fr=s.frecuencia||"";
+        tip.textContent=(/anual/i.test(fr)?String(best[0].getFullYear()):/semestral/i.test(fr)?(best[0].getMonth()<6?"1.er sem. ":"2.º sem. ")+best[0].getFullYear():/mensual/i.test(fr)?MES3[best[0].getMonth()]+" "+best[0].getFullYear():best[0].getDate()+" "+MES3[best[0].getMonth()]+" "+best[0].getFullYear())+" · "+fmtNum(best[1],Math.max(dec,best[1]<100?2:0))+" "+(s.unidad.length<12?s.unidad:"");
+        tip.style.left=(px/W*r.width)+"px"; tip.style.top=(py/(svg.viewBox.baseVal.height)*r.height)+"px"; tip.hidden=false;
+      }
+      function salir(){ gx.setAttribute("visibility","hidden"); gp.setAttribute("visibility","hidden"); tip.hidden=true; }
+      const h=svg.querySelector(".gh"); h.addEventListener("pointermove",mover); h.addEventListener("pointerdown",mover); h.addEventListener("pointerleave",salir);
+    });
+  }
+  function graficasDe(n){ const g=n&&n.grafica; const ids=Array.isArray(g)?g:(g?[g]:[]); return ids.map(x=>typeof x==="string"?x:(x&&x.serie)).filter(Boolean); }
+  function ytItem(v){
+    return '<div class="yt-i"><div class="yt-tag">▶ YouTube · '+esc(v.canal)+(v.fecha?' · '+esc(v.fecha):'')+'</div>'
+      +'<h4>'+(v.url?'<a href="'+esc(safeUrl(v.url,false))+'" target="_blank" rel="noopener">'+esc(v.titulo)+'</a>':esc(v.titulo))+'</h4>'
+      +(v.trata?'<p><b>De qué trata</b>'+esc(v.trata)+'</p>':'')
+      +(v.postura?'<p><b>Postura del canal</b>'+esc(v.postura)+'</p>':'')+'</div>';
+  }
+  const YTNOTE='<p class="yt-note">Resumen a partir del título y la descripción del vídeo en YouTube; no se ha visionado. Es la visión del canal, no un hecho verificado.</p>';
+  function loadRadarEdicion(id){
+    const box=document.getElementById("ev-radar"); if(!box||!DB) return;
+    DB.doc("recolector/"+id).get().then(s=>{
+      if(!s.exists) return; const d=s.data(); if(!d||!d.video) return;
+      const r=radarHTML(d.video); if(!r.n) return;
+      box.innerHTML='<details class="vr"><summary>Todos los vídeos de la semana · '+r.n+' de '+r.canales+' canales</summary>'+r.html+'<p class="secnote">Recogidos el '+esc(d.generado||"")+'. Títulos sin visionar ni verificar.</p></details>';
+      box.hidden=false;
+    }).catch(()=>{});
+  }
+  try{ const f=localStorage.getItem("hem-filter"); if(f) filter=f; }catch(e){}
+
+  const $=s=>document.querySelector(s);
+  const qEl=$("#q"), clearEl=$("#clear"), list=$("#list"), stats=$("#stats"), count=$("#count"), blindEl=$("#blindf");
+
+  const norm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+  const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const num=v=>{const n=Number(v);return isFinite(n)&&n>0?Math.round(n):0};
+  function hl(text,terms){
+    const raw=String(text||"");
+    if(!terms.length) return esc(raw);
+    const n=norm(raw); const marks=new Array(raw.length).fill(false);
+    terms.forEach(t=>{ let i=n.indexOf(t); while(i>-1&&t){ for(let k=i;k<i+t.length;k++) marks[k]=true; i=n.indexOf(t,i+t.length);} });
+    let out="",open=false;
+    for(let i=0;i<raw.length;i++){ if(marks[i]&&!open){out+="<mark>";open=true} if(!marks[i]&&open){out+="</mark>";open=false} out+=esc(raw[i]); }
+    return out+(open?"</mark>":"");
+  }
+  function parseDate(f){ const [y,m,d]=String(f).split("-").map(Number); return new Date(y,(m||1)-1,d||1); }
+  function safeUrl(u,claudeOnly){ const s=String(u||""); return (claudeOnly?/^https:\/\/claude\.ai\//:/^https:\/\//).test(s)?s:"#"; }
+
+  let PANELG=new Map();
+  // Espectro calculado aquí a partir de la lista de medios que cubren la noticia y del grupo de cada medio en el panel:
+  // proporción de medios de cada grupo, normalizada a 100 (así el grupo con más medios no pesa más).
+  function cob(o){
+    if(!o||!Array.isArray(o.cobertura)||!PANELG.size) return o;
+    const n={izq:0,centro:0,dcha:0}, t={izq:0,centro:0,dcha:0}; PANELG.forEach(g=>{ if(g in t) t[g]++; });
+    let m=0; o.cobertura.forEach(x=>{ const g=PANELG.get(x); if(g in n){ n[g]++; m++; } });
+    if(!m) return o;
+    const r={izq:n.izq/(t.izq||1),centro:n.centro/(t.centro||1),dcha:n.dcha/(t.dcha||1)}, s=(r.izq+r.centro+r.dcha)||1;
+    return {izq:Math.round(100*r.izq/s),centro:Math.round(100*r.centro/s),dcha:Math.round(100*r.dcha/s),medios:m,cobertura:o.cobertura};
+  }
+  function isBlind(n){ const o=cob(n)||{}; return num(o.medios)>=3 && (num(o.izq)>=70 || num(o.dcha)>=70); }
+  function specHTML(o,withCount){
+    o=cob(o);
+    const i=num(o.izq), c=num(o.centro), d=num(o.dcha), tot=i+c+d;
+    if(!tot) return "";
+    const p=x=>Math.round(x*100/tot);
+    const title=(o.cobertura&&o.cobertura.length)?' title="'+esc(o.cobertura.join(", "))+'"':"";
+    let lbl='<span><b>Izq '+p(i)+'%</b></span><span>Centro '+p(c)+'%</span><span><b>Dcha '+p(d)+'%</b></span>';
+    if(withCount&&o.medios) lbl+='<span>'+num(o.medios)+' medios</span>';
+    return '<div class="spec"'+title+'><div class="bar3" role="img" aria-label="Izquierda '+p(i)+'%, centro '+p(c)+'%, derecha '+p(d)+'%">'
+      +(i?'<span class="i" style="width:'+p(i)+'%"></span>':'')+(c?'<span class="c" style="width:'+p(c)+'%"></span>':'')+(d?'<span class="d" style="width:'+p(d)+'%"></span>':'')
+      +'</div><div class="speclbl">'+lbl+'</div></div>';
+  }
+
+  function setFilter(f){
+    filter=f;
+    document.querySelectorAll(".ed-f").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.f===f)));
+    try{ localStorage.setItem("hem-filter",f); }catch(e){}
+    render();
+  }
+
+  function haystack(r){
+    const ns=(r.noticias||[]).map(n=>[n.titular,n.seccion,(n.cobertura||[]).join(" ")].join(" ")).join(" ");
+    return norm([r.titulo,r.resumen,(r.destacados||[]).join(" "),(r.temas||[]).join(" "),ns,r.fecha].join(" "));
+  }
+
+  function render(){
+    const terms=norm(query).split(/\s+/).filter(Boolean);
+    const visible=rows.filter(r=>{
+      if(filter!=="todas" && r.edicion!==filter) return false;
+      if(blind && !(r.noticias||[]).some(isBlind)) return false;
+      if(!terms.length) return true;
+      const hay=haystack(r);
+      return terms.every(t=>hay.includes(t));
+    });
+    count.textContent = rows.length ? (visible.length===1?"1 edición":visible.length+" ediciones") : "";
+    if(!rows.length) return;
+    if(!visible.length){
+      const why = blind ? "Ninguna edición tiene puntos ciegos" + (query?" que coincidan con “"+esc(query)+"”":"") : "Ninguna edición contiene “"+esc(query)+"”";
+      list.innerHTML='<div class="state"><h2>Sin resultados</h2><p>'+why+(filter!=="todas"?" en la edición de "+LABEL[filter].toLowerCase():"")+'. Prueba con otra palabra o quita un filtro.</p></div>';
+      return;
+    }
+    const byDay=new Map();
+    visible.forEach(r=>{ if(!byDay.has(r.fecha)) byDay.set(r.fecha,[]); byDay.get(r.fecha).push(r); });
+    const days=[...byDay.keys()].sort().reverse();
+    let html="", lastMonth="";
+    days.forEach(f=>{
+      const d=parseDate(f); const mk=MESES[d.getMonth()]+" "+d.getFullYear();
+      if(mk!==lastMonth){ html+='<h2 class="month">'+mk+'</h2>'; lastMonth=mk; }
+      const eds=byDay.get(f).sort((a,b)=>(ORDER[a.edicion]??9)-(ORDER[b.edicion]??9));
+      html+='<div class="day"><div class="date"><div class="dnum">'+d.getDate()+'</div><div class="dname">'+DIAS[d.getDay()]+'</div></div><div class="eds">';
+      eds.forEach(r=>{
+        html+='<article class="ed"><div class="ed-top"><span class="badge '+esc(r.edicion)+'">'+esc(LABEL[r.edicion]||r.edicion)+'</span>'
+          +(r.hora?'<span class="ed-time">'+esc(r.hora)+'</span>':'')
+          +(r.contenido?'<a class="open" href="#'+esc(r.id)+'">Leer edición →</a>':'<a class="open" href="'+esc(safeUrl(r.url,true))+'" target="_blank" rel="noopener">Abrir edición →</a>')+'</div>'
+          +(r.resumen?'<p class="resumen">'+hl(r.resumen,terms)+'</p>':'');
+        if(r.espectro && !blind && !terms.length){ const s=specHTML(r.espectro,false); if(s) html+='<div class="agg"><div class="lbl">Cobertura de la edición</div>'+s+'</div>'; }
+        const ns=r.noticias||[];
+        if(ns.length){
+          let shown=ns;
+          if(blind) shown=shown.filter(isBlind);
+          if(terms.length){ const m=shown.filter(n=>terms.some(t=>norm([n.titular,(n.cobertura||[]).join(" ")].join(" ")).includes(t))); shown=m.length?m:shown.slice(0,3); }
+          html+='<ul class="news">'+shown.map(n=>{
+            const b=isBlind(n)?(num(cob(n).izq)>=70?'<span class="blind L">Sobre todo izquierda</span>':'<span class="blind R">Sobre todo derecha</span>'):"";
+            const s=specHTML(n,true);
+            return '<li><div class="t">'+(n.seccion?'<span class="sec">'+esc(n.seccion)+'</span>':'')+hl(n.titular,terms)+'</div>'
+              +(s?s:(n.medios!=null?'<div class="thin">Sin cobertura suficiente en el panel</div>':''))+(b?'<div>'+b+'</div>':'')+'</li>';
+          }).join("")+'</ul>';
+          if((terms.length||blind)&&shown.length<ns.length) html+='<div class="more">'+(ns.length-shown.length)+' noticias más en la edición</div>';
+        } else {
+          const items=(r.destacados||[]);
+          let shown=items;
+          if(terms.length){ const m=items.filter(x=>terms.some(t=>norm(x).includes(t))); shown=m.length?m:items.slice(0,3); }
+          if(shown.length) html+='<ul>'+shown.map(x=>'<li>'+hl(x,terms)+'</li>').join("")+'</ul>';
+          if(terms.length&&shown.length<items.length) html+='<div class="more">'+(items.length-shown.length)+' titulares más en la edición</div>';
+        }
+        html+='</article>';
+      });
+      html+='</div></div>';
+    });
+    list.innerHTML=html;
+  }
+
+  function renderStats(){
+    const hasSpec=rows.some(r=>(r.noticias||[]).some(n=>num(n.medios)>0));
+    $("#legend").hidden=!hasSpec; blindEl.hidden=!hasSpec; $("#blindsep").hidden=!hasSpec;
+    if(!hasSpec && blind){ blind=false; blindEl.setAttribute("aria-pressed","false"); }
+    if(!rows.length){ stats.innerHTML="<span>Aún no hay ediciones archivadas.</span>"; return; }
+    const fechas=rows.map(r=>r.fecha).sort();
+    const first=parseDate(fechas[0]);
+    stats.innerHTML='<span><b>'+rows.length+'</b> ediciones</span><span><b>'+new Set(fechas).size+'</b> días</span><span>desde el '+first.getDate()+' de '+MESES[first.getMonth()]+' de '+first.getFullYear()+'</span>';
+  }
+
+  function renderPanel(p){
+    const medios=(p&&p.medios)||[];
+    PANELG=new Map(medios.map(m=>[m.nombre,m.grupo]));
+    if(rows.length){ renderStats(); render(); if(shownId){ shownId=null; route(); } }
+    $("#panelcount").textContent = medios.length ? medios.length+" medios" : "sin datos";
+    const groups=[["L","Izquierda","izq"],["C","Centro","centro"],["R","Derecha","dcha"]];
+    $("#cols").innerHTML=groups.map(([cls,title,key])=>{
+      const items=medios.filter(m=>m.grupo===key);
+      return '<div class="col '+cls+'"><h3>'+title+' · '+items.length+'</h3><ul>'+items.map(m=>
+        '<li>'+esc(m.nombre)+(m.provisional?' <span class="prov">provisional</span>':'')
+        +'<span class="sub">'+esc(ESPECTRO[m.espectro]||m.espectro)+' · '
+        +(m.fuente_url?'<a href="'+esc(safeUrl(m.fuente_url,false))+'" target="_blank" rel="noopener">'+esc(m.fuente)+'</a>':esc(m.fuente||"sin fuente"))+'</span></li>'
+      ).join("")+'</ul></div>';
+    }).join("");
+  }
+
+  function renderFuentes(f){
+    const cats=(f&&f.categorias)||[];
+    const total=cats.reduce((a,c)=>a+((c.fuentes||[]).length),0);
+    $("#extracount").textContent = total ? total+" fuentes" : "sin datos";
+    $("#cats").innerHTML=cats.map(c=>'<div class="cat"><h3>'+esc(c.nombre)+' · '+(c.fuentes||[]).length+'</h3>'
+      +(c.uso?'<p class="uso">'+esc(c.uso)+'</p>':'')
+      +'<ul>'+(c.fuentes||[]).map(s=>{
+        const w=String(s.web||""); const href=w?safeUrl("https://"+w.replace(/^https?:\/\//,""),false):"";
+        return '<li>'+(href&&href!=="#"?'<a href="'+esc(href)+'" target="_blank" rel="noopener">'+esc(s.nombre)+'</a>':esc(s.nombre))
+          +(s.nota?'<span class="sub">'+esc(s.nota)+'</span>':'')+'</li>';
+      }).join("")+'</ul></div>').join("");
+  }
+
+  const SECNAME={geo:"Geopolítica",espana:"España",internacional:"Internacional",economia:"Economía y mercados",tecnologia:"Ciencia y tecnología",ia:"Inteligencia artificial",ambiente:"Medio ambiente",arquitectura:"Arquitectura y construcción",positivas:"Noticias positivas"};
+  const SECSUB={geo:"conflictos · seguridad · energía",espana:"política nacional",internacional:"resto del mundo",economia:"macro · empresas · bolsa",tecnologia:"investigación · salud · espacio · tecnología",ia:"modelos · empresas · regulación · trabajo",ambiente:"clima · energía · biodiversidad",arquitectura:"proyectos · urbanismo · sector",positivas:"avances verificados · soluciones que funcionan"};
+  const ESTADO={leida:["st-leida","leída"],buscador:["st-buscador","solo buscador"],no_accesible:["st-no","no accesible"],sin_novedades:["st-buscador","sin novedades"]};
+  const arr=v=>Array.isArray(v)?v:[];
+  function links(fs){ fs=arr(fs).filter(f=>f&&f.url); return fs.length?'<p class="src">'+fs.map(f=>'<a href="'+esc(safeUrl(f.url,false))+'" target="_blank" rel="noopener">'+esc(f.nombre||"fuente")+'</a>').join("")+'</p>':""; }
+  function renderEdicion(r){
+    const c=r.contenido||{}; const d=parseDate(r.fecha);
+    const secs=arr(c.secciones);
+    let h='<a class="back" href="#archivo">← Hemeroteca</a><header class="mast"><div class="kicker">'+esc({mediodia:"Actualización de mediodía",noche:"Edición de la noche",manana:"Resumen de la mañana"}[r.edicion]||"Edición de prueba")+' · Madrid</div>'
+      +'<h1>'+esc(r.titulo||"Edición")+'</h1><div class="ev-meta">'+DIAS[d.getDay()]+' '+d.getDate()+' de '+MESES[d.getMonth()]+' de '+d.getFullYear()+(r.hora?' · elaborada a las '+esc(r.hora):'')+'</div></header>';
+    h+='<nav class="toc" aria-label="Secciones"><a href="#'+esc(r.id)+'" data-go="ev-top">'+({mediodia:"Novedades",noche:"La tarde"}[r.edicion]||"60 segundos")+'</a>'+secs.map(s=>'<a href="#'+esc(r.id)+'" data-go="ev-'+esc(s.id)+'">'+esc(s.nombre||SECNAME[s.id]||s.id)+'</a>').join("")+'<a href="#'+esc(r.id)+'" data-go="ev-fuentes">Fuentes</a></nav>';
+    if(arr(c.esencial).length) h+='<div class="essential" id="ev-top"><h2>'+({mediodia:"Novedades desde la mañana",noche:"Lo esencial de la tarde"}[r.edicion]||"Lo esencial en 60 segundos")+'</h2><ol>'+arr(c.esencial).map(x=>'<li>'+esc(x)+'</li>').join("")+'</ol></div>';
+    secs.forEach(s=>{
+      h+='<section class="esec '+(s.id==="geo"?"geo":"")+'" id="ev-'+esc(s.id)+'"><div class="sec-head"><h2>'+esc(s.nombre||SECNAME[s.id]||s.id)+'</h2><span>'+esc(SECSUB[s.id]||"")+'</span></div>';
+      if(s.nota) h+='<p class="secnote">'+esc(s.nota)+'</p>';
+      arr(s.noticias).forEach(n=>{
+        h+='<article class="story"><h3>'+(n.actualizacion?'<span class="upd">Actualización</span>':'')+esc(n.titular)+'</h3>'
+          +String(n.texto||"").split(/\n+/).filter(Boolean).map(p=>'<p>'+esc(p)+'</p>').join("")
+          +(n.porque?'<p class="why"><b>Por qué importa</b>'+esc(n.porque)+'</p>':'')
+          +(n.espectro&&num(n.espectro.medios)?specHTML(n.espectro,true)+(isBlind(n.espectro)?'<div>'+(num(cob(n.espectro).izq)>=70?'<span class="blind L">Sobre todo izquierda</span>':'<span class="blind R">Sobre todo derecha</span>')+'</div>':'')+(arr(n.espectro.cobertura).length?'<p class="thin">Lo publican: '+esc(arr(n.espectro.cobertura).join(", "))+'</p>':''):'')
+          +(n.como_lo_cuentan?'<p class="lens"><b>Cómo lo cuentan</b>'+esc(n.como_lo_cuentan)+'</p>':'')
+          +graficasDe(n).map(chartHTML).join("")
+          +links(n.fuentes)
+          +(arr(n.videos).length?'<div class="yt">'+arr(n.videos).map(ytItem).join("")+YTNOTE+'</div>':'')+'</article>';
+      });
+      if(arr(s.videos).length){
+        const temas=new Map(); arr(s.videos).forEach(v=>{ const t=v.tema||"Otros temas"; if(!temas.has(t)) temas.set(t,[]); temas.get(t).push(v); });
+        h+='<div class="yt-sec"><h3>▶ Más en YouTube · '+esc(s.nombre||SECNAME[s.id]||s.id)+'</h3>'+[...temas.entries()].map(([t,vs])=>'<div class="yt"><div class="yt-tag" style="color:var(--muted)">'+esc(t)+'</div>'+vs.map(ytItem).join("")+'</div>').join("")+YTNOTE+'</div>';
+      }
+      if(s.id==="geo"){
+        if(arr(c.lecturas).length) h+='<div class="block"><h3>Análisis y lecturas</h3>'+arr(c.lecturas).map(l=>'<div class="item"><div class="tag">'+esc(l.fuente)+'</div><h4>'+(l.url?'<a href="'+esc(safeUrl(l.url,false))+'" target="_blank" rel="noopener">'+esc(l.titulo)+'</a>':esc(l.titulo))+'</h4><p>'+esc(l.resumen)+'</p></div>').join("")+'</div>';
+        if(arr(c.videos).length) h+='<div class="block"><h3>Para ver</h3>'+arr(c.videos).map(v=>'<div class="item"><div class="tag">'+esc(v.canal)+(v.fecha?' · '+esc(v.fecha):'')+'</div><h4>'+(v.url?'<a href="'+esc(safeUrl(v.url,false))+'" target="_blank" rel="noopener">'+esc(v.titulo)+'</a>':esc(v.titulo))+'</h4><p>'+esc(v.descripcion)+'</p></div>').join("")+'<p class="secnote">Descripción a partir del título y la descripción del vídeo; los vídeos no se han visionado.</p></div>';
+      }
+      h+='</section>';
+    });
+    h+='<footer class="efoot" id="ev-fuentes"><h2>Fuentes revisadas</h2>';
+    if(arr(c.revision).length) h+='<ul class="chk">'+arr(c.revision).map(x=>{ const st=ESTADO[x.estado]||["",x.estado||""]; return '<li><b>'+esc(x.fuente)+'</b> · <span class="'+st[0]+'">'+esc(st[1])+'</span></li>'; }).join("")+'</ul>';
+    if(c.notas) h+='<p>'+esc(c.notas)+'</p>';
+    h+='<p>Resumen elaborado automáticamente con modelos de IA a partir de las fuentes enlazadas. Verifica en el original cualquier dato importante.</p></footer>';
+    const box=$("#edicion"); box.innerHTML=h; activarGraficas(box); tocSelect(box);
+    box.querySelectorAll("[data-go]").forEach(a=>a.addEventListener("click",e=>{ e.preventDefault(); const t=document.getElementById(a.dataset.go); if(t) t.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}); }));
+  }
+  function parrafos(t,cls){ return String(t||"").split(/\n+/).filter(Boolean).map(p=>'<p'+(cls?' class="'+cls+'"':'')+'>'+esc(p)+'</p>').join(""); }
+  function fmtV(v){ if(v==null||v==="") return "—"; const n=Number(v); if(!isFinite(n)) return esc(v); return Math.abs(n)>=1000?fmtNum(n,0):n.toLocaleString("es-ES",{maximumFractionDigits:2}); }
+  function colorOk(c){ return /^#[0-9a-fA-F]{3,8}$/.test(String(c||""))?c:"var(--muted)"; }
+  function fechaLarga(f){ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(f||"")); if(m) return (+m[3])+" "+MES3[+m[2]-1]+" "+m[1]; const n=/^(\d{4})-(\d{2})$/.exec(String(f||"")); return n?MES3[+n[2]-1]+" "+n[1]:String(f||""); }
+  function tablaInd(filas){
+    return '<div class="tw"><table class="ind"><thead><tr><th>Indicador</th><th>Antes</th><th>Último dato</th><th>UE-27</th></tr></thead><tbody>'+filas.map(r=>'<tr><td>'+esc(r.indicador)+'<span class="sub">'+esc(r.unidad)+'</span></td><td>'+fmtV(r.valor_referencia)+'<span class="sub">'+esc(r.referencia||"")+'</span></td><td><b>'+fmtV(r.ultimo)+'</b><span class="sub">'+esc(r.ultimo_periodo)+'</span></td><td>'+fmtV(r.ue_ultimo)+'</td></tr>').join("")+'</tbody></table></div>';
+  }
+  function eleccionHTML(e){
+    const res=arr(e.resultados).slice().sort((a,b)=>(b.escanos||0)-(a.escanos||0)); const tot=res.reduce((a,r)=>a+(r.escanos||0),0)||350;
+    const peq=res.filter(r=>(r.escanos||0)<5).reduce((a,r)=>a+(r.escanos||0),0);
+    return '<div class="elec"><h4>'+esc(e.nombre)+' <span class="thin">'+esc(e.fecha_texto||"")+(e.participacion?' · participación '+esc(e.participacion)+' %':'')+'</span></h4><div class="seats" role="img" aria-label="'+esc(res.map(r=>r.partido+' '+r.escanos).join(", "))+'">'+res.map(r=>'<span style="flex:'+(r.escanos||0)+';background:'+colorOk(r.color)+'" title="'+esc(r.partido+': '+r.escanos+' escaños')+'"></span>').join("")+'<i class="maj" style="left:'+(176/tot*100).toFixed(2)+'%" title="Mayoría absoluta: 176"></i></div><div class="seatlbl">'+res.filter(r=>(r.escanos||0)>=5).map(r=>'<span><i class="sw" style="background:'+colorOk(r.color)+'"></i>'+esc(r.partido)+' <b>'+r.escanos+'</b>'+(r.votos_pct!=null?' · '+fmtV(r.votos_pct)+' %':'')+'</span>').join("")+(peq?'<span>Otros <b>'+peq+'</b></span>':'')+'</div>'+(e.nota?'<p class="thin">'+esc(e.nota)+'</p>':'')+'</div>';
+  }
+  function partidoHTML(p){
+    return '<article class="ptc" style="border-top-color:'+colorOk(p.color)+'"><div class="tag">'+esc(p.espacio||"")+'</div><h3>'+esc(p.nombre)+'</h3>'+(p.candidato?'<p class="cand"><b>Candidatura</b>'+esc(p.candidato)+'</p>':'')+parrafos(p.resumen)+(arr(p.hitos).length?'<ol class="vida">'+arr(p.hitos).map(x=>'<li><span class="cf">'+esc(x.fecha)+'</span>'+esc(x.texto)+'</li>').join("")+'</ol>':'')+links(p.fuentes)+'</article>';
+  }
+  let ESP_FILE=null, ESP_DATOS_FILE=null;
+  fetch("29n-datos.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{ if(j&&j.series){ ESP_DATOS_FILE=j; ESP_DATOS=j; if(shownId==="29n"||shownId==="indicadores"){ shownId=null; route(); } } }).catch(()=>{});
+  fetch("29n.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{ if(j&&Array.isArray(j.bloques)){ ESP_FILE=j; const l=document.getElementById("esplink"); if(l) l.hidden=false; if(shownId==="29n"){ shownId=null; route(); } } }).catch(()=>{});
+  const CAMP_RE=/campa[ñn]a|29-?N|elecci|sondeo|encuesta|\bCIS\b|debate|cara a cara|mitin|S[aá]nchez|Feij[oó]o|Abascal|Colau|Irene Montero|programa|\bvoto|Junta Electoral|\bJEC\b|candidat|Tellado|Bildu|PSOE|\bPP\b|Vox|Frente Amplio|Podemos|\bERC\b|Junts|\bIlla\b|Ayuso/i;
+  function campanaHTML(b){
+    const desde=b.desde||"", hasta=b.hasta||"9999", pref={noche:0,manana:1,mediodia:2}, dias=new Map();
+    rows.filter(r=>r.fecha>=desde&&r.fecha<=hasta&&(r.edicion in pref)).forEach(r=>{ if(!dias.has(r.fecha)) dias.set(r.fecha,[]); dias.get(r.fecha).push(r); });
+    let h='', total=0;
+    [...dias.keys()].sort().reverse().forEach(f=>{
+      const eds=dias.get(f).sort((a,c)=>pref[a.edicion]-pref[c.edicion]), vistos=new Set(), items=[];
+      eds.forEach(r=>arr(r.noticias).forEach(n=>{ if(!/espa/.test(norm(n.seccion))||!CAMP_RE.test(n.titular||"")) return; const k=norm(n.titular).slice(0,60); if(vistos.has(k)) return; vistos.add(k); items.push([n,r]); }));
+      if(!items.length) return; total+=items.length; const d=parseDate(f);
+      h+='<div class="cday"><h4>'+DIAS[d.getDay()]+' '+d.getDate()+' de '+MESES[d.getMonth()]+'</h4><ul class="news">'+items.map(([n,r])=>'<li><div class="t">'+(r.contenido?'<a href="#'+esc(r.id)+'">'+esc(n.titular)+'</a>':esc(n.titular))+' <span class="thin">· '+esc(LABEL[r.edicion]||r.edicion)+'</span></div>'+(num(cob(n).medios||n.medios)?specHTML(n,true):'')+'</li>').join("")+'</ul></div>';
+    });
+    return total?h:'<p class="secnote">Aún no hay titulares de campaña en las ediciones archivadas.</p>';
+  }
+  const VLAB={na:"no aplicable",veraz:"veraz",parcial:"parcial",erroneo:"erróneo",alta:"alta",media:"media",baja:"baja",no:"no",si:"sí",positivo:"positivo",mixto:"mixto",incierto:"incierto",negativo:"negativo"};
+  const VTONO={veraz:"ok",alta:"ok",positivo:"ok",parcial:"mid",media:"mid",mixto:"mid",incierto:"mid",erroneo:"bad",baja:"bad",negativo:"bad"};
+  const VPRE={diagnostico:"Diagnóstico ",viabilidad:"Viabilidad ",populismo:"Populismo: ",efecto:"Efecto "};
+  function vchip(k,v,pre){ const t=k==="populismo"?({no:"ok",parcial:"mid",si:"bad"})[v]:VTONO[v]; return '<span class="vchip v-'+(t||"mid")+'">'+(pre?VPRE[k]||"":"")+esc(VLAB[v]||v)+'</span>'; }
+  function programasHTML(b){
+    const NOM={diagnostico:"Diagnóstico",viabilidad:"Viabilidad",populismo:"Rasgos populistas",efecto:"Efecto probable"};
+    let h='<div class="crit">'+arr(b.criterios).map(c=>'<details><summary>Criterio · '+esc(c.nombre)+'</summary><p>'+esc(c.texto)+'</p><ul>'+arr(c.escala).map(e=>'<li>'+vchip(c.id,e[0])+' '+esc(e[1])+'</li>').join("")+'</ul></details>').join("")+'</div>';
+    h+='<div class="tw"><table class="ind prog"><thead><tr><th>Partido</th><th>Índice de viabilidad</th><th>Viabilidad<span class="sub">alta / media / baja</span></th><th>Diagnóstico<span class="sub">veraz / parcial / erróneo</span></th><th>Rasgos populistas<span class="sub">no / parcial / sí</span></th></tr></thead><tbody>'+arr(b.programas).map(p=>{ const r=p.recuento||{}, v=r.viabilidad||{}, d=r.diagnostico||{}, q=r.populismo||{}, t=o=>o.map(x=>x||0).join(" / "); return '<tr><td><i class="sw" style="background:'+colorOk(p.color)+'"></i><a href="#29n" data-go="prog-'+esc(p.id)+'">'+esc(p.nombre)+'</a></td><td><b>'+num(r.indice_viabilidad)+' %</b><span class="ibar"><span style="width:'+num(r.indice_viabilidad)+'%"></span></span></td><td>'+t([v.alta,v.media,v.baja])+'</td><td>'+t([d.veraz,d.parcial,d.erroneo])+'</td><td>'+t([q.no,q.parcial,q.si])+'</td></tr>'; }).join("")+'</tbody></table></div>';
+    arr(b.programas).forEach(p=>{
+      h+='<article class="story" id="prog-'+esc(p.id)+'" style="border-left:4px solid '+colorOk(p.color)+';padding-left:14px"><h3>'+esc(p.nombre)+'</h3>'+(p.documento?'<p class="thin">'+esc(p.documento)+'</p>':'')+parrafos(p.resumen)+(p.memoria?'<p class="lens"><b>Memoria económica</b>'+esc(p.memoria)+'</p>':'');
+      h+=arr(p.medidas).map(x=>'<details class="med"><summary><span class="tag">'+esc(x.tema)+'</span>'+esc(x.medida)+'<span class="chips">'+vchip("viabilidad",x.viabilidad&&x.viabilidad.v,1)+vchip("populismo",x.populismo&&x.populismo.v,1)+'</span></summary>'+(x.coste?'<p><b>Coste</b> '+esc(x.coste)+'</p>':'')+["diagnostico","viabilidad","populismo","efecto"].map(k=>x[k]?'<p><b>'+NOM[k]+'</b> '+vchip(k,x[k].v)+' '+esc(x[k].t)+(k==="efecto"&&x[k].consenso?' <span class="thin">(especialistas: '+(x[k].consenso==="amplio"?"acuerdo amplio":"divididos")+')</span>':'')+'</p>':'').join("")+links(x.fuentes)+'</details>').join("");
+      h+='</article>';
+    });
+    if(arr(b.otros).length) h+='<div class="block"><h3>Otras candidaturas</h3>'+arr(b.otros).map(o=>'<p><b>'+esc(o.nombre)+'.</b> '+esc(o.texto)+'</p>').join("")+'</div>';
+    return h;
+  }
+  function escaparateHTML(b){
+    const lista=(xs,cls)=>'<ul'+(cls?' class="'+cls+'"':'')+'>'+arr(xs).map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>';
+    let h='';
+    if(arr(b.como_cuenta).length) h+='<div class="essential"><h2>Cómo cuenta tu voto</h2>'+lista(b.como_cuenta)+'</div>';
+    if(arr(b.preguntas).length) h+='<div class="block"><h3>Preguntas para decidir</h3><ol>'+arr(b.preguntas).map(x=>'<li>'+esc(x)+'</li>').join("")+'</ol></div>';
+    h+='<div class="escg">'+arr(b.opciones).map(o=>{
+      const EE=ESP_FILE||ESP; const prog=EE&&arr(EE.bloques).some(x=>x&&x.id==="programas")&&["psoe","pp","vox","fa","podemos"].includes(o.id);
+      return '<article class="esc" style="border-top-color:'+colorOk(o.color)+'"><h3>'+esc(o.nombre)+'</h3>'+(o.candidato?'<p class="cand">'+esc(o.candidato)+'</p>':'')
+        +(o.encaja?'<p class="enc"><b>Te puede encajar si das prioridad a:</b> '+esc(o.encaja)+'</p>':'')
+        +'<div class="pc"><div class="pf"><h4>A favor</h4>'+lista(o.favor)+'</div><div class="pn"><h4>En contra</h4>'+lista(o.contra)+'</div></div>'
+        +(o.gobierno?'<p class="gob"><b>Con quién gobernaría</b> '+esc(o.gobierno)+'</p>':'')
+        +(prog?'<p class="thin"><a href="#29n" data-go="prog-'+esc(o.id)+'">Sus medidas evaluadas en Programas →</a></p>':'')
+        +links(arr(o.fuentes).filter(x=>/^https:/.test(x.url||"")))+'</article>';
+    }).join("");
+    const bl=b.blanco;
+    if(bl) h+='<article class="esc" style="border-top-color:var(--ink)"><h3>Voto en blanco</h3><p class="cand">Razones para votar en blanco el 29N, y para no hacerlo</p><div class="pc"><div class="pf"><h4>A favor</h4>'+lista(bl.favor)+'</div><div class="pn"><h4>En contra</h4>'+lista(bl.contra)+'</div></div>'+(bl.otras?'<p class="gob">'+esc(bl.otras)+'</p>':'')+links(bl.fuentes)+'</article>';
+    return h+'</div>';
+  }
+  function tocSelect(box){
+    box.querySelectorAll("nav.toc").forEach(nav=>{
+      const as=[...nav.querySelectorAll("a[data-go]")]; if(as.length<2||nav.querySelector(".tocsel")) return;
+      const sel=document.createElement("select"); sel.className="tocsel"; sel.setAttribute("aria-label","Ir a una sección");
+      const o0=document.createElement("option"); o0.value=""; o0.textContent="Ir a una sección…"; sel.appendChild(o0);
+      as.forEach(a=>{ const o=document.createElement("option"); o.value=a.dataset.go; o.textContent=a.textContent; sel.appendChild(o); });
+      sel.addEventListener("change",()=>{ const v=sel.value; sel.blur(); if(!v) return; setTimeout(()=>{ const t=document.getElementById(v); if(t) t.scrollIntoView({behavior:"auto",block:"start"}); },80); });
+      nav.prepend(sel); nav.classList.add("hasSel");
+    });
+  }
+  function renderEspecial(){
+    const box=$("#edicion"), E=ESP_FILE||ESP;
+    if(!E){ box.innerHTML='<a class="back" href="#archivo">← Hemeroteca</a><div class="state"><h2>Cargando el especial…</h2></div>'; return; }
+    const tabla=new Map(arr(ESP_DATOS&&ESP_DATOS.tabla).map(r=>[r.id,r])); const EXTRA=(E.extra&&typeof E.extra==="object")?E.extra:{}; const bloques=arr(E.bloques).map(b=>(b&&EXTRA[b.id])||b);
+    let h='<a class="back" href="#archivo">← Hemeroteca</a><header class="mast"><div class="kicker">'+esc(E.kicker||"Especial · Elecciones generales")+'</div><h1>'+esc(E.titulo)+'</h1>'+(E.subtitulo?'<p class="lede">'+esc(E.subtitulo)+'</p>':'')+'<div class="ev-meta">Actualizado: '+esc(E.actualizado||"")+'</div></header>';
+    h+='<nav class="toc" aria-label="Bloques">'+bloques.map(b=>'<a href="#29n" data-go="esp-'+esc(b.id)+'">'+esc(b.nombre)+'</a>').join("")+'</nav>';
+    if(E.metodo) h+='<div class="essential"><h2>Cómo está hecho</h2>'+parrafos(E.metodo)+'</div>';
+    bloques.forEach(b=>{
+      h+='<section class="esec'+(b.estado==="pendiente"?" pend":"")+'" id="esp-'+esc(b.id)+'"><div class="sec-head"><h2>'+esc(b.nombre)+'</h2><span>'+esc(b.sub||"")+'</span></div>'+parrafos(b.intro,"secnote");
+      h+=arr(b.elecciones).map(eleccionHTML).join("");
+      arr(b.apartados).forEach(a=>{
+        h+='<article class="story"><h3>'+esc(a.titulo)+'</h3>'+parrafos(a.texto);
+        const filas=arr(a.tabla).map(i=>tabla.get(i)).filter(Boolean); if(filas.length) h+=tablaInd(filas);
+        h+=arr(a.graficas).map(g=>chartHTML(g,ESP_DATOS)).join("");
+        if(a.matiz) h+='<p class="lens"><b>Matices</b>'+esc(a.matiz)+'</p>';
+        h+=links(a.fuentes)+'</article>';
+      });
+      if(arr(b.eventos).length) h+='<ol class="crono">'+arr(b.eventos).map(e=>'<li><span class="cf">'+esc(fechaLarga(e.fecha))+'</span>'+(e.tipo?' <span class="tag">'+esc(e.tipo)+'</span>':'')+'<b>'+esc(e.titulo)+'</b>'+(e.texto?'<p>'+esc(e.texto)+'</p>':'')+'</li>').join("")+'</ol>';
+      if(arr(b.partidos).length) h+='<div class="ptd">'+arr(b.partidos).map(partidoHTML).join("")+'</div>';
+      if(arr(b.claves).length) h+='<div class="claves">'+arr(b.claves).map(c=>'<div><h4>'+esc(c.titulo)+'</h4><p>'+esc(c.texto)+'</p></div>').join("")+'</div>'+(b.claves_fecha?'<p class="thin">'+esc(b.claves_fecha)+'</p>':'');
+      if(b.auto==="campana") h+='<h3 class="sub3">Día a día, desde las ediciones</h3>'+campanaHTML(b);
+      if(arr(b.programas).length) h+=programasHTML(b);
+      if(arr(b.opciones).length) h+=escaparateHTML(b);
+      h+=parrafos(b.cierre)+links(b.fuentes)+'</section>';
+    });
+    h+='<footer class="efoot"><p>'+esc(E.pie||"")+'</p></footer>';
+    box.innerHTML=h; activarGraficas(box); tocSelect(box);
+    box.querySelectorAll("[data-go]").forEach(a=>a.addEventListener("click",ev=>{ ev.preventDefault(); const t=document.getElementById(a.dataset.go); if(t) t.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}); }));
+  }
+  // ── Pyxis: vistas del menú (Especiales, Herramientas, Datos y método) y herramientas ──
+  const IND_GRUPOS=[["Economía",["pib_crec","pib_pc_pps","renta_hogares","productividad"]],["Empleo y salarios",["paro","paro_mensual","paro_juvenil","empleo","temporalidad","salario_minimo","salario_neto"]],["Precios y vivienda",["inflacion_anual","inflacion","vivienda_precio"]],["Cuentas públicas",["deuda","deficit","gasto_publico","presion_fiscal"]],["Sociedad",["arope","gini","poblacion","inmigracion","fecundidad","esperanza_vida"]],["Educación, ciencia y energía",["abandono_escolar","id_gasto","renovables"]]];
+  const CSV_URL="https://github.com/Ulf3xxx/pyxis/blob/main/datos/espana-2018-2026/";
+  const IRPF_SUELTA="https://claude.ai/artifact/1mgu5CB2TNcpVQmGv1tAm4";
+  let EXP_SEL="paro"; try{ const v=localStorage.getItem("pyx-ind"); if(v) EXP_SEL=v; }catch(e){}
+  const HERR=[
+    {id:"irpf",t:"¿Cuánto IRPF pagarías con cada propuesta según los programas electorales del 29N?",d:"Tu IRPF de 2026 y lo que pagarías con las propuestas fiscales del 29N que se pueden cuantificar.",tag:"Calculadora"},
+    {id:"indicadores",t:"Explorador de indicadores",d:"España frente a la UE-27 en 27 indicadores de Eurostat, con cómo se calcula cada uno y los datos en CSV.",tag:"Explorador"},
+    {id:"deuda",t:"Contador de la deuda pública",d:"La deuda oficial por habitante y por persona ocupada, a qué ritmo crece y a qué equivale, con la fecha del último dato a la vista.",tag:"Contador"},
+    {t:"Tu salario y la inflación",d:"Elige tu oficio o escribe tu sueldo y mira cuánto poder de compra has ganado o perdido, y en qué te afecta.",tag:"W.I.P"},
+    {t:"Cobertura de los medios",d:"Qué medios cuentan cada historia y cómo la titulan, con rasgos comprobables.",tag:"W.I.P"}];
+  function cabecera(volver,kicker,titulo,lede){ return '<a class="back" href="#'+volver[0]+'">← '+esc(volver[1])+'</a><header class="mast"><div class="kicker">'+esc(kicker)+'</div><h1>'+esc(titulo)+'</h1>'+(lede?'<p class="lede">'+esc(lede)+'</p>':'')+'</header>'; }
+  function vistaHerramientas(){
+    $("#edicion").innerHTML=cabecera(["archivo","Pyxis"],"Pyxis · Herramientas","Herramientas","Calculadoras y exploradores para entender los datos detrás de las noticias. Cada una explica cómo calcula lo que muestra.")
+      +'<div class="hgrid">'+HERR.map(h=>h.id?'<a class="hcard" href="#'+h.id+'"><span class="htag">'+esc(h.tag)+'</span><h2>'+esc(h.t)+'</h2><p>'+esc(h.d)+'</p><span class="hgo">Abrir →</span></a>':'<div class="hcard prox"><span class="htag">'+esc(h.tag)+'</span><h2>'+esc(h.t)+'</h2><p>'+esc(h.d)+'</p></div>').join("")+'</div>';
+  }
+  function vistaEspeciales(){
+    const E=ESP_FILE||ESP;
+    $("#edicion").innerHTML=cabecera(["archivo","Pyxis"],"Pyxis · Hemeroteca","Especiales","Coberturas a fondo de un acontecimiento, con datos, contexto y fuentes.")
+      +'<div class="hgrid"><a class="hcard" href="#29n"><span class="htag">Cerrado · 3 de diciembre de 2026</span><h2>'+esc(E&&E.titulo||"Elecciones generales del 29N")+'</h2><p>Resultados, radiografía 2018-2026, cronología, partidos, campaña, programas evaluados y escaparate de opciones.</p><span class="hgo">Abrir →</span></a></div>';
+  }
+  function vistaMetodo(){
+    const s=(t,ps)=>'<section class="msec"><h2>'+t+'</h2>'+ps.map(p=>'<p>'+p+'</p>').join("")+'</section>';
+    $("#edicion").innerHTML=cabecera(["archivo","Pyxis"],"Pyxis · Datos y método","Datos y método","Cómo se hace Pyxis, de dónde salen los datos y qué no hace.")
+      +s("Qué es Pyxis",["Pyxis es un proyecto personal de código abierto para seguir la actualidad con fuentes a la vista. Tiene tres partes: la <b>Hemeroteca</b>, con las ediciones diarias y los especiales; las <b>Herramientas</b>, calculadoras y exploradores que no caducan; y la <b>imprenta</b>, el código y los datos con que se hace todo, publicados para que cualquiera pueda comprobarlos o reutilizarlos."])
+      +s("Cómo se hacen las ediciones",["Tres veces al día, a las 09:00, las 12:00 y las 20:00, modelos de IA de Anthropic (Claude) leen los titulares que el recolector de Pyxis reúne de unas 200 fuentes, abren los artículos, comprueban los datos y redactan un resumen por secciones. Cada noticia enlaza a sus fuentes y el pie de cada edición dice qué fuentes se pudieron leer y cuáles no. Es un resumen automático: verifica en el original cualquier dato importante.","Nunca se saltan muros de pago ni se usan copias de artículos de pago, y se respetan las normas de cada web sobre lectura automática."])
+      +s("La barra de espectro",["Mide qué proporción de los medios de cada grupo (izquierda, centro y derecha) publica una historia, a partir de los titulares de los 27 medios del panel. Mide quién cubre la historia, no cómo la cuenta. La clasificación de cada medio y su fuente están en el «Panel de medios» del <a href=\"#archivo\">archivo</a>."])
+      +s("Neutralidad",["Se aplica la misma vara a todos los partidos y medios. Cuando los especialistas no están de acuerdo se presentan las posturas, no un veredicto. Pyxis no recomienda votar a nadie. Los cálculos propios se marcan como «cálculo propio» y nunca sustituyen al dato oficial."])
+      +s("Herramientas y cálculos",["Cada gráfica tiene un desplegable «Cómo se calcula y cómo leerla» con su método, cómo interpretarla y sus avisos. Las versiones «descontada la inflación» usan la inflación media anual (IPCA) de Eurostat. Las calculadoras dicen sus supuestos y lo que no pueden calcular."])
+      +s("Código y datos abiertos",["El código está en <a href=\"https://github.com/Ulf3xxx/pyxis\" target=\"_blank\" rel=\"noopener\">github.com/Ulf3xxx/pyxis</a> con licencia AGPL. Las series de los indicadores se pueden descargar en CSV, con su fuente, en <a href=\""+CSV_URL.replace("blob","tree")+"\" target=\"_blank\" rel=\"noopener\">datos/espana-2018-2026</a>."])
+      +s("Privacidad",["Pyxis no añade cookies, publicidad ni analítica propias. Las preferencias, como el filtro elegido, se guardan solo en tu navegador. La página funciona dentro de Claude, que tiene su propia política de privacidad."]);
+  }
+  function vistaIRPF(){
+    $("#edicion").innerHTML='<a class="back" href="#herramientas">← Herramientas</a>'+IRPF_HTML+'<p class="thin" style="margin-top:18px">Versión para compartir, sin iniciar sesión: <a href="'+IRPF_SUELTA+'" target="_blank" rel="noopener">calculadora independiente</a>.</p>';
+    if(typeof montarIRPF==="function") montarIRPF();
+  }
+  function vistaIndicadores(){
+    const S=ESP_DATOS, box=$("#edicion");
+    let h=cabecera(["herramientas","Herramientas"],"Pyxis · Herramientas · Explorador","Explorador de indicadores","España frente a la media de la UE-27 en 27 indicadores de Eurostat. Elige uno para ver su evolución, cómo se calcula y cómo leerlo.");
+    if(!S||!S.series){ box.innerHTML=h+'<div class="state"><h2>Cargando los datos…</h2></div>'; return; }
+    if(!S.series[EXP_SEL]) EXP_SEL="paro";
+    const fila=arr(S.tabla).find(r=>r.id===EXP_SEL);
+    h+='<div class="exp"><nav class="expl" aria-label="Indicadores"><select class="expsel" aria-label="Elige un indicador">'+IND_GRUPOS.map(([g,ids])=>'<optgroup label="'+esc(g)+'">'+ids.filter(i=>S.series[i]).map(i=>'<option value="'+i+'"'+(i===EXP_SEL?' selected':'')+'>'+esc(S.series[i].titulo)+'</option>').join("")+'</optgroup>').join("")+'</select>'
+      +IND_GRUPOS.map(([g,ids])=>'<div class="expg"><h3>'+esc(g)+'</h3>'+ids.filter(i=>S.series[i]).map(i=>'<button type="button" data-ind="'+i+'" aria-pressed="'+(i===EXP_SEL)+'">'+esc(S.series[i].titulo)+'</button>').join("")+'</div>').join("")+'</nav>'
+      +'<div class="expv">'+chartHTML(EXP_SEL,S)+(fila?tablaInd([fila]):'')
+      +'<p class="src"><a href="'+CSV_URL+encodeURIComponent(EXP_SEL)+'.csv" target="_blank" rel="noopener">Descargar los datos (CSV)</a><a href="'+CSV_URL.replace("blob","tree")+'" target="_blank" rel="noopener">Todas las series</a></p></div></div>';
+    box.innerHTML=h; activarGraficas(box);
+    const elegir=v=>{ EXP_SEL=v; try{ localStorage.setItem("pyx-ind",v); }catch(e){} shownId=null; route(); };
+    box.querySelectorAll("[data-ind]").forEach(b=>b.addEventListener("click",()=>elegir(b.dataset.ind)));
+    const sel=box.querySelector(".expsel"); if(sel) sel.addEventListener("change",()=>elegir(sel.value));
+  }
+  function vistaDeuda(){
+    $("#edicion").innerHTML='<a class="back" href="#herramientas">← Herramientas</a>'+DEUDA_HTML+'<p class="thin" style="margin-top:18px">Versión para compartir, sin iniciar sesión: <a href="https://claude.ai/artifact/PRDKrYo7MwFPNooMwmDuqh" target="_blank" rel="noopener">contador independiente</a>.</p>';
+    if(typeof montarDeuda==="function") montarDeuda($("#edicion .pyx-deuda"),DEUDA_DATOS);
+  }
+  const VISTAS={deuda:[vistaDeuda,"herramientas","Contador de la deuda pública"],herramientas:[vistaHerramientas,"herramientas","Herramientas"],especiales:[vistaEspeciales,"especiales","Especiales"],metodo:[vistaMetodo,"metodo","Datos y método"],irpf:[vistaIRPF,"herramientas","Calculadora del IRPF"],indicadores:[vistaIndicadores,"herramientas","Explorador de indicadores"]};
+  function marcaNav(k){ document.querySelectorAll(".topnav [data-tn]").forEach(a=>{ if(a.dataset.tn===k) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); }); }
+  function ultimaEdicion(){ return rows.filter(x=>x.contenido).sort((a,b)=>a.fecha!==b.fecha?(a.fecha<b.fecha?1:-1):(ORDER[a.edicion]??9)-(ORDER[b.edicion]??9))[0]; }
+  let tocTick=false;
+  window.addEventListener("scroll",()=>{ if(tocTick) return; tocTick=true; requestAnimationFrame(()=>{ tocTick=false;
+    const ev=document.getElementById("edicion"); if(!ev||ev.hidden) return; const sel=ev.querySelector(".tocsel"); if(!sel||sel===document.activeElement) return;
+    let cur=""; [...sel.options].forEach(o=>{ if(!o.value) return; const t=document.getElementById(o.value); if(t&&t.getBoundingClientRect().top<=100) cur=o.value; });
+    if(sel.value!==cur) sel.value=cur; }); },{passive:true});
+  let shownId=null, curView=null;
+  function keepOrTop(id,draw){ const y=window.scrollY; draw(); window.scrollTo(0,curView===id?y:0); curView=id; }
+  function route(){
+    const id=decodeURIComponent((location.hash||"").slice(1));
+    const arch=$("#archivo"), ev=$("#edicion");
+    if(id==="hoy"){ const u=ultimaEdicion(); if(u){ location.replace("#"+u.id); return; } }
+    if(VISTAS[id]){ arch.hidden=true; ev.hidden=false; if(shownId!==id) keepOrTop(id,VISTAS[id][0]); shownId=id; document.title=VISTAS[id][2]+" · Pyxis"; marcaNav(VISTAS[id][1]); return; }
+    if(id==="29n"){ arch.hidden=true; ev.hidden=false; if(shownId!=="29n") keepOrTop("29n",renderEspecial); shownId="29n"; document.title="Especial 29N · Pyxis"; marcaNav("especiales"); return; }
+    const r=rows.find(x=>x.id===id&&x.contenido);
+    if(r){ arch.hidden=true; ev.hidden=false; if(shownId!==id) keepOrTop(id,()=>renderEdicion(r)); shownId=id; document.title=(r.titulo||"Edición")+" · Pyxis"; const u=ultimaEdicion(); marcaNav(u&&u.id===r.id?"hoy":"archivo"); }
+    else { if(curView){ curView=null; window.scrollTo(0,0); } shownId=null; arch.hidden=false; ev.hidden=true; document.title="Hemeroteca · Pyxis"; marcaNav("archivo"); }
+  }
+  window.addEventListener("hashchange",()=>{ shownId=null; route(); });
+
+  qEl.addEventListener("input",()=>{ query=qEl.value; clearEl.hidden=!query; render(); });
+  clearEl.addEventListener("click",()=>{ qEl.value=""; query=""; clearEl.hidden=true; render(); qEl.focus(); });
+  document.querySelectorAll(".ed-f").forEach(b=>b.addEventListener("click",()=>setFilter(b.dataset.f)));
+  blindEl.addEventListener("click",()=>{ blind=!blind; blindEl.setAttribute("aria-pressed",String(blind)); render(); });
+  document.addEventListener("keydown",e=>{ if(e.key==="/"&&document.activeElement!==qEl){ e.preventDefault(); qEl.focus(); } });
+  setFilter(filter);
+
+  function showError(msg){
+    const empty=$("#empty");
+    if(empty){ empty.innerHTML='<h2>No se puede cargar el archivo</h2><p>'+esc(msg)+'</p>'; }
+    stats.innerHTML="<span>Archivo no disponible</span>";
+  }
+
+  if(!window.claude||!window.claude.use){ showError("Abre esta página desde Claude para ver el archivo."); return; }
+  window.claude.use("db").then(db=>{
+    if(!db){ showError("Inicia sesión en Claude para ver el archivo."); return; }
+    DB=db;
+    db.doc("mercados/actual").onSnapshot(s=>{ MERC=s.exists?s.data():null; if(shownId){ shownId=null; route(); } },()=>{});
+    db.doc("especiales/29n").onSnapshot(s=>{ ESP=s.exists?s.data():null; $("#esplink").hidden=!(ESP||ESP_FILE); if(shownId==="29n"){ shownId=null; route(); } },()=>{});
+    db.doc("especiales/29n-datos").onSnapshot(s=>{ if(ESP_DATOS_FILE) return; ESP_DATOS=s.exists?s.data():null; if(shownId==="29n"){ shownId=null; route(); } },()=>{});
+    let timer=setTimeout(()=>{ if(!rows.length) showError("El archivo tarda en responder. Comprueba tu conexión; la página seguirá intentándolo."); },10000);
+    db.collection("ediciones").onSnapshot(snap=>{
+      if(!snap.metadata.fromCache){ clearTimeout(timer); }
+      rows=snap.docs.filter(d=>d.exists).map(d=>Object.assign({id:d.id},d.data()));
+      if(!rows.length && !snap.metadata.fromCache){
+        const empty=$("#empty"); if(empty) empty.innerHTML='<h2>Todavía no hay ediciones</h2><p>La primera aparecerá aquí en cuanto se publique el próximo resumen.</p>';
+      }
+      renderStats(); render(); shownId=null; route();
+    },err=>{ clearTimeout(timer); showError("No se ha podido leer el archivo ("+err.code+"). Recarga la página más tarde."); });
+    db.doc("config/panel").onSnapshot(s=>{ renderPanel(s.exists?s.data():null); },()=>{ $("#panelcount").textContent="no disponible"; });
+    db.doc("config/fuentes").onSnapshot(s=>{ renderFuentes(s.exists?s.data():null); },()=>{ $("#extracount").textContent="no disponible"; });
+  }).catch(()=>showError("No se ha podido conectar con el archivo."));
+})();
+</script>

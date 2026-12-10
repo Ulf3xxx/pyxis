@@ -4,11 +4,11 @@
   const IRPF_SUELTA="https://claude.ai/artifact/1mgu5CB2TNcpVQmGv1tAm4";
   let EXP_SEL="paro"; try{ const v=localStorage.getItem("pyx-ind"); if(v) EXP_SEL=v; }catch(e){}
   const HERR=[
-    {id:"irpf",t:"¿Cuánto IRPF pagarías con cada propuesta?",d:"Tu IRPF de 2026 y lo que pagarías con las propuestas fiscales del 29N que se pueden cuantificar.",tag:"Calculadora"},
+    {id:"irpf",t:"¿Cuánto IRPF pagarías con cada propuesta según los programas electorales del 29N?",d:"Tu IRPF de 2026 y lo que pagarías con las propuestas fiscales del 29N que se pueden cuantificar.",tag:"Calculadora"},
     {id:"indicadores",t:"Explorador de indicadores",d:"España frente a la UE-27 en 27 indicadores de Eurostat, con cómo se calcula cada uno y los datos en CSV.",tag:"Explorador"},
-    {t:"Contador de la deuda pública",d:"La deuda oficial por habitante y por persona ocupada, a qué ritmo crece y a qué equivale, con la fecha del último dato a la vista.",tag:"En preparación"},
-    {t:"Tu salario y la inflación",d:"Elige tu oficio o escribe tu sueldo y mira cuánto poder de compra has ganado o perdido, y en qué te afecta.",tag:"En preparación"},
-    {t:"Cobertura de los medios",d:"Qué medios cuentan cada historia y cómo la titulan, con rasgos comprobables.",tag:"En preparación"}];
+    {id:"deuda",t:"Contador de la deuda pública",d:"La deuda oficial por habitante y por persona ocupada, a qué ritmo crece y a qué equivale, con la fecha del último dato a la vista.",tag:"Contador"},
+    {t:"Tu salario y la inflación",d:"Elige tu oficio o escribe tu sueldo y mira cuánto poder de compra has ganado o perdido, y en qué te afecta.",tag:"W.I.P"},
+    {t:"Cobertura de los medios",d:"Qué medios cuentan cada historia y cómo la titulan, con rasgos comprobables.",tag:"W.I.P"}];
   function cabecera(volver,kicker,titulo,lede){ return '<a class="back" href="#'+volver[0]+'">← '+esc(volver[1])+'</a><header class="mast"><div class="kicker">'+esc(kicker)+'</div><h1>'+esc(titulo)+'</h1>'+(lede?'<p class="lede">'+esc(lede)+'</p>':'')+'</header>'; }
   function vistaHerramientas(){
     $("#edicion").innerHTML=cabecera(["archivo","Pyxis"],"Pyxis · Herramientas","Herramientas","Calculadoras y exploradores para entender los datos detrás de las noticias. Cada una explica cómo calcula lo que muestra.")

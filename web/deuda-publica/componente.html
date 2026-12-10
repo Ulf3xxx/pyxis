@@ -1,0 +1,54 @@
+<div class="pyx-deuda">
+<header>
+  <div class="kicker">Pyxis · Herramientas · Deuda pública</div>
+  <h1>Contador de la deuda pública</h1>
+  <p class="lede">Lo que deben todas las administraciones públicas de España según el dato oficial, cuánto toca por persona, a qué ritmo crece y a qué equivale. Cada cifra lleva su fecha y su fuente.</p>
+</header>
+
+<section class="oficial" aria-label="Dato oficial">
+  <div class="et">Dato oficial · <span data-d="fecha"></span></div>
+  <div class="cifra" data-d="oficial"></div>
+  <div class="sub" data-d="oficialsub"></div>
+</section>
+
+<section class="estim" aria-label="Estimación a hoy">
+  <div class="et">Estimación a este momento <span class="cp">cálculo propio</span></div>
+  <div class="cont" data-d="cont" aria-live="off"></div>
+  <p class="sub" data-d="estimsub"></p>
+  <p class="desde" data-d="desde"></p>
+</section>
+
+<h2>Cuánto toca por persona</h2>
+<div class="pers">
+  <article class="ficha"><h3>Por habitante</h3><div class="big" data-d="hab"></div><p data-d="habsub"></p></article>
+  <article class="ficha"><h3>Por persona ocupada</h3><div class="big" data-d="ocu"></div><p data-d="ocusub"></p></article>
+  <article class="ficha hogar"><h3><label for="deuda-hogar">En un hogar de</label> <select id="deuda-hogar" data-d="hogarsel"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select> personas</h3><div class="big" data-d="hogar"></div><p>La parte de la deuda que corresponde a ese número de habitantes.</p></article>
+</div>
+<p class="nota-p">Repartir la deuda por persona es una forma de dar escala a la cifra, no una factura: la deuda pública no se cobra por cabeza, se paga con los impuestos y se refinancia con nueva deuda.</p>
+
+<h2>A qué ritmo crece</h2>
+<div class="ritmo" data-d="ritmo"></div>
+<p class="nota-p" data-d="ritmonota"></p>
+
+<h2>A qué equivale</h2>
+<ul class="equiv" data-d="equiv"></ul>
+
+<h2>Cómo ha evolucionado</h2>
+<div class="panel">
+  <div class="chartbox" data-d="chart"></div>
+  <p class="cap">Deuda de las administraciones públicas según el Protocolo de Déficit Excesivo, en miles de millones de euros: cierre de cada año de 2021 a 2024 y cada mes desde mayo de 2025. Los saldos mensuales suben y bajan con el calendario de emisiones y vencimientos. Pasa el dedo o el ratón por la gráfica para ver cada valor.</p>
+  <details><summary>Ver como tabla</summary><div class="tw" data-d="tabla"></div></details>
+</div>
+
+<h2>Cómo se calcula</h2>
+<ul class="lst">
+  <li><b>El dato oficial</b> es la deuda según el Protocolo de Déficit Excesivo (PDE) que publica el Banco de España: la de todas las administraciones (Estado, comunidades autónomas, ayuntamientos y Seguridad Social) en efectivo, depósitos, valores y préstamos, sin contar la que se deben entre ellas. Es la medida que usan la Unión Europea y las reglas fiscales. El dato mensual es un avance y puede revisarse.</li>
+  <li><b>La estimación a este momento</b> parte del último dato oficial y le suma, segundo a segundo, el aumento medio de los últimos doce meses. No es un dato: la deuda real sube y baja de un mes a otro, y la cifra se corregirá cuando el Banco de España publique el siguiente avance.</li>
+  <li><b>Por persona</b> se divide el dato oficial entre la población residente (INE) o entre las personas ocupadas (EPA). El porcentaje del PIB es el que publica el Banco de España.</li>
+  <li><b>Lo que no incluye.</b> No cuenta las facturas pendientes con proveedores, los compromisos futuros de pensiones ni la deuda de las empresas públicas, y no descuenta lo que las administraciones tienen en activos. Hay medidas más amplias o netas; esta herramienta muestra solo la oficial para que se pueda comparar con la de cualquier otro país de la UE.</li>
+</ul>
+
+<h2>Fuentes</h2>
+<ul class="lst fuentes" data-d="fuentes"></ul>
+<p class="act" data-d="act"></p>
+</div>

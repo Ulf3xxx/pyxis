@@ -1,0 +1,45 @@
+.pyx-deuda header{padding-block:34px 18px;border-bottom:3px solid var(--ink)}
+.pyx-deuda .kicker{font:500 12px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.pyx-deuda h1{font:800 clamp(30px,6vw,46px)/1.05 var(--display);margin:10px 0;letter-spacing:-.01em;text-wrap:balance}
+.pyx-deuda .lede{margin:0;color:var(--muted);max-width:64ch}
+.pyx-deuda h2{font:800 21px/1.2 var(--display);margin:38px 0 10px;text-wrap:balance}
+.pyx-deuda .et{font:500 12px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.pyx-deuda .oficial{margin-top:22px;background:var(--paper);border:1px solid var(--line);border-top:5px solid var(--ink);border-radius:10px;padding:16px 18px}
+.pyx-deuda .cifra{font:800 clamp(32px,8vw,58px)/1.05 var(--display);font-variant-numeric:tabular-nums;margin:8px 0 6px;letter-spacing:-.01em;overflow-wrap:anywhere}
+.pyx-deuda .cifra span{font:500 clamp(15px,3vw,20px)/1 var(--display);color:var(--muted);letter-spacing:0}
+.pyx-deuda .sub{margin:0;font:400 13px/1.5 var(--mono);color:var(--muted)}
+.pyx-deuda .estim{margin-top:12px;border:1px dashed var(--line);border-radius:10px;padding:14px 18px}
+.pyx-deuda .cp{display:inline-block;margin-left:6px;font:500 10.5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--warn);background:var(--warn-soft);padding:4px 6px;border-radius:4px;vertical-align:1px}
+.pyx-deuda .cont{font:500 clamp(20px,5vw,32px)/1.2 var(--mono);font-variant-numeric:tabular-nums;margin:8px 0 6px;overflow-wrap:anywhere}
+.pyx-deuda .desde{margin:8px 0 0;font:600 14px/1.4 var(--display);color:var(--accent)}
+.pyx-deuda .pers{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.pyx-deuda .ficha{background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:10px;padding:12px 14px;min-width:0}
+.pyx-deuda .ficha h3{margin:0;font:700 15px/1.4 var(--display)}
+.pyx-deuda .ficha select{font:600 15px/1.2 var(--display);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:2px 6px;margin:0 2px}
+.pyx-deuda .ficha .big{font:800 30px/1.1 var(--display);margin:8px 0 4px;font-variant-numeric:tabular-nums}
+.pyx-deuda .ficha p{margin:0;font:400 12.5px/1.45 var(--mono);color:var(--muted)}
+.pyx-deuda .nota-p{font-size:15px;color:var(--muted);margin:10px 0 0;max-width:70ch}
+.pyx-deuda .ritmo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.pyx-deuda .ritmo div{background:var(--paper);padding:10px 14px;display:grid;gap:2px}
+.pyx-deuda .ritmo span{font:500 11px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.pyx-deuda .ritmo b{font:700 18px/1.2 var(--display);font-variant-numeric:tabular-nums}
+.pyx-deuda .equiv{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.pyx-deuda .equiv li{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:10px 14px;font-size:16px}
+.pyx-deuda .equiv .src{display:block;margin-top:4px;font:400 12px/1.5 var(--mono)}
+.pyx-deuda .panel{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.pyx-deuda .chartbox{position:relative}
+.pyx-deuda .chartbox svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.pyx-deuda .tip{position:absolute;pointer-events:none;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font:400 12px/1.45 var(--mono);box-shadow:0 4px 14px rgb(0 0 0/.12);white-space:nowrap;transform:translate(-50%,-100%)}
+.pyx-deuda .tip b{font-weight:500}
+.pyx-deuda .cap{font:400 12.5px/1.45 var(--mono);color:var(--muted);margin:8px 0 0}
+.pyx-deuda details{margin-top:10px}
+.pyx-deuda details summary{cursor:pointer;font:600 15px/1.4 var(--display);color:var(--accent)}
+.pyx-deuda .tw{overflow-x:auto;margin-top:10px}
+.pyx-deuda table{border-collapse:collapse;width:100%;min-width:360px;font:400 14px/1.35 var(--body)}
+.pyx-deuda th{font:500 11px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:right;padding:6px 8px;border-bottom:2px solid var(--ink)}
+.pyx-deuda td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+.pyx-deuda th:first-child,.pyx-deuda td:first-child{text-align:left}
+.pyx-deuda ul.lst{margin:6px 0 0;padding-left:20px;display:grid;gap:8px;font-size:15.5px;max-width:72ch}
+.pyx-deuda .fuentes{font-size:14.5px}
+.pyx-deuda .act{font:400 12.5px/1.5 var(--mono);color:var(--muted);margin:24px 0 0;border-top:3px solid var(--ink);padding-top:12px}
+@media (max-width:560px){.pyx-deuda .ritmo{grid-template-columns:repeat(2,minmax(0,1fr))}.pyx-deuda .ritmo b{font-size:16px}}

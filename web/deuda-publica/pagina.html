@@ -1,0 +1,34 @@
+<meta charset="utf-8">
+<title>Contador de la deuda pública</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f5f6f8; --paper:#ffffff; --ink:#16202c; --muted:#5b6676; --line:#d9dee6; --grid:#e8ebf0;
+  --accent:#2f5d50; --accent-soft:#e3efeb; --warn:#8a5a00; --warn-soft:#f6ecd6;
+  --display:"Archivo",system-ui,sans-serif; --body:"Source Serif 4",Georgia,serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f141b; --paper:#161d27; --ink:#e4e8ee; --muted:#9aa5b4; --line:#2a3442; --grid:#222b37;
+  --accent:#7fc4b0; --accent-soft:#183029; --warn:#e0b56a; --warn-soft:#33280f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141b; --paper:#161d27; --ink:#e4e8ee; --muted:#9aa5b4; --line:#2a3442; --grid:#222b37;
+  --accent:#7fc4b0; --accent-soft:#183029; --warn:#e0b56a; --warn-soft:#33280f; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 56px}
+.wrap{max-width:860px;margin:0 auto}
+a{color:var(--accent);text-underline-offset:2px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/*ESTILOS*/
+</style>
+<div class="wrap">
+<!--CUERPO-->
+<p class="act">Parte de <b>Pyxis</b>, un proyecto de código abierto: <a href="https://github.com/Ulf3xxx/pyxis/tree/main/web/deuda-publica" target="_blank" rel="noopener">código y datos</a>.</p>
+</div>
+<script>
+const DEUDA_DATOS=/*DATOS*/;
+/*APP*/
+montarDeuda(document.querySelector(".pyx-deuda"),DEUDA_DATOS);
+</script>

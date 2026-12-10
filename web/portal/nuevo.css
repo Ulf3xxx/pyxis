@@ -1,5 +1,5 @@
 .topnav{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;padding-block:12px 10px;border-bottom:1px solid var(--line)}
-.topnav .marca{font:800 18px/1 var(--display);letter-spacing:.02em;color:var(--ink);text-decoration:none;margin-right:auto}
+.topnav .marca{font:400 clamp(28px,5vw,38px)/1 "Audiowide",var(--display);letter-spacing:.06em;color:var(--ink);text-decoration:none;margin-right:auto}
 .topnav .marca span{color:var(--accent)}
 .topnav .tn{display:flex;flex-wrap:wrap;gap:4px}
 .topnav .tn a{font:600 13.5px/1 var(--display);color:var(--muted);text-decoration:none;padding:8px 10px;border-radius:999px}

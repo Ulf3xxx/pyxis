@@ -1,0 +1,27 @@
+{
+  "actualizado": "2026-12-10",
+  "deuda": {
+    "valor": 1767154, "unidad": "millones de euros", "fecha": "2026-09-30", "pib_pct": 100.3,
+    "publicado": "2026-11-17", "nota": "avance mensual, puede revisarse",
+    "fuente": ["Banco de España, avance de la deuda PDE de septiembre de 2026", "https://www.bde.es/wbe/es/noticias-eventos/actualidad-banco-espana/deuda-aapp-septiembre26.html"]
+  },
+  "hace_un_ano": {"valor": 1709354, "fecha": "2025-09-30"},
+  "serie": [
+    ["2021-12-31", 1429404], ["2022-12-31", 1504105], ["2023-12-31", 1575377], ["2024-12-31", 1620578],
+    ["2025-05-31", 1663362], ["2025-06-30", 1690911], ["2025-07-31", 1680337], ["2025-08-31", 1699473],
+    ["2025-09-30", 1709354], ["2025-10-31", 1693244], ["2025-11-30", 1698294], ["2025-12-31", 1698355],
+    ["2026-01-31", 1706835], ["2026-02-28", 1723373], ["2026-03-31", 1739641], ["2026-04-30", 1736007],
+    ["2026-05-31", 1729545], ["2026-06-30", 1762936], ["2026-07-31", 1743967], ["2026-08-31", 1749585],
+    ["2026-09-30", 1767154]
+  ],
+  "serie_fuente": ["Banco de España, Boletín Estadístico, cuadro 11.1 (deuda PDE de las AAPP)", "https://www.bde.es/webbe/es/estadisticas/compartido/datos/pdf/a11b.pdf"],
+  "poblacion": {"valor": 49935642, "fecha": "2026-10-01",
+    "fuente": ["INE, Estadística Continua de Población a 1 de octubre de 2026 (provisional)", "https://www.ine.es/dyngs/Prensa/ECP3T26.htm"]},
+  "ocupados": {"valor": 22852600, "periodo": "tercer trimestre de 2026",
+    "fuente": ["INE, Encuesta de Población Activa, tercer trimestre de 2026", "https://ine.es/dyngs/Prensa/EPA3T26.htm"]},
+  "salario": {"valor": 29540.26, "ano": 2024,
+    "fuente": ["INE, Encuesta Anual de Estructura Salarial 2024", "https://ine.es/dyngs/Prensa/es/EAES2024.htm"]},
+  "intereses": {"valor": 40314, "ano": 2025, "pib_pct": 2.39, "deficit": 40330, "poblacion": 49596499,
+    "fuente": ["IGAE, cuentas de las Administraciones Públicas, cuarto trimestre de 2025", "https://www.igae.pap.hacienda.gob.es/sitios/igae/es-ES/Contabilidad/ContabilidadNacional/Publicaciones/Documents/Cap_Trim/IT_4T_2025.pdf"]},
+  "proxima": {"fecha": "2026-12-18", "que": "avance de octubre de 2026"}
+}
