@@ -1,0 +1,24 @@
+/* Detective */
+.detform{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:8px}
+.detform label{font:700 16px/1.3 var(--display)}
+.detform textarea{width:100%;font:400 16px/1.45 var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;resize:vertical}
+.detrow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.detrow button{font:700 14px/1 var(--display);color:var(--bg);background:var(--ink);border:0;border-radius:999px;padding:10px 16px;cursor:pointer}
+.detped{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.detped li{background:var(--paper);border:1px dashed var(--line);border-radius:8px;padding:10px 12px;font-size:15.5px}
+.detq{margin:10px 0 8px;font-size:17px;max-width:66ch}
+.detq b{display:block;font:500 11px/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.detp{margin:12px 0;max-width:70ch}
+.dtipo{display:inline-block;font:500 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:4px 6px;border-radius:3px;margin-right:8px;vertical-align:2px}
+.t-h{color:var(--accent);background:var(--accent-soft)} .t-a{color:var(--noon);background:var(--noon-soft)} .t-d{color:var(--bg);background:var(--muted)}
+.refs{white-space:nowrap}
+.ref{font:500 10.5px/1 var(--mono);color:var(--accent);background:none;border:1px solid var(--line);border-radius:4px;padding:2px 4px;margin-left:2px;cursor:pointer;vertical-align:2px}
+.ref:hover{border-color:var(--accent)}
+.detpos{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:12px}
+.detpos div{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--muted);border-radius:6px;padding:10px 14px}
+.detpos h4{margin:0 0 4px;font:700 14.5px/1.3 var(--display)}
+.detpos p{margin:0;font-size:15px}
+.detmapa{margin:14px 0}
+.detf{padding-left:24px;display:grid;gap:4px;font-size:14px}
+.detf li{transition:background .3s;border-radius:4px}
+.detf li.det-ok{background:var(--mark)}

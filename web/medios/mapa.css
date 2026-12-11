@@ -37,3 +37,13 @@
 .pm-mar{fill:var(--m-mar)}
 .pm-sit-n{fill:var(--m-texto);font-family:"Archivo",system-ui,sans-serif;font-weight:700;paint-order:stroke;stroke:var(--m-halo);stroke-linejoin:round}
 .pm-gal{margin:0;font:600 14px/1.4 var(--display)}
+.pm-pto circle{fill:var(--m-texto);stroke:var(--m-halo)}
+.pm-pto text{fill:var(--m-texto);font-family:"IBM Plex Mono",ui-monospace,monospace;paint-order:stroke;stroke:var(--m-halo);stroke-linejoin:round}
+.pm-c-israel{fill:#1d84ce;fill-opacity:.55;stroke:var(--m-fondo)} .pm-c-iran{fill:#b0124f;fill-opacity:.5;stroke:var(--m-fondo)}
+.pm-c-golfo{fill:#4fa82e;fill-opacity:.45;stroke:var(--m-fondo)} .pm-c-frente{fill:var(--m-tierra);stroke:var(--m-texto);stroke-opacity:.6;stroke-dasharray:.25 .2}
+.pm-c-palestina{fill:#1d84ce;fill-opacity:.2;stroke:var(--m-texto);stroke-opacity:.6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pm-c-israel{fill:#4a9be0} :root:not([data-theme="light"]) .pm-c-iran{fill:#e0538a} :root:not([data-theme="light"]) .pm-c-golfo{fill:#55a933}}
+:root[data-theme="dark"] .pm-c-israel{fill:#4a9be0} :root[data-theme="dark"] .pm-c-iran{fill:#e0538a} :root[data-theme="dark"] .pm-c-golfo{fill:#55a933}
+.pm-ley{display:flex;flex-wrap:wrap;gap:6px 16px;font:400 12.5px/1.3 var(--mono);color:var(--muted);margin-top:8px}
+.pm-ley i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.pm-ley i.pm-c-israel{background:#1d84ce;opacity:.7} .pm-ley i.pm-c-iran{background:#b0124f;opacity:.7} .pm-ley i.pm-c-golfo{background:#4fa82e;opacity:.6} .pm-ley i.pm-c-frente{background:var(--m-tierra);border:1px dashed var(--m-texto)} .pm-ley i.pm-c-palestina{background:#1d84ce;opacity:.3}

@@ -58,7 +58,10 @@ const PYX_MAPA=(()=>{
     const S=f.mapas&&f.mapas.situacion; if(!S) return "";
     const [w,s,e,n]=S.caja, W=e-w, H=n-s;
     let o='<svg class="pm-svg pm-sit" viewBox="'+w+' '+(-n)+' '+W+' '+H+'" role="img" aria-label="'+esc("Situación de "+f.nombre+(S.pais?" en "+S.pais:""))+'" preserveAspectRatio="xMidYMid meet"><rect class="pm-mar" x="'+w+'" y="'+(-n)+'" width="'+W+'" height="'+H+'"/>';
-    o+=S.paises.map(p=>'<path class="'+(p.propio?'pm-propio':'pm-tierra')+'" d="'+linea(pares(p.p),true)+'" stroke-width="'+(Math.max(W,H)/500).toFixed(4)+'"/>').join("");
+    o+=S.paises.map(p=>'<path class="'+(p.clase?'pm-c-'+esc(p.clase):p.propio?'pm-propio':'pm-tierra')+'" d="'+linea(pares(p.p),true)+'" stroke-width="'+(Math.max(W,H)/500).toFixed(4)+'">'+(p.n?'<title>'+esc(p.n)+'</title>':'')+'</path>').join("");
+    if(S.puntos&&S.puntos.length){ const r=Math.max(W,H)/150, fs=Math.max(W,H)/48;
+      o+=S.puntos.map(q=>{ const [x,y]=q.p, izq=x>w+W*.72; return '<g class="pm-pto"><circle cx="'+x+'" cy="'+(-y)+'" r="'+r.toFixed(4)+'" stroke-width="'+(r*.5).toFixed(4)+'"/><text x="'+(x+(izq?-r*2:r*2)).toFixed(4)+'" y="'+(-y+fs*.35).toFixed(4)+'" font-size="'+fs.toFixed(4)+'" text-anchor="'+(izq?'end':'start')+'" stroke-width="'+(fs*.3).toFixed(4)+'">'+esc(q.n)+'</text></g>'; }).join("");
+      return o+'</svg>'; }
     const [x,y]=S.punto, r=Math.max(W,H)/90;
     o+='<g class="pm-marca"><circle cx="'+x+'" cy="'+(-y)+'" r="'+(r*2.6).toFixed(4)+'" class="pm-halo"/><circle cx="'+x+'" cy="'+(-y)+'" r="'+r.toFixed(4)+'"/></g>';
     const fs=Math.max(W,H)/34, izq=x>w+W*.6;
@@ -90,5 +93,6 @@ const PYX_MAPA=(()=>{
         b.querySelectorAll("[data-pmv]").forEach(x=>x.setAttribute("aria-selected",String(x===t)));
         b.querySelectorAll("[data-pmvista]").forEach(v=>{ v.hidden=v.dataset.pmvista!==t.dataset.pmv; }); })); });
   }
-  return {bloque, activar, local, situacion};
+  function leyenda(f){ const L=f.region&&f.region.leyenda; if(!L) return ""; return '<div class="pm-ley">'+Object.entries(L).map(([k,t])=>'<span><i class="pm-c-'+esc(k)+'"></i>'+esc(t)+'</span>').join("")+'</div>'; }
+  return {bloque, activar, local, situacion, leyenda};
 })();

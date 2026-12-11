@@ -37,7 +37,8 @@ LICENCIAS_NO = re.compile(r"\b(nc|nd|fair use|non-free)\b", re.I)
 # (miniaturas de tamaño estándar) y overpass.kumi.systems.
 COMMONS_WIKI = "https://commons.wikimedia.org/wiki/"
 UPLOAD = "https://upload.wikimedia.org/wikipedia/commons/"
-OVERPASS = "https://overpass.kumi.systems/api/interpreter"
+OVERPASS = ["https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter",
+            "https://maps.mail.ru/osm/tools/overpass/api/interpreter"]
 NATURAL_EARTH = ("https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/"
                  "ne_50m_admin_0_countries.geojson")
 ROB = Robots()
@@ -64,14 +65,20 @@ def pedir(url: str, limite: int = 25_000_000, pausa: float = 1.1) -> tuple[bytes
 
 
 def overpass_json(q: str) -> list:
-    cuerpo, _ = pedir(OVERPASS + "?" + urllib.parse.urlencode({"data": q}), 60_000_000, pausa=3)
-    try:
-        return json.loads(cuerpo).get("elements", []) if cuerpo else []
-    except ValueError:
-        t = cuerpo.decode("utf-8", "replace")
-        m = re.findall(r"Error</strong>:?(.*?)</p>", t, re.S)
-        DIAG.append("Overpass: " + (" | ".join(limpio(x) for x in m)[:300] if m else limpio(t)[:300]))
-        return []
+    """Consulta Overpass; si un servidor falla o devuelve un error, prueba otra vez y luego el siguiente."""
+    for base in OVERPASS:
+        for intento in range(2):
+            cuerpo, _ = pedir(base + "?" + urllib.parse.urlencode({"data": q}), 60_000_000, pausa=3)
+            if not cuerpo:
+                break
+            try:
+                return json.loads(cuerpo).get("elements", [])
+            except ValueError:
+                t = cuerpo.decode("utf-8", "replace")
+                m = re.findall(r"Error</strong>:?(.*?)</p>", t, re.S)
+                DIAG.append(f"Overpass ({urllib.parse.urlparse(base).netloc}): " + (" | ".join(limpio(x) for x in m)[:200] if m else limpio(t)[:200]))
+                time.sleep(8)
+    return []
 
 
 # ── Situar el lugar ──────────────────────────────────────────────────────────
@@ -128,8 +135,9 @@ def situar(p: dict) -> dict | None:
 
 # ── Foto libre ───────────────────────────────────────────────────────────────
 
-def limpio(html: str) -> str:
-    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", html or "")).strip()
+def limpio(html_: str) -> str:
+    import html as _h
+    return _h.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", html_ or ""))).strip()
 
 
 def ficha_commons(nombre: str) -> dict | None:
