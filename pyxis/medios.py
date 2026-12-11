@@ -68,7 +68,7 @@ def overpass_json(q: str) -> list:
     try:
         return json.loads(cuerpo).get("elements", []) if cuerpo else []
     except ValueError:
-        DIAG.append("Overpass: respuesta no válida")
+        DIAG.append("Overpass: respuesta no válida: " + cuerpo[:160].decode("utf-8", "replace").replace("\n", " "))
         return []
 
 
@@ -147,7 +147,9 @@ def ficha_commons(nombre: str) -> dict | None:
         m = re.search(r'id="fileinfotpl_aut".*?<td[^>]*>(.*?)</td>', h, re.S)
         autor = limpio(m.group(1)) if m else ""
     if not lic or not LICENCIAS_OK.search(lic) or LICENCIAS_NO.search(lic) or "licensetpl_nonfree" in h:
-        DIAG.append(f"licencia no admitida o no leída ({lic or 'sin datos'}) en {nombre}")
+        i = h.find("licensetpl")
+        DIAG.append(f"licencia no admitida o no leída ({lic or 'sin datos'}) en {nombre}; {len(h)} bytes; "
+                    + (h[max(0, i - 80):i + 160] if i >= 0 else h[:200]).replace("\n", " "))
         return None
     m = re.search(r'id="fileinfotpl_desc".*?<td[^>]*>(.*?)</td>', h, re.S)
     desc = limpio(m.group(1))[:300] if m else ""
