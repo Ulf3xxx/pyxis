@@ -60,7 +60,9 @@ const PYX_MAPA=(()=>{
     let o='<svg class="pm-svg pm-sit" viewBox="'+w+' '+(-n)+' '+W+' '+H+'" role="img" aria-label="'+esc("Situación de "+f.nombre+(S.pais?" en "+S.pais:""))+'" preserveAspectRatio="xMidYMid meet"><rect class="pm-mar" x="'+w+'" y="'+(-n)+'" width="'+W+'" height="'+H+'"/>';
     o+=S.paises.map(p=>'<path class="'+(p.clase?'pm-c-'+esc(p.clase):p.propio?'pm-propio':'pm-tierra')+'" d="'+linea(pares(p.p),true)+'" stroke-width="'+(Math.max(W,H)/500).toFixed(4)+'">'+(p.n?'<title>'+esc(p.n)+'</title>':'')+'</path>').join("");
     if(S.puntos&&S.puntos.length){ const r=Math.max(W,H)/150, fs=Math.max(W,H)/48;
-      o+=S.puntos.map(q=>{ const [x,y]=q.p, izq=x>w+W*.72; return '<g class="pm-pto"><circle cx="'+x+'" cy="'+(-y)+'" r="'+r.toFixed(4)+'" stroke-width="'+(r*.5).toFixed(4)+'"/><text x="'+(x+(izq?-r*2:r*2)).toFixed(4)+'" y="'+(-y+fs*.35).toFixed(4)+'" font-size="'+fs.toFixed(4)+'" text-anchor="'+(izq?'end':'start')+'" stroke-width="'+(fs*.3).toFixed(4)+'">'+esc(q.n)+'</text></g>'; }).join("");
+      o+=S.puntos.map(q=>{ const [x,y]=q.p, d=q.d||(x>w+W*.72?"o":"e");
+        const dx=d==="o"?-r*2:d==="e"?r*2:0, dy=d==="n"?-fs*.9:d==="s"?fs*1.2:fs*.35, an=d==="o"?"end":d==="e"?"start":"middle";
+        return '<g class="pm-pto"><circle cx="'+x+'" cy="'+(-y)+'" r="'+r.toFixed(4)+'" stroke-width="'+(r*.5).toFixed(4)+'"/><text x="'+(x+dx).toFixed(4)+'" y="'+(-y+dy).toFixed(4)+'" font-size="'+fs.toFixed(4)+'" text-anchor="'+an+'" stroke-width="'+(fs*.3).toFixed(4)+'">'+esc(q.n)+'</text></g>'; }).join("");
       return o+'</svg>'; }
     const [x,y]=S.punto, r=Math.max(W,H)/90;
     o+='<g class="pm-marca"><circle cx="'+x+'" cy="'+(-y)+'" r="'+(r*2.6).toFixed(4)+'" class="pm-halo"/><circle cx="'+x+'" cy="'+(-y)+'" r="'+r.toFixed(4)+'"/></g>';
@@ -70,7 +72,7 @@ const PYX_MAPA=(()=>{
   }
   function bloque(f, opciones){
     opciones=opciones||{};
-    const tieneE=!!(f.mapas&&f.mapas.entorno), tieneB=!!(f.mapas&&f.mapas.barrio), tieneS=!!(f.mapas&&f.mapas.situacion);
+    const lleno=m=>!!(m&&m.elementos&&m.elementos.length>20), tieneE=lleno(f.mapas&&f.mapas.entorno), tieneB=lleno(f.mapas&&f.mapas.barrio), tieneS=!!(f.mapas&&f.mapas.situacion);
     let h='<div class="pm" data-pm="'+esc(f.clave)+'">';
     if(f.foto){ const F=f.foto;
       h+='<figure class="pm-foto"><img src="'+esc((opciones.base||"medios/")+F.archivo)+'" width="'+F.ancho+'" height="'+F.alto+'" loading="lazy" alt="'+esc(F.descripcion||f.nombre)+'">'

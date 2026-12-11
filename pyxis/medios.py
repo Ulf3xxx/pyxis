@@ -408,7 +408,7 @@ def localizador(lat: float, lon: float, caja: list | None = None, clases: dict |
     return {"caja": [round(w * k, 3), round(s, 3), round(e * k, 3), round(n, 3)], "punto": [round(lon * k, 4), round(lat, 4)],
             "pais": (propio or {}).get("properties", {}).get("NAME_ES") or (propio or {}).get("properties", {}).get("NAME"),
             "paises": [x for x in out],
-            "puntos": [{"n": n_, "p": [round(lo * k, 4), round(la, 4)]} for n_, la, lo in (puntos or [])]}
+            "puntos": [{"n": q[0], "p": [round(q[2] * k, 4), round(q[1], 4)], **({"d": q[3]} if len(q) > 3 else {})} for q in (puntos or [])]}
 
 
 # ── Programa ─────────────────────────────────────────────────────────────────
