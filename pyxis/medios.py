@@ -68,7 +68,9 @@ def overpass_json(q: str) -> list:
     try:
         return json.loads(cuerpo).get("elements", []) if cuerpo else []
     except ValueError:
-        DIAG.append("Overpass: respuesta no válida: " + cuerpo[:160].decode("utf-8", "replace").replace("\n", " "))
+        t = cuerpo.decode("utf-8", "replace")
+        m = re.findall(r"Error</strong>:?(.*?)</p>", t, re.S)
+        DIAG.append("Overpass: " + (" | ".join(limpio(x) for x in m)[:300] if m else limpio(t)[:300]))
         return []
 
 
@@ -136,7 +138,7 @@ def ficha_commons(nombre: str) -> dict | None:
     cuerpo, _ = pedir(COMMONS_WIKI + "File:" + urllib.parse.quote(nombre))
     if not cuerpo:
         return None
-    h = cuerpo.decode("utf-8", "replace")
+    h = cuerpo.decode("utf-8", "replace").replace("&#95;", "_")
     def clase(c):
         m = re.search(r'class="[^"]*\b' + c + r'\b[^"]*"[^>]*>(.*?)</(?:span|td|div)>', h, re.S)
         return limpio(m.group(1)) if m else ""
