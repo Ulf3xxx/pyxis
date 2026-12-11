@@ -421,9 +421,8 @@ def ficha(p: dict, salida: Path) -> dict:
          "generado": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "lugar": lugar}
     foto = buscar_foto(p, lugar)
     if foto:
-        g = guardar_foto(foto, salida / f"{p['clave']}.jpg")
-        if g:
-            f["foto"] = {**g, **{k: foto[k] for k in ("titulo", "pagina", "autor", "licencia", "licencia_url", "descripcion", "fecha", "como", "es_del_lugar")}}
+        # Solo la referencia: Pyxis no descarga ni guarda imágenes; la página enlaza el archivo en Commons.
+        f["foto"] = {k: foto[k] for k in ("titulo", "pagina", "autor", "licencia", "licencia_url", "descripcion", "fecha", "como", "es_del_lugar")}
     if p.get("region"):
         r = p["region"]
         f["mapas"] = {"situacion": localizador(p["lat"], p["lon"], r.get("caja"), r.get("clases"), r.get("puntos"))}

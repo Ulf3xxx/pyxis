@@ -75,9 +75,9 @@ const PYX_MAPA=(()=>{
     const lleno=m=>!!(m&&m.elementos&&m.elementos.length>20), tieneE=lleno(f.mapas&&f.mapas.entorno), tieneB=lleno(f.mapas&&f.mapas.barrio), tieneS=!!(f.mapas&&f.mapas.situacion);
     let h='<div class="pm" data-pm="'+esc(f.clave)+'">';
     if(f.foto){ const F=f.foto;
-      h+='<figure class="pm-foto"><img src="'+esc((opciones.base||"medios/")+F.archivo)+'" width="'+F.ancho+'" height="'+F.alto+'" loading="lazy" alt="'+esc(F.descripcion||f.nombre)+'">'
-        +'<figcaption>'+(F.es_del_lugar?'':'<b>Foto del entorno</b> (no necesariamente del edificio de la noticia). ')+(f.estado==="proyecto"&&F.es_del_lugar?'<b>El lugar hoy.</b> ':'')
-        +'Foto: '+esc(F.autor)+' · <a href="'+esc(F.licencia_url||F.pagina)+'" target="_blank" rel="noopener">'+esc(F.licencia)+'</a> · <a href="'+esc(F.pagina)+'" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure>'; }
+      // Sin copia: enlace al archivo en Wikimedia Commons, con autor y licencia
+      h+='<a class="pm-fotoenl" href="'+esc(F.pagina)+'" target="_blank" rel="noopener"><span class="pm-fi" aria-hidden="true">◳</span><span><b>'+(F.es_del_lugar?(f.estado==="proyecto"?'Ver una foto del lugar hoy':'Ver una foto del lugar'):'Ver una foto del entorno')+' en Wikimedia Commons ↗</b>'
+        +'<small>'+(F.descripcion?esc(F.descripcion)+' · ':'')+'Autor: '+esc(F.autor)+' · '+esc(F.licencia)+'</small></span></a>'; }
     if(tieneE||tieneB||tieneS){
       const pest=[tieneE&&["entorno","Entorno"],tieneB&&["barrio",tieneE?"Barrio":"Municipio"],tieneS&&["situacion","Situación"]].filter(Boolean);
       const ini=pest[0][0];
