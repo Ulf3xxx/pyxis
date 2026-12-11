@@ -1,0 +1,39 @@
+/* Pyxis · mapas y fotos de las noticias (web/medios) */
+:root{--m-fondo:#f2efe8;--m-verde:#d6e5cc;--m-bosque:#c3dbb6;--m-agua:#b7d2e8;--m-playa:#f1e6c8;--m-edif:#dcd5c9;--m-edif-borde:#c9c1b3;--m-via:#ffffff;--m-principal:#fbe3a6;--m-borde:#cfc7b8;--m-tren:#7d8591;--m-dest:#c2410c;--m-texto:#3b4350;--m-halo:#f2efe8;--m-tierra:#e6e1d6;--m-propio:#f7f4ee;--m-mar:#cfe0ee}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--m-fondo:#1a212b;--m-verde:#1f3328;--m-bosque:#1c3a2a;--m-agua:#1d3a55;--m-playa:#3a3424;--m-edif:#2c3542;--m-edif-borde:#364152;--m-via:#4a5566;--m-principal:#7a6531;--m-borde:#141a22;--m-tren:#8f99a8;--m-dest:#fb923c;--m-texto:#cfd6e0;--m-halo:#1a212b;--m-tierra:#2a3340;--m-propio:#3a4556;--m-mar:#142233}}
+:root[data-theme="dark"]{--m-fondo:#1a212b;--m-verde:#1f3328;--m-bosque:#1c3a2a;--m-agua:#1d3a55;--m-playa:#3a3424;--m-edif:#2c3542;--m-edif-borde:#364152;--m-via:#4a5566;--m-principal:#7a6531;--m-borde:#141a22;--m-tren:#8f99a8;--m-dest:#fb923c;--m-texto:#cfd6e0;--m-halo:#1a212b;--m-tierra:#2a3340;--m-propio:#3a4556;--m-mar:#142233}
+.pm{margin:12px 0 6px;display:grid;gap:10px}
+.pm-foto{margin:0}
+.pm-foto img{display:block;width:100%;height:auto;max-height:520px;object-fit:cover;border-radius:8px;background:var(--line)}
+.pm-foto figcaption,.pm-pie{font:400 12px/1.5 var(--mono);color:var(--muted);margin-top:6px}
+.pm-foto figcaption b{font-weight:500;color:var(--ink)}
+.pm-mapa{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px}
+.pm-tabs{display:flex;gap:4px;margin-bottom:8px}
+.pm-tabs button{font:600 13px/1 var(--display);color:var(--muted);background:none;border:1px solid transparent;border-radius:999px;padding:7px 12px;cursor:pointer}
+.pm-tabs button[aria-selected="true"]{color:var(--ink);border-color:var(--line);background:var(--bg)}
+.pm-svg{display:block;width:100%;height:auto;aspect-ratio:1/1;max-height:560px;border-radius:6px;background:var(--m-fondo)}
+.pm-sit{aspect-ratio:auto;max-height:440px;background:var(--m-mar)}
+.pm-fondo{fill:var(--m-fondo)}
+.pm-verde{fill:var(--m-verde)} .pm-bosque{fill:var(--m-bosque)} .pm-playa{fill:var(--m-playa)} .pm-agua{fill:var(--m-agua)}
+.pm-rio{fill:none;stroke:var(--m-agua);stroke-linecap:round;stroke-linejoin:round}
+.pm-edificio{fill:var(--m-edif);stroke:var(--m-edif-borde);stroke-width:.6}
+.pm-borde{fill:none;stroke:var(--m-borde);stroke-linecap:round;stroke-linejoin:round}
+.pm-via{fill:none;stroke:var(--m-via);stroke-linecap:round;stroke-linejoin:round}
+.pm-principal{stroke:var(--m-principal)}
+.pm-senda{stroke:var(--m-borde);stroke-dasharray:3 2.5}
+.pm-tunel{opacity:.35}
+.pm-tren{fill:none;stroke:var(--m-tren);stroke-dasharray:7 4}
+.pm-destacado{fill:var(--m-dest);fill-opacity:.85;stroke:var(--m-dest);stroke-width:2.5}
+.pm-radio{fill:none;stroke:var(--m-dest);stroke-width:5;stroke-dasharray:18 12;opacity:.8}
+.pm-marca circle{fill:var(--m-dest);stroke:var(--m-halo);stroke-width:2}
+.pm-marca .pm-halo{fill:var(--m-dest);fill-opacity:.18;stroke:none}
+.pm-calle{fill:var(--m-texto);font-family:"IBM Plex Mono",ui-monospace,monospace;text-anchor:middle;paint-order:stroke;stroke:var(--m-halo);stroke-width:.32em;stroke-linejoin:round;letter-spacing:.02em}
+.pm-escala rect{fill:var(--m-halo);fill-opacity:.85}
+.pm-escala path{fill:none;stroke:var(--m-texto);stroke-width:1.6}
+.pm-escala text,.pm-norte text{fill:var(--m-texto);font-family:"IBM Plex Mono",ui-monospace,monospace}
+.pm-norte path{fill:var(--m-texto)} .pm-norte text{text-anchor:middle}
+.pm-tierra{fill:var(--m-tierra);stroke:var(--m-fondo)}
+.pm-propio{fill:var(--m-propio);stroke:var(--m-texto);stroke-opacity:.5}
+.pm-mar{fill:var(--m-mar)}
+.pm-sit-n{fill:var(--m-texto);font-family:"Archivo",system-ui,sans-serif;font-weight:700;paint-order:stroke;stroke:var(--m-halo);stroke-linejoin:round}
+.pm-gal{margin:0;font:600 14px/1.4 var(--display)}
