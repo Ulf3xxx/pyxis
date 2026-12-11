@@ -283,6 +283,79 @@ a.hcard:hover{border-color:var(--accent)}
 .expsel{display:none;width:100%;font:600 16px/1.2 var(--display);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
 .expv{min-width:0}
 @media (max-width:760px){.exp{grid-template-columns:1fr}.expl{position:static;max-height:none}.expg{display:none}.expsel{display:block}}
+/* Pyxis · mapas y fotos de las noticias (web/medios) */
+:root{--m-fondo:#f2efe8;--m-verde:#d6e5cc;--m-bosque:#c3dbb6;--m-agua:#b7d2e8;--m-playa:#f1e6c8;--m-edif:#dcd5c9;--m-edif-borde:#c9c1b3;--m-via:#ffffff;--m-principal:#fbe3a6;--m-borde:#cfc7b8;--m-tren:#7d8591;--m-dest:#c2410c;--m-texto:#3b4350;--m-halo:#f2efe8;--m-tierra:#e6e1d6;--m-propio:#f7f4ee;--m-mar:#cfe0ee;--m-frente:#ecdcb3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--m-fondo:#1a212b;--m-verde:#1f3328;--m-bosque:#1c3a2a;--m-agua:#1d3a55;--m-playa:#3a3424;--m-edif:#2c3542;--m-edif-borde:#364152;--m-via:#4a5566;--m-principal:#7a6531;--m-borde:#141a22;--m-tren:#8f99a8;--m-dest:#fb923c;--m-texto:#cfd6e0;--m-halo:#1a212b;--m-tierra:#2a3340;--m-propio:#3a4556;--m-mar:#142233;--m-frente:#4d4330}}
+:root[data-theme="dark"]{--m-fondo:#1a212b;--m-verde:#1f3328;--m-bosque:#1c3a2a;--m-agua:#1d3a55;--m-playa:#3a3424;--m-edif:#2c3542;--m-edif-borde:#364152;--m-via:#4a5566;--m-principal:#7a6531;--m-borde:#141a22;--m-tren:#8f99a8;--m-dest:#fb923c;--m-texto:#cfd6e0;--m-halo:#1a212b;--m-tierra:#2a3340;--m-propio:#3a4556;--m-mar:#142233;--m-frente:#4d4330}
+.pm{margin:12px 0 6px;display:grid;gap:10px}
+.pm-foto{margin:0}
+.pm-foto img{display:block;width:100%;height:auto;max-height:520px;object-fit:cover;border-radius:8px;background:var(--line)}
+.pm-foto figcaption,.pm-pie{font:400 12px/1.5 var(--mono);color:var(--muted);margin-top:6px}
+.pm-foto figcaption b{font-weight:500;color:var(--ink)}
+.pm-mapa{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px}
+.pm-tabs{display:flex;gap:4px;margin-bottom:8px}
+.pm-tabs button{font:600 13px/1 var(--display);color:var(--muted);background:none;border:1px solid transparent;border-radius:999px;padding:7px 12px;cursor:pointer}
+.pm-tabs button[aria-selected="true"]{color:var(--ink);border-color:var(--line);background:var(--bg)}
+.pm-svg{display:block;width:100%;height:auto;aspect-ratio:1/1;max-height:560px;border-radius:6px;background:var(--m-fondo)}
+.pm-sit{aspect-ratio:auto;max-height:440px;background:var(--m-mar)}
+.pm-fondo{fill:var(--m-fondo)}
+.pm-verde{fill:var(--m-verde)} .pm-bosque{fill:var(--m-bosque)} .pm-playa{fill:var(--m-playa)} .pm-agua{fill:var(--m-agua)}
+.pm-rio{fill:none;stroke:var(--m-agua);stroke-linecap:round;stroke-linejoin:round}
+.pm-edificio{fill:var(--m-edif);stroke:var(--m-edif-borde);stroke-width:.6}
+.pm-borde{fill:none;stroke:var(--m-borde);stroke-linecap:round;stroke-linejoin:round}
+.pm-via{fill:none;stroke:var(--m-via);stroke-linecap:round;stroke-linejoin:round}
+.pm-principal{stroke:var(--m-principal)}
+.pm-senda{stroke:var(--m-borde);stroke-dasharray:3 2.5}
+.pm-tunel{opacity:.35}
+.pm-tren{fill:none;stroke:var(--m-tren);stroke-dasharray:7 4}
+.pm-destacado{fill:var(--m-dest);fill-opacity:.85;stroke:var(--m-dest);stroke-width:2.5}
+.pm-radio{fill:none;stroke:var(--m-dest);stroke-width:5;stroke-dasharray:18 12;opacity:.8}
+.pm-marca circle{fill:var(--m-dest);stroke:var(--m-halo);stroke-width:2}
+.pm-marca .pm-halo{fill:var(--m-dest);fill-opacity:.18;stroke:none}
+.pm-calle{fill:var(--m-texto);font-family:"IBM Plex Mono",ui-monospace,monospace;text-anchor:middle;paint-order:stroke;stroke:var(--m-halo);stroke-width:.32em;stroke-linejoin:round;letter-spacing:.02em}
+.pm-escala rect{fill:var(--m-halo);fill-opacity:.85}
+.pm-escala path{fill:none;stroke:var(--m-texto);stroke-width:1.6}
+.pm-escala text,.pm-norte text{fill:var(--m-texto);font-family:"IBM Plex Mono",ui-monospace,monospace}
+.pm-norte path{fill:var(--m-texto)} .pm-norte text{text-anchor:middle}
+.pm-tierra{fill:var(--m-tierra);stroke:var(--m-fondo)}
+.pm-propio{fill:var(--m-propio);stroke:var(--m-texto);stroke-opacity:.5}
+.pm-mar{fill:var(--m-mar)}
+.pm-sit-n{fill:var(--m-texto);font-family:"Archivo",system-ui,sans-serif;font-weight:700;paint-order:stroke;stroke:var(--m-halo);stroke-linejoin:round}
+.pm-gal{margin:0;font:600 14px/1.4 var(--display)}
+.pm-pto circle{fill:var(--m-texto);stroke:var(--m-halo)}
+.pm-pto text{fill:var(--m-texto);font-family:"IBM Plex Mono",ui-monospace,monospace;paint-order:stroke;stroke:var(--m-halo);stroke-linejoin:round}
+.pm-c-israel{fill:#1d84ce;fill-opacity:.55;stroke:var(--m-fondo)} .pm-c-iran{fill:#b0124f;fill-opacity:.5;stroke:var(--m-fondo)}
+.pm-c-golfo{fill:#4fa82e;fill-opacity:.45;stroke:var(--m-fondo)} .pm-c-frente{fill:var(--m-frente);stroke:var(--m-texto);stroke-opacity:.6;stroke-dasharray:.25 .2}
+.pm-c-palestina{fill:#1d84ce;fill-opacity:.2;stroke:var(--m-texto);stroke-opacity:.6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pm-c-israel{fill:#4a9be0} :root:not([data-theme="light"]) .pm-c-iran{fill:#e0538a} :root:not([data-theme="light"]) .pm-c-golfo{fill:#55a933}}
+:root[data-theme="dark"] .pm-c-israel{fill:#4a9be0} :root[data-theme="dark"] .pm-c-iran{fill:#e0538a} :root[data-theme="dark"] .pm-c-golfo{fill:#55a933}
+.pm-ley{display:flex;flex-wrap:wrap;gap:6px 16px;font:400 12.5px/1.3 var(--mono);color:var(--muted);margin-top:8px}
+.pm-ley i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.pm-ley i.pm-c-israel{background:#1d84ce;opacity:.7} .pm-ley i.pm-c-iran{background:#b0124f;opacity:.7} .pm-ley i.pm-c-golfo{background:#4fa82e;opacity:.6} .pm-ley i.pm-c-frente{background:var(--m-frente);border:1px dashed var(--m-texto)} .pm-ley i.pm-c-palestina{background:#1d84ce;opacity:.3}
+/* Detective */
+.detform{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:8px}
+.detform label{font:700 16px/1.3 var(--display)}
+.detform textarea{width:100%;font:400 16px/1.45 var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;resize:vertical}
+.detrow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.detrow button{font:700 14px/1 var(--display);color:var(--bg);background:var(--ink);border:0;border-radius:999px;padding:10px 16px;cursor:pointer}
+.detped{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.detped li{background:var(--paper);border:1px dashed var(--line);border-radius:8px;padding:10px 12px;font-size:15.5px}
+.detq{margin:10px 0 8px;font-size:17px;max-width:66ch}
+.detq b{display:block;font:500 11px/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.detp{margin:12px 0;max-width:70ch}
+.dtipo{display:inline-block;font:500 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:4px 6px;border-radius:3px;margin-right:8px;vertical-align:2px}
+.t-h{color:var(--accent);background:var(--accent-soft)} .t-a{color:var(--noon);background:var(--noon-soft)} .t-d{color:var(--bg);background:var(--muted)}
+.refs{white-space:nowrap}
+.ref{font:500 10.5px/1 var(--mono);color:var(--accent);background:none;border:1px solid var(--line);border-radius:4px;padding:2px 4px;margin-left:2px;cursor:pointer;vertical-align:2px}
+.ref:hover{border-color:var(--accent)}
+.detpos{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:12px}
+.detpos div{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--muted);border-radius:6px;padding:10px 14px}
+.detpos h4{margin:0 0 4px;font:700 14.5px/1.3 var(--display)}
+.detpos p{margin:0;font-size:15px}
+.detmapa{margin:14px 0}
+.detf{padding-left:24px;display:grid;gap:4px;font-size:14px}
+.detf li{transition:background .3s;border-radius:4px}
+.detf li.det-ok{background:var(--mark)}
 /* Salud de los mercados */
 .mkaviso{margin:18px 0 0;background:var(--noon-soft);border-radius:8px;padding:10px 14px;font-size:15px}
 .mkh2{font:800 21px/1.2 var(--display);margin:34px 0 10px}
@@ -479,7 +552,7 @@ a.hcard:hover{border-color:var(--accent)}
 </style>
 
 <div class="wrap">
-<nav class="topnav" aria-label="Pyxis"><a class="marca" href="#archivo">Pyx<span>i</span>s</a><div class="tn"><a href="#hoy" data-tn="hoy">Hoy</a><a href="#archivo" data-tn="archivo">Archivo</a><a href="#especiales" data-tn="especiales">Especiales</a><a href="#herramientas" data-tn="herramientas">Herramientas</a><a href="#metodo" data-tn="metodo">Datos y método</a></div></nav>
+<nav class="topnav" aria-label="Pyxis"><a class="marca" href="#archivo">Pyx<span>i</span>s</a><div class="tn"><a href="#hoy" data-tn="hoy">Hoy</a><a href="#archivo" data-tn="archivo">Archivo</a><a href="#especiales" data-tn="especiales">Especiales</a><a href="#herramientas" data-tn="herramientas">Herramientas</a><a href="#detective" data-tn="detective">Detective</a><a href="#metodo" data-tn="metodo">Datos y método</a></div></nav>
 <div id="archivo">
   <header class="mast">
     <div class="kicker">Pyxis · Hemeroteca · Resúmenes de 09:00, 12:00 y 20:00</div>
@@ -909,6 +982,109 @@ function montarSalario(raiz, D){
 if (typeof module !== "undefined") module.exports = montarSalario;
 </script>
 <script>
+/* Pyxis · mapas y fotos (generado desde web/medios/mapa.js) */
+// Pyxis · mapas de situación y fotos libres de las noticias de arquitectura y urbanismo.
+// Dibuja en SVG los datos que prepara pyxis/medios.py (OpenStreetMap y Natural Earth) con los colores
+// del tema. Pensado para reutilizarse en la herramienta de geopolítica: pyxMapa(ficha, escala) no
+// depende del resto de la página.
+const PYX_MAPA=(()=>{
+  const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  // Anchos de las vías en metros según su categoría (1 autovía … 8 senda)
+  const ANCHO={1:16,2:13,3:11,4:9.5,5:7.5,6:5.5,7:4,8:1.8};
+  const pares=p=>{ const r=[]; for(let i=0;i<p.length;i+=2) r.push([p[i],-p[i+1]]); return r; };
+  const linea=(pts,cerrar)=>"M"+pts.map(q=>q[0]+" "+q[1]).join("L")+(cerrar?"Z":"");
+  function escalaGrafica(R,px){ // barra de escala con un número redondo
+    const m=R*2/px*120, base=Math.pow(10,Math.floor(Math.log10(m))), n=[1,2,5,10].map(k=>k*base).filter(v=>v<=m).pop()||base;
+    return n; }
+  function etiquetas(els,R,fs){
+    const por=new Map();
+    els.forEach(e=>{ if(e.c!=="via"||!e.n||e.tunel) return; const P=pares(e.p);
+      for(let i=1;i<P.length;i++){ const [x1,y1]=P[i-1],[x2,y2]=P[i], L=Math.hypot(x2-x1,y2-y1), mx=(x1+x2)/2, my=(y1+y2)/2;
+        if(Math.abs(mx)>R*.92||Math.abs(my)>R*.92) continue;
+        const prev=por.get(e.n); if(!prev||L>prev.L) por.set(e.n,{L,mx,my,a:Math.atan2(y2-y1,x2-x1)*180/Math.PI,k:e.k}); } });
+    const lista=[...por.entries()].filter(([n,v])=>v.L>n.length*fs*.55).sort((a,b)=>a[1].k-b[1].k||b[1].L-a[1].L);
+    const puestas=[], out=[];
+    for(const [n,v] of lista){ if(out.length>=16) break;
+      const r=n.length*fs*.3; if(puestas.some(p=>Math.hypot(p[0]-v.mx,p[1]-v.my)<p[2]+r)) continue;
+      if(Math.hypot(v.mx,v.my)<fs*3) continue; // no tapar el punto
+      let a=v.a; if(a>90) a-=180; if(a<-90) a+=180;
+      puestas.push([v.mx,v.my,r]); out.push('<text class="pm-calle" x="'+v.mx.toFixed(1)+'" y="'+v.my.toFixed(1)+'" transform="rotate('+a.toFixed(1)+' '+v.mx.toFixed(1)+' '+v.my.toFixed(1)+')" font-size="'+fs.toFixed(1)+'" dy="'+(fs*.35).toFixed(1)+'">'+esc(n)+'</text>'); }
+    return out.join("");
+  }
+  function local(f,cual){
+    const M=f.mapas&&f.mapas[cual]; if(!M) return "";
+    const R=M.radio, px=720, fs=R*2/px*11.5, els=M.elementos||[];
+    let o='<svg class="pm-svg" viewBox="'+(-R)+' '+(-R)+' '+2*R+' '+2*R+'" role="img" aria-label="'+esc((cual==="entorno"?"Plano del entorno de ":"Plano del barrio de ")+f.nombre)+'"><defs><clipPath id="pmc-'+esc(f.clave)+cual+'"><rect x="'+(-R)+'" y="'+(-R)+'" width="'+2*R+'" height="'+2*R+'"/></clipPath></defs><rect class="pm-fondo" x="'+(-R)+'" y="'+(-R)+'" width="'+2*R+'" height="'+2*R+'"/><g clip-path="url(#pmc-'+esc(f.clave)+cual+')">';
+    const area=c=>els.filter(e=>e.c===c).map(e=>'<path class="pm-'+c+'" d="'+linea(pares(e.p),true)+'">'+(e.n?'<title>'+esc(e.n)+'</title>':'')+'</path>').join("");
+    o+=area("verde")+area("bosque")+area("playa")+area("agua");
+    o+=els.filter(e=>e.c==="rio").map(e=>'<path class="pm-rio" d="'+linea(pares(e.p))+'" stroke-width="'+(cual==="entorno"?14:24)+'"/>').join("");
+    o+=els.filter(e=>e.c==="edificio"&&!e.d).map(e=>'<path class="pm-edificio" d="'+linea(pares(e.p),true)+'">'+(e.n?'<title>'+esc(e.n)+'</title>':'')+'</path>').join("");
+    const vias=els.filter(e=>e.c==="via").sort((a,b)=>b.k-a.k);
+    const w=e=>ANCHO[e.k]*(cual==="entorno"?1:2.2);
+    o+=vias.filter(e=>e.k<8&&!e.tunel).map(e=>'<path class="pm-borde" d="'+linea(pares(e.p))+'" stroke-width="'+(w(e)+2*(cual==="entorno"?1.2:3)).toFixed(1)+'"/>').join("");
+    o+=vias.map(e=>'<path class="pm-via'+(e.k<=3?' pm-principal':'')+(e.k===8?' pm-senda':'')+(e.tunel?' pm-tunel':'')+'" d="'+linea(pares(e.p))+'" stroke-width="'+w(e).toFixed(1)+'"/>').join("");
+    o+=els.filter(e=>e.c==="tren").map(e=>'<path class="pm-tren'+(e.tunel?' pm-tunel':'')+'" d="'+linea(pares(e.p))+'" stroke-width="'+(cual==="entorno"?2.2:4)+'"/>').join("");
+    const d=els.find(e=>e.d);
+    if(d) o+='<path class="pm-destacado" d="'+linea(pares(d.p),true)+'"/>';
+    if(cual==="entorno") o+=etiquetas(els,R,fs);
+    else o+='<circle class="pm-radio" cx="0" cy="0" r="'+(f.mapas.entorno?f.mapas.entorno.radio:300)+'"/>';
+    // marca del lugar
+    const mr=R/px*9;
+    o+='<g class="pm-marca"><circle r="'+(mr*2.4).toFixed(1)+'" class="pm-halo"/><circle r="'+mr.toFixed(1)+'"/></g>';
+    o+='</g>';
+    // escala y norte
+    const n=escalaGrafica(R,px), bx=-R+R*.06, by=R-R*.07, h=R/px*5;
+    o+='<g class="pm-escala"><rect x="'+(bx-h).toFixed(1)+'" y="'+(by-h*5.2).toFixed(1)+'" width="'+(n+h*2+n*0+R/px*56).toFixed(1)+'" height="'+(h*7).toFixed(1)+'" rx="'+h.toFixed(1)+'"/><path d="M'+bx+' '+(by-h)+'V'+by+'H'+(bx+n)+'V'+(by-h)+'"/><text x="'+(bx+n+R/px*8).toFixed(1)+'" y="'+by.toFixed(1)+'" font-size="'+(fs*.95).toFixed(1)+'">'+(n>=1000?(n/1000)+' km':n+' m')+'</text></g>';
+    const nx=R-R*.08, ny=-R+R*.1, a=R/px*14;
+    o+='<g class="pm-norte"><path d="M'+nx+' '+(ny-a)+'L'+(nx+a*.55)+' '+(ny+a*.6)+'L'+nx+' '+(ny+a*.25)+'L'+(nx-a*.55)+' '+(ny+a*.6)+'Z"/><text x="'+nx+'" y="'+(ny+a*1.75)+'" font-size="'+(fs*.95).toFixed(1)+'">N</text></g>';
+    return o+'</svg>';
+  }
+  function situacion(f){
+    const S=f.mapas&&f.mapas.situacion; if(!S) return "";
+    const [w,s,e,n]=S.caja, W=e-w, H=n-s;
+    let o='<svg class="pm-svg pm-sit" viewBox="'+w+' '+(-n)+' '+W+' '+H+'" role="img" aria-label="'+esc("Situación de "+f.nombre+(S.pais?" en "+S.pais:""))+'" preserveAspectRatio="xMidYMid meet"><rect class="pm-mar" x="'+w+'" y="'+(-n)+'" width="'+W+'" height="'+H+'"/>';
+    o+=S.paises.map(p=>'<path class="'+(p.clase?'pm-c-'+esc(p.clase):p.propio?'pm-propio':'pm-tierra')+'" d="'+linea(pares(p.p),true)+'" stroke-width="'+(Math.max(W,H)/500).toFixed(4)+'">'+(p.n?'<title>'+esc(p.n)+'</title>':'')+'</path>').join("");
+    if(S.puntos&&S.puntos.length){ const r=Math.max(W,H)/150, fs=Math.max(W,H)/48;
+      o+=S.puntos.map(q=>{ const [x,y]=q.p, d=q.d||(x>w+W*.72?"o":"e");
+        const dx=d==="o"?-r*2:d==="e"?r*2:0, dy=d==="n"?-fs*.9:d==="s"?fs*1.2:fs*.35, an=d==="o"?"end":d==="e"?"start":"middle";
+        return '<g class="pm-pto"><circle cx="'+x+'" cy="'+(-y)+'" r="'+r.toFixed(4)+'" stroke-width="'+(r*.5).toFixed(4)+'"/><text x="'+(x+dx).toFixed(4)+'" y="'+(-y+dy).toFixed(4)+'" font-size="'+fs.toFixed(4)+'" text-anchor="'+an+'" stroke-width="'+(fs*.3).toFixed(4)+'">'+esc(q.n)+'</text></g>'; }).join("");
+      return o+'</svg>'; }
+    const [x,y]=S.punto, r=Math.max(W,H)/90;
+    o+='<g class="pm-marca"><circle cx="'+x+'" cy="'+(-y)+'" r="'+(r*2.6).toFixed(4)+'" class="pm-halo"/><circle cx="'+x+'" cy="'+(-y)+'" r="'+r.toFixed(4)+'"/></g>';
+    const fs=Math.max(W,H)/34, izq=x>w+W*.6;
+    o+='<text class="pm-sit-n" x="'+(x+(izq?-r*3.2:r*3.2)).toFixed(4)+'" y="'+(-y+fs*.35).toFixed(4)+'" font-size="'+fs.toFixed(4)+'" text-anchor="'+(izq?'end':'start')+'" stroke-width="'+(fs*.28).toFixed(4)+'">'+esc(f.municipio||f.nombre)+'</text>';
+    return o+'</svg>';
+  }
+  function bloque(f, opciones){
+    opciones=opciones||{};
+    const lleno=m=>!!(m&&m.elementos&&m.elementos.length>20), tieneE=lleno(f.mapas&&f.mapas.entorno), tieneB=lleno(f.mapas&&f.mapas.barrio), tieneS=!!(f.mapas&&f.mapas.situacion);
+    let h='<div class="pm" data-pm="'+esc(f.clave)+'">';
+    if(f.foto){ const F=f.foto;
+      h+='<figure class="pm-foto"><img src="'+esc((opciones.base||"medios/")+F.archivo)+'" width="'+F.ancho+'" height="'+F.alto+'" loading="lazy" alt="'+esc(F.descripcion||f.nombre)+'">'
+        +'<figcaption>'+(F.es_del_lugar?'':'<b>Foto del entorno</b> (no necesariamente del edificio de la noticia). ')+(f.estado==="proyecto"&&F.es_del_lugar?'<b>El lugar hoy.</b> ':'')
+        +'Foto: '+esc(F.autor)+' · <a href="'+esc(F.licencia_url||F.pagina)+'" target="_blank" rel="noopener">'+esc(F.licencia)+'</a> · <a href="'+esc(F.pagina)+'" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure>'; }
+    if(tieneE||tieneB||tieneS){
+      const pest=[tieneE&&["entorno","Entorno"],tieneB&&["barrio",tieneE?"Barrio":"Municipio"],tieneS&&["situacion","Situación"]].filter(Boolean);
+      const ini=pest[0][0];
+      h+='<div class="pm-mapa"><div class="pm-tabs" role="tablist" aria-label="Escala del mapa">'+pest.map(([k,t])=>'<button type="button" role="tab" data-pmv="'+k+'" aria-selected="'+(k===ini)+'">'+t+'</button>').join("")+'</div>'
+        +pest.map(([k])=>'<div class="pm-vista" data-pmvista="'+k+'"'+(k===ini?'':' hidden')+'>'+(k==="situacion"?situacion(f):local(f,k))+'</div>').join("")
+        +'<p class="pm-pie">'+esc(f.nombre)+(f.municipio?' · '+esc(f.municipio):'')+(f.lugar&&f.lugar.precision==="municipio"?' · ubicación aproximada (municipio)':'')+' · Mapa: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© colaboradores de OpenStreetMap</a>, Natural Earth'
+        +(f.lugar?' · <a href="https://www.openstreetmap.org/?mlat='+f.lugar.lat+'&mlon='+f.lugar.lon+'#map=17/'+f.lugar.lat+'/'+f.lugar.lon+'" target="_blank" rel="noopener">Abrir en OpenStreetMap</a>':'')+'</p></div>';
+    }
+    if(f.galeria) h+='<p class="pm-gal"><a href="'+esc(f.galeria)+'" target="_blank" rel="noopener">Ver las imágenes del proyecto'+(f.galeria_medio?' en '+esc(f.galeria_medio):'')+' ↗</a></p>';
+    return h+'</div>';
+  }
+  function activar(raiz){
+    raiz.querySelectorAll(".pm").forEach(b=>{ if(b.dataset.on) return; b.dataset.on=1;
+      b.querySelectorAll("[data-pmv]").forEach(t=>t.addEventListener("click",()=>{
+        b.querySelectorAll("[data-pmv]").forEach(x=>x.setAttribute("aria-selected",String(x===t)));
+        b.querySelectorAll("[data-pmvista]").forEach(v=>{ v.hidden=v.dataset.pmvista!==t.dataset.pmv; }); })); });
+  }
+  function leyenda(f){ const L=f.region&&f.region.leyenda; if(!L) return ""; return '<div class="pm-ley">'+Object.entries(L).map(([k,t])=>'<span><i class="pm-c-'+esc(k)+'"></i>'+esc(t)+'</span>').join("")+'</div>'; }
+  return {bloque, activar, local, situacion, leyenda};
+})();
+</script>
+<script>
 (function(){
   const MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
   const DIAS=["dom","lun","mar","mié","jue","vie","sáb"];
@@ -1183,7 +1359,7 @@ if (typeof module !== "undefined") module.exports = montarSalario;
           +(n.espectro&&num(n.espectro.medios)?specHTML(n.espectro,true)+(isBlind(n.espectro)?'<div>'+(num(cob(n.espectro).izq)>=70?'<span class="blind L">Sobre todo izquierda</span>':'<span class="blind R">Sobre todo derecha</span>')+'</div>':'')+(arr(n.espectro.cobertura).length?'<p class="thin">Lo publican: '+esc(arr(n.espectro.cobertura).join(", "))+'</p>':''):'')
           +(n.como_lo_cuentan?'<p class="lens"><b>Cómo lo cuentan</b>'+esc(n.como_lo_cuentan)+'</p>':'')
           +graficasDe(n).map(chartHTML).join("")
-          +links(n.fuentes)
+          +medioHTML(n)+links(n.fuentes)
           +(arr(n.videos).length?'<div class="yt">'+arr(n.videos).map(ytItem).join("")+YTNOTE+'</div>':'')+'</article>';
       });
       if(arr(s.videos).length){
@@ -1200,7 +1376,7 @@ if (typeof module !== "undefined") module.exports = montarSalario;
     if(arr(c.revision).length) h+='<ul class="chk">'+arr(c.revision).map(x=>{ const st=ESTADO[x.estado]||["",x.estado||""]; return '<li><b>'+esc(x.fuente)+'</b> · <span class="'+st[0]+'">'+esc(st[1])+'</span></li>'; }).join("")+'</ul>';
     if(c.notas) h+='<p>'+esc(c.notas)+'</p>';
     h+='<p>Resumen elaborado automáticamente con modelos de IA a partir de las fuentes enlazadas. Verifica en el original cualquier dato importante.</p></footer>';
-    const box=$("#edicion"); box.innerHTML=h; activarGraficas(box); tocSelect(box);
+    const box=$("#edicion"); box.innerHTML=h; activarGraficas(box); activarMedios(box); tocSelect(box);
     box.querySelectorAll("[data-go]").forEach(a=>a.addEventListener("click",e=>{ e.preventDefault(); const t=document.getElementById(a.dataset.go); if(t) t.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}); }));
   }
   function parrafos(t,cls){ return String(t||"").split(/\n+/).filter(Boolean).map(p=>'<p'+(cls?' class="'+cls+'"':'')+'>'+esc(p)+'</p>').join(""); }
@@ -1363,6 +1539,85 @@ if (typeof module !== "undefined") module.exports = montarSalario;
     $("#edicion").innerHTML='<a class="back" href="#herramientas">← Herramientas</a>'+DEUDA_HTML+'<p class="thin" style="margin-top:18px">Versión para compartir, sin iniciar sesión: <a href="https://claude.ai/artifact/PRDKrYo7MwFPNooMwmDuqh" target="_blank" rel="noopener">contador independiente</a>.</p>';
     if(typeof montarDeuda==="function") montarDeuda($("#edicion .pyx-deuda"),DEUDA_DATOS);
   }
+  // ── Pyxis: Detective. Expedientes que investigan una duda concreta (archivos detective/*.json) y
+  // preguntas pendientes que deja el lector (base de datos, colección «detective»).
+  let DET_IDX=null, DET_PED=null, DET_ESC=false; const DET={}, MED={};
+  function detCargar(){
+    if(DET_IDX===null){ DET_IDX=[]; fetch("detective/indice.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{ DET_IDX=(j&&j.expedientes)||[]; if(shownId==="detective"){ shownId=null; route(); } }).catch(()=>{}); }
+    if(!DET_ESC&&DB){ DET_ESC=true; try{ DB.collection("detective").onSnapshot(s=>{ DET_PED=s.docs.filter(d=>d.exists).map(d=>Object.assign({id:d.id},d.data())); if(shownId==="detective"){ shownId=null; route(); } },()=>{ DET_PED=[]; }); }catch(e){ DET_PED=[]; } }
+  }
+  function detFecha(s){ if(!s) return ""; const [a,m,d]=String(s).slice(0,10).split("-").map(Number); return d+" de "+MESES[m-1]+" de "+a; }
+  function vistaDetective(){
+    detCargar();
+    let h=cabecera(["archivo","Pyxis"],"Pyxis · Detective","Detective","Investigaciones sobre una duda concreta: quién es alguien, qué hay detrás de una noticia, qué significa un cambio. Cada expediente separa hechos de interpretaciones, cita sus fuentes y enlaza con la Hemeroteca y las herramientas.");
+    h+='<form class="detform" autocomplete="off"><label for="det-q">¿Qué quieres investigar?</label><textarea id="det-q" rows="3" maxlength="600" placeholder="Por ejemplo: quién es Eisenkot y qué significa su llegada al poder para Israel y la región"></textarea>'
+      +'<div class="detrow"><button type="submit">Abrir expediente</button><span class="thin" data-det-msg>Se investiga en la siguiente ronda (dos al día) y aparece aquí.</span></div></form>';
+    const ped=(DET_PED||[]).filter(p=>p.estado!=="hecho").sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+    if(ped.length) h+='<h2 class="mkh2">En investigación</h2><ul class="detped">'+ped.map(p=>'<li><span class="tag">'+esc(p.estado==="en_curso"?"En curso":"Pendiente")+'</span> '+esc(p.pregunta)+' <span class="thin">· '+esc(detFecha(p.fecha))+'</span></li>').join("")+'</ul>';
+    h+='<h2 class="mkh2">Expedientes</h2>';
+    h+=(DET_IDX&&DET_IDX.length)?'<div class="hgrid">'+DET_IDX.map(x=>'<a class="hcard" href="#exp-'+esc(x.id)+'"><span class="htag">'+esc(x.estado==="cerrado"?"Cerrado":"Abierto")+' · '+esc(detFecha(x.actualizado))+'</span><h2>'+esc(x.titulo)+'</h2><p>'+esc(x.pregunta)+'</p><span class="hgo">Abrir →</span></a>').join("")+'</div>':'<p class="thin">Cargando expedientes…</p>';
+    $("#edicion").innerHTML=h;
+    const f=$("#edicion .detform");
+    f.addEventListener("submit",ev=>{ ev.preventDefault(); const t=$("#det-q").value.trim(), msg=f.querySelector("[data-det-msg]");
+      if(t.length<8){ msg.textContent="Escribe la pregunta con un poco más de detalle."; return; }
+      if(!DB){ msg.textContent="No se ha podido conectar con la base de datos."; return; }
+      const id=new Date().toISOString().slice(0,10)+"-"+t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-").slice(0,48).replace(/^-|-$/g,"");
+      msg.textContent="Guardando…";
+      DB.doc("detective/"+id).set({pregunta:t,fecha:new Date().toISOString(),estado:"pendiente"}).then(()=>{ $("#det-q").value=""; msg.textContent="Guardada. Aparecerá en «En investigación»."; }).catch(e=>{ msg.textContent="No se ha podido guardar ("+(e&&e.code||"error")+")."; });
+    });
+  }
+  function detRefs(f){ return (f||[]).length?' <span class="refs">'+f.map(n=>'<button type="button" class="ref" data-ref="'+n+'" aria-label="Fuente '+n+'">'+n+'</button>').join("")+'</span>':""; }
+  const DET_TIPO={hecho:["Hecho","t-h"],analisis:["Análisis","t-a"],disputado:["Disputado","t-d"]};
+  function detHemeroteca(E){
+    const t=(E.seguir||[]).map(x=>x.toLowerCase()); if(!t.length) return "";
+    const lim=Date.now()-30*864e5, out=[];
+    rows.filter(r=>r.contenido).sort((a,b)=>a.fecha!==b.fecha?(a.fecha<b.fecha?1:-1):(ORDER[a.edicion]??9)-(ORDER[b.edicion]??9)).forEach(r=>{
+      if(+parseDate(r.fecha)<lim) return;
+      arr(r.contenido.secciones).forEach(s=>arr(s.noticias).forEach(n=>{ const txt=(n.titular+" "+(n.texto||"")).toLowerCase(); const k=t.filter(x=>txt.includes(x)).length;
+        if(k>=2&&out.length<10&&!out.some(o=>o.t===n.titular)) out.push({t:n.titular,id:r.id,f:parseDate(r.fecha)}); }));
+    });
+    return out.length?'<ul class="mknews">'+out.map(o=>'<li><span class="cf">'+o.f.getDate()+' '+MESES[o.f.getMonth()].slice(0,3)+'</span><a href="#'+esc(o.id)+'">'+esc(o.t)+'</a></li>').join("")+'</ul>':'<p class="thin">Sin noticias relacionadas en las ediciones de los últimos 30 días.</p>';
+  }
+  function vistaExpediente(id){
+    const box=$("#edicion");
+    if(!DET[id]){ box.innerHTML='<a class="back" href="#detective">← Detective</a><div class="state"><h2>Cargando el expediente…</h2></div>';
+      fetch("detective/"+encodeURIComponent(id)+".json",{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{ DET[id]=j; if(shownId==="exp-"+id){ shownId=null; route(); } })
+        .catch(()=>{ box.innerHTML='<a class="back" href="#detective">← Detective</a><div class="state"><h2>No se encuentra este expediente</h2></div>'; }); return; }
+    const E=DET[id];
+    let h='<a class="back" href="#detective">← Detective</a><header class="mast"><div class="kicker">Pyxis · Detective · Expediente '+esc(E.estado==="cerrado"?"cerrado":"abierto")+'</div><h1>'+esc(E.titulo)+'</h1>'
+      +'<p class="detq"><b>La pregunta</b>'+esc(E.pregunta)+'</p><div class="ev-meta">Abierto el '+esc(detFecha(E.abierto))+(E.actualizado&&E.actualizado!==E.abierto?' · actualizado el '+esc(detFecha(E.actualizado)):'')+' · '+(E.fuentes.length-1)+' fuentes</div></header>';
+    h+='<nav class="toc" aria-label="Apartados"><a href="#exp-'+esc(id)+'" data-go="det-res">En 30 segundos</a>'+E.secciones.map(s=>'<a href="#exp-'+esc(id)+'" data-go="det-'+esc(s.id)+'">'+esc(s.titulo)+'</a>').join("")+'<a href="#exp-'+esc(id)+'" data-go="det-rel">En Pyxis</a><a href="#exp-'+esc(id)+'" data-go="det-fuentes">Fuentes</a></nav>';
+    h+='<div class="essential" id="det-res"><h2>En 30 segundos</h2><ol>'+E.resumen.map(r=>'<li>'+esc(r.t)+detRefs(r.f)+'</li>').join("")+'</ol></div>';
+    E.secciones.forEach(s=>{
+      h+='<section class="esec detsec" id="det-'+esc(s.id)+'"><div class="sec-head"><h2>'+esc(s.titulo)+'</h2></div>';
+      if(s.mapa) h+='<div class="detmapa" data-detmapa="'+esc(s.mapa)+'"><p class="thin">Cargando el mapa…</p></div>';
+      (s.parrafos||[]).forEach(p=>{ const T=DET_TIPO[p.tipo]||DET_TIPO.hecho; h+='<p class="detp"><span class="dtipo '+T[1]+'">'+T[0]+'</span>'+esc(p.t)+detRefs(p.f)+'</p>'; });
+      if(s.cronologia) h+='<ol class="crono">'+s.cronologia.map(([f,t])=>'<li><span class="cf">'+esc(f)+'</span><b>'+esc(t)+'</b></li>').join("")+'</ol>';
+      if(s.tabla) h+='<div class="tw"><table class="ind"><caption class="thin" style="caption-side:top;text-align:left;padding-bottom:6px">'+esc(s.tabla.titulo)+detRefs(s.tabla.f)+'</caption><thead><tr>'+s.tabla.cab.map(c=>'<th>'+esc(c)+'</th>').join("")+'</tr></thead><tbody>'+s.tabla.filas.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
+      if(s.lista) h+='<ul class="lst detlista">'+s.lista.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>';
+      if(s.posturas) h+='<div class="detpos">'+s.posturas.map(([q,d,f])=>'<div><h4>'+esc(q)+'</h4><p>'+esc(d)+detRefs(f)+'</p></div>').join("")+'</div>';
+      h+='</section>';
+    });
+    h+='<section class="esec" id="det-rel"><div class="sec-head"><h2>En Pyxis</h2><span>noticias y herramientas relacionadas</span></div>'+detHemeroteca(E)
+      +((E.relacion||[]).length?'<ul class="lst">'+E.relacion.map(([k,t])=>'<li><a href="#'+esc(k)+'">'+esc(t)+'</a></li>').join("")+'</ul>':'')+'</section>';
+    h+='<footer class="efoot" id="det-fuentes"><h2>Fuentes</h2><ol class="detf">'+E.fuentes.slice(1).map((f,i)=>'<li id="det-f-'+(i+1)+'"><a href="'+esc(safeUrl(f[1],false))+'" target="_blank" rel="noopener">'+esc(f[0])+'</a></li>').join("")+'</ol><p>'+esc(E.metodo||"")+'</p></footer>';
+    box.innerHTML=h;
+    box.querySelectorAll("[data-go]").forEach(a=>a.addEventListener("click",ev=>{ ev.preventDefault(); const el=document.getElementById(a.dataset.go); if(el) el.scrollIntoView({behavior:"smooth"}); }));
+    box.querySelectorAll(".ref").forEach(b=>b.addEventListener("click",()=>{ const el=document.getElementById("det-f-"+b.dataset.ref); if(el){ el.scrollIntoView({behavior:"smooth",block:"center"}); el.classList.add("det-ok"); setTimeout(()=>el.classList.remove("det-ok"),1800); } }));
+    box.querySelectorAll("[data-detmapa]").forEach(d=>{ const k=d.dataset.detmapa;
+      const pinta=f=>{ d.innerHTML='<div class="pm-mapa">'+PYX_MAPA.situacion(f)+PYX_MAPA.leyenda(f)+'<p class="pm-pie">'+esc(f.nombre)+' · Mapa: Natural Earth (dominio público). Las fronteras dibujadas no implican posición sobre territorios en disputa.</p></div>'; };
+      if(MED[k]) pinta(MED[k]); else fetch("medios/"+encodeURIComponent(k)+".json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(f=>{ if(f&&f.mapas&&f.mapas.situacion){ MED[k]=f; pinta(f); } else d.remove(); }).catch(()=>d.remove()); });
+  }
+  // Fotos libres, mapas y enlace a la galería de las noticias con «lugar» (arquitectura y urbanismo)
+  function medioHTML(n){ const L=n&&n.lugar; if(!L||!L.clave) return ""; return '<div class="medio" data-medio="'+esc(L.clave)+'"'+(L.galeria?' data-gal="'+esc(safeUrl(L.galeria,false))+'" data-galm="'+esc(L.galeria_medio||"")+'"':'')+'></div>'; }
+  function activarMedios(root){
+    root.querySelectorAll("[data-medio]").forEach(d=>{ const k=d.dataset.medio;
+      const sinFicha=()=>{ if(d.dataset.gal) d.innerHTML='<p class="pm-gal"><a href="'+d.dataset.gal+'" target="_blank" rel="noopener">Ver las imágenes del proyecto'+(d.dataset.galm?' en '+esc(d.dataset.galm):'')+' ↗</a></p>'; };
+      const pinta=f=>{ if(!f.galeria&&d.dataset.gal){ f=Object.assign({},f,{galeria:d.dataset.gal,galeria_medio:d.dataset.galm}); } d.innerHTML=PYX_MAPA.bloque(f); PYX_MAPA.activar(d); };
+      if(MED[k]) pinta(MED[k]);
+      else { sinFicha(); fetch("medios/"+encodeURIComponent(k)+".json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(f=>{ if(f&&(f.foto||f.mapas)){ MED[k]=f; pinta(f); } }).catch(()=>{}); }
+    });
+  }
   // ── Pyxis: Salud de los mercados (vista #mercados). Lee MERC (base de datos mercados/actual) y las ediciones. ──
   const MK_GRUPOS=[
     ["España y Europa",["ibex35","eurostoxx50","bono_es_10a","prima","euribor_12m","tipo_bce","eurodolar","hy_euro"]],
@@ -1438,7 +1693,7 @@ if (typeof module !== "undefined") module.exports = montarSalario;
     $("#edicion").innerHTML='<a class="back" href="#herramientas">← Herramientas</a>'+SAL_HTML+'<p class="thin" style="margin-top:18px">Versión para compartir, sin iniciar sesión: <a href="https://claude.ai/artifact/M4QLE7DKbNdppGg2B46oUG" target="_blank" rel="noopener">calculadora independiente</a>.</p>';
     if(typeof montarSalario==="function") montarSalario($("#edicion .pyx-sal"),SAL_DATOS);
   }
-  const VISTAS={mercados:[vistaMercados,"herramientas","Salud de los mercados"],salario:[vistaSalario,"herramientas","Tu salario y la inflación"],deuda:[vistaDeuda,"herramientas","Contador de la deuda pública"],herramientas:[vistaHerramientas,"herramientas","Herramientas"],especiales:[vistaEspeciales,"especiales","Especiales"],metodo:[vistaMetodo,"metodo","Datos y método"],irpf:[vistaIRPF,"herramientas","Calculadora del IRPF"],indicadores:[vistaIndicadores,"herramientas","Explorador de indicadores"]};
+  const VISTAS={detective:[vistaDetective,"detective","Detective"],mercados:[vistaMercados,"herramientas","Salud de los mercados"],salario:[vistaSalario,"herramientas","Tu salario y la inflación"],deuda:[vistaDeuda,"herramientas","Contador de la deuda pública"],herramientas:[vistaHerramientas,"herramientas","Herramientas"],especiales:[vistaEspeciales,"especiales","Especiales"],metodo:[vistaMetodo,"metodo","Datos y método"],irpf:[vistaIRPF,"herramientas","Calculadora del IRPF"],indicadores:[vistaIndicadores,"herramientas","Explorador de indicadores"]};
   function marcaNav(k){ document.querySelectorAll(".topnav [data-tn]").forEach(a=>{ if(a.dataset.tn===k) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); }); }
   function ultimaEdicion(){ return rows.filter(x=>x.contenido).sort((a,b)=>a.fecha!==b.fecha?(a.fecha<b.fecha?1:-1):(ORDER[a.edicion]??9)-(ORDER[b.edicion]??9))[0]; }
   let tocTick=false;
@@ -1453,6 +1708,7 @@ if (typeof module !== "undefined") module.exports = montarSalario;
     const arch=$("#archivo"), ev=$("#edicion");
     if(id==="hoy"){ const u=ultimaEdicion(); if(u){ location.replace("#"+u.id); return; } }
     if(VISTAS[id]){ arch.hidden=true; ev.hidden=false; if(shownId!==id) keepOrTop(id,VISTAS[id][0]); shownId=id; document.title=VISTAS[id][2]+" · Pyxis"; marcaNav(VISTAS[id][1]); return; }
+    if(id.startsWith("exp-")){ arch.hidden=true; ev.hidden=false; if(shownId!==id) keepOrTop(id,()=>vistaExpediente(id.slice(4))); shownId=id; const E=DET[id.slice(4)]; document.title=(E?E.titulo:"Expediente")+" · Pyxis"; marcaNav("detective"); return; }
     if(id==="29n"){ arch.hidden=true; ev.hidden=false; if(shownId!=="29n") keepOrTop("29n",renderEspecial); shownId="29n"; document.title="Especial 29N · Pyxis"; marcaNav("especiales"); return; }
     const r=rows.find(x=>x.id===id&&x.contenido);
     if(r){ arch.hidden=true; ev.hidden=false; if(shownId!==id) keepOrTop(id,()=>renderEdicion(r)); shownId=id; document.title=(r.titulo||"Edición")+" · Pyxis"; const u=ultimaEdicion(); marcaNav(u&&u.id===r.id?"hoy":"archivo"); }
