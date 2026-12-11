@@ -343,7 +343,7 @@ def mapa(lat: float, lon: float, radio: float, detalle: bool, osm: str | None = 
 _paises = None
 
 
-def localizador(lat: float, lon: float) -> dict | None:
+def localizador(lat: float, lon: float, caja: list | None = None, clases: dict | None = None, puntos: list | None = None) -> dict | None:
     global _paises
     if _paises is None:
         cuerpo, _ = pedir(NATURAL_EARTH, 80_000_000)
@@ -363,8 +363,10 @@ def localizador(lat: float, lon: float) -> dict | None:
                 break
         if propio:
             break
-    # Ventana: el país (si es mediano) o un recuadro de 12° alrededor del punto
-    if propio:
+    # Ventana: la caja pedida, el país (si es mediano) o un recuadro de 12° alrededor del punto
+    if caja:
+        w, s, e, n = caja
+    elif propio:
         xs = [x for r in anillos(propio["geometry"]) for x, _ in r]
         ys = [y for r in anillos(propio["geometry"]) for _, y in r]
         w, s, e, n = min(xs), min(ys), max(xs), max(ys)
@@ -372,8 +374,9 @@ def localizador(lat: float, lon: float) -> dict | None:
             w, s, e, n = lon - 8, lat - 6, lon + 8, lat + 6
     else:
         w, s, e, n = lon - 8, lat - 6, lon + 8, lat + 6
-    mx, my = (e - w) * .25 + .5, (n - s) * .25 + .5
-    w, s, e, n = w - mx, s - my, e + mx, n + my
+    if not caja:
+        mx, my = (e - w) * .25 + .5, (n - s) * .25 + .5
+        w, s, e, n = w - mx, s - my, e + mx, n + my
     k = math.cos(math.radians((s + n) / 2))
     tol = max(e - w, n - s) / 400
     out = []
@@ -384,17 +387,23 @@ def localizador(lat: float, lon: float) -> dict | None:
             a = dp([(round(x * k, 4), round(y, 4)) for x, y in r], tol)
             if len(a) < 3:
                 continue
-            out.append({"p": [round(v, 3) for xy in a for v in xy], "propio": f is propio or None})
+            a3 = f["properties"].get("ADM0_A3") or f["properties"].get("ISO_A3")
+            q = {"p": [round(v, 3) for xy in a for v in xy], "propio": (f is propio and not clases) or None, "a3": a3,
+                 "n": f["properties"].get("NAME_ES") or f["properties"].get("NAME")}
+            if clases and a3 in clases:
+                q["clase"] = clases[a3]
+            out.append(q)
     return {"caja": [round(w * k, 3), round(s, 3), round(e * k, 3), round(n, 3)], "punto": [round(lon * k, 4), round(lat, 4)],
             "pais": (propio or {}).get("properties", {}).get("NAME_ES") or (propio or {}).get("properties", {}).get("NAME"),
-            "paises": [x for x in out]}
+            "paises": [x for x in out],
+            "puntos": [{"n": n_, "p": [round(lo * k, 4), round(la, 4)]} for n_, la, lo in (puntos or [])]}
 
 
 # ── Programa ─────────────────────────────────────────────────────────────────
 
 def ficha(p: dict, salida: Path) -> dict:
     DIAG.clear()
-    lugar = situar(p)
+    lugar = None if p.get("region") else situar(p)
     f = {"clave": p["clave"], "nombre": p["nombre"], "municipio": p.get("municipio"), "pais": p.get("pais"),
          "galeria": p.get("galeria"), "galeria_medio": p.get("galeria_medio"), "estado": p.get("estado"),
          "generado": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "lugar": lugar}
@@ -403,7 +412,12 @@ def ficha(p: dict, salida: Path) -> dict:
         g = guardar_foto(foto, salida / f"{p['clave']}.jpg")
         if g:
             f["foto"] = {**g, **{k: foto[k] for k in ("titulo", "pagina", "autor", "licencia", "licencia_url", "descripcion", "fecha", "como", "es_del_lugar")}}
-    if lugar:
+    if p.get("region"):
+        r = p["region"]
+        f["mapas"] = {"situacion": localizador(p["lat"], p["lon"], r.get("caja"), r.get("clases"), r.get("puntos"))}
+        f["atribucion_mapa"] = "Natural Earth (dominio público)"
+        f["region"] = {"leyenda": r.get("leyenda", {})}
+    elif lugar:
         exacto = lugar.get("precision") != "municipio"
         f["mapas"] = {}
         if exacto:
