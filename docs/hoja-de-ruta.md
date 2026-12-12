@@ -59,14 +59,29 @@ Cada herramienta vive una sola vez en `web/<herramienta>` y de ahí salen dos ve
 ### Herramientas
 
 1. Calculadora del IRPF con las propuestas del 29N. Hecha; integrada en el menú el 10 de diciembre.
-2. Explorador de indicadores España-UE: las series del especial, sueltas, con su explicación, la versión sin inflación y los CSV.
-3. Contador de la deuda pública: dato oficial (PDE, Banco de España) por habitante y por persona ocupada, ritmo por segundo y por día estimado con los últimos trimestres (método a la vista), equivalencias tangibles con fuentes oficiales y la fecha del último dato junto a la cifra. Si se muestra una medida más amplia, como «cálculo propio» y al lado de la oficial.
-4. Tu salario y la inflación: elegir un oficio o profesión (clasificación oficial de ocupaciones, salarios de la Encuesta de Estructura Salarial del INE) y las horas semanales para estimar el salario, o escribir el bruto o el neto; mostrar cuánto se ha perdido o ganado en poder de compra y en qué afecta (ahorro, alimentación, hipoteca según el euríbor) y equivalencias tangibles (coche, metros cuadrados de vivienda en Madrid o Barcelona, crianza de dos hijos…), cada una con su fuente.
+2. Explorador de indicadores España-UE: las series del especial, sueltas, con su explicación, la versión sin inflación y los CSV. Hecho el 10 de diciembre.
+3. Contador de la deuda pública (hecho el 10 de diciembre, con actualización mensual automática el día 20): dato oficial (PDE, Banco de España) por habitante y por persona ocupada, ritmo por segundo y por día estimado con los últimos trimestres (método a la vista), equivalencias tangibles con fuentes oficiales y la fecha del último dato junto a la cifra. Si se muestra una medida más amplia, como «cálculo propio» y al lado de la oficial.
+4. Tu salario y la inflación (primera versión el 10 de diciembre; faltan las equivalencias de coche y crianza, salarios por ocupación más detallados y la vivienda municipal tomada del Ministerio): elegir un oficio o profesión (clasificación oficial de ocupaciones, salarios de la Encuesta de Estructura Salarial del INE) y las horas semanales para estimar el salario, o escribir el bruto o el neto; mostrar cuánto se ha perdido o ganado en poder de compra y en qué afecta (ahorro, alimentación, hipoteca según el euríbor) y equivalencias tangibles (coche, metros cuadrados de vivienda en Madrid o Barcelona, crianza de dos hijos…), cada una con su fuente.
 5. Cobertura de los medios: espectro por historia y, cuando estén validados, los rasgos de los titulares.
 6. Salud de los mercados (añadida el 10 de diciembre): a partir de la Hemeroteca y del panel de mercados que ya recogen las ediciones, seguir índices, bolsas, tipos, materias primas y fondos principales, con España y Europa como marco (IBEX 35, Euro Stoxx, prima de riesgo, euríbor, tipos del BCE). Objetivo: dar a un ciudadano la información para decidir sobre ahorro, inversión, compra o hipoteca: cómo está cada mercado frente a su historia, qué riesgo mide cada indicador, qué ha pasado en las noticias y qué conceptos conviene entender. **No da consejos de compra o venta ni recomendaciones personalizadas**: Pyxis no es asesor financiero; cada pantalla lo dice y remite a la CNMV y al Banco de España.
    - Referencias para aprender: indicador de estrés de los mercados financieros españoles de la CNMV (de 0 a 1, seis segmentos, umbrales 0,27 y 0,49) y su nota de estabilidad financiera; CISS del BCE (estrés sistémico diario de la zona euro y por país, metodología pública); Finanzas para Todos (Banco de España y CNMV) y las guías al inversor de la CNMV; Portal del Cliente Bancario; estadísticas de fondos de Inverco; paneles multiactivo tipo Koyfin; mapas de calor y filtros tipo Finviz; simuladores de carteras tipo Portfolio Visualizer o Curvo (este, con datos de fondos europeos); justETF para fondos cotizados europeos.
    - Hecho el 10 de diciembre (primera versión, en el portal, `#mercados`): termómetro de estrés con el CISS del BCE para España y la zona euro, fichas de España y Europa (IBEX 35, bono español, prima de riesgo como cálculo propio, euríbor, tipo del BCE, euro/dólar, diferencial de la deuda de alto rendimiento en euros) y del mundo, cada una con su posición en el rango de dos años, gráfica y explicación; titulares de Mercados y Economía de las últimas ediciones; aviso de que no es asesoramiento y conceptos básicos. Pendiente: Euro Stoxx 50 (la descarga del BCE agotó el tiempo), historia más larga que dos años, indicador de la CNMV en serie, fondos (Inverco) y una versión suelta.
    - Lo que hay que evitar: señales de compra o venta, «semáforos» que se lean como recomendación, rentabilidades pasadas sin su riesgo y su coste, y datos sin fecha.
+
+## Secciones añadidas el 11 de diciembre de 2026
+
+- **Fotos y mapas en las noticias de arquitectura y urbanismo.** Cada noticia con un lugar concreto lleva un campo `lugar`. GitHub Actions (`pyxis/medios.py`) busca una foto con licencia libre en Wikimedia Commons (solo se enlaza; Pyxis no guarda imágenes) y dibuja el mapa con datos de OpenStreetMap en tres escalas (entorno, barrio y situación), más mapas de región con países por grupos para la geopolítica. Tarea «fotos y mapas» a las 09:17, 12:17 y 20:17. Primeros resultados (11-12 dic): 6 lugares, mapas sí, fotos no (la redacción aún no indica archivos de Commons) y varios situados solo por municipio.
+- **Detective.** Investigaciones sobre una duda concreta, pedidas desde un formulario del menú; cada expediente separa hechos, análisis y asuntos disputados, cita sus fuentes y enlaza con la Hemeroteca. Tarea a las 13:13 y 21:13. Expedientes: Eisenkot (11 dic) y Houellebecq ante la justicia (11 dic, primero pedido por el lector).
+
+## Orden de trabajo (revisado el 12 de diciembre de 2026)
+
+1. Afinar lo recién hecho: que la redacción dé coordenadas y archivo de Commons en cada lugar; etiquetas de calles en el mapa de barrio; revisar unos días los expedientes de Detective.
+2. Validar los rasgos de los titulares (96 etiquetas a mano) y, con eso, la herramienta Cobertura de los medios.
+3. Hilos: seguir una historia a lo largo de los días, enlazados con Detective.
+4. Mapas temáticos y herramienta de geopolítica sobre los mapas de región.
+5. Salud de los mercados: Euro Stoxx 50, historia larga, indicador de la CNMV y fondos.
+6. Pactos e investidura tras el 29N (enero), comparados con los programas.
+7. Visor independiente y motor de ediciones intercambiable.
 
 ## Líneas de trabajo añadidas
 
