@@ -150,16 +150,31 @@ def wikipedia(ref: str) -> dict | None:
     m = re.search(r'commons\.wikimedia\.org/wiki/Category:([^"#?&]+)', h)
     if m:
         out["commons_categoria"] = urllib.parse.unquote(m.group(1)).replace("_", " ")
-    # Imagen principal: primero la de la ficha; si no, la de og:image. Solo vale si está en Commons.
+    # Imagen principal: la que elige la propia Wikipedia (og:image) y, si no vale, las fotos de la ficha.
+    # Solo fotos alojadas en Commons; nada de logotipos, escudos, mapas ni gráficos (PNG/SVG).
     i = h.find('class="infobox')
     ficha_html = h[i:i + 40000] if i >= 0 else ""
-    candidatos = re.findall(r'upload\.wikimedia\.org/wikipedia/commons/(?:thumb/)?[0-9a-f]/[0-9a-f]{2}/([^/"?]+\.(?:jpe?g|png|webp|tiff?))', ficha_html, re.I)
+    candidatos = []
     m = re.search(r'<meta property="og:image" content="[^"]*upload\.wikimedia\.org/wikipedia/commons/(?:thumb/)?[0-9a-f]/[0-9a-f]{2}/([^/"?]+)', h)
     if m:
         candidatos.append(m.group(1))
-    if candidatos:
-        out["imagen"] = "File:" + urllib.parse.unquote(candidatos[0])
+    candidatos += re.findall(r'upload\.wikimedia\.org/wikipedia/commons/(?:thumb/)?[0-9a-f]/[0-9a-f]{2}/([^/"?]+)', ficha_html)
+    for c in candidatos:
+        c = urllib.parse.unquote(c)
+        if es_foto(c):
+            out["imagen"] = "File:" + c
+            break
     return out
+
+
+NO_FOTO = re.compile(r"(?<![a-z])(logo|logotipo|escudo|coat[_ ]of[_ ]arms|wappen|blason|emblem|seal|sello|flag|bandera|"
+                     r"map|mapa|carte|location|locator|plano|plan|diagram|esquema|icon|signature|firma|qr)(?![a-z])", re.I)
+
+
+def es_foto(nombre: str) -> bool:
+    """¿Parece una fotografía? Fuera logotipos, escudos, mapas, planos y gráficos."""
+    n = nombre.removeprefix("File:")
+    return bool(re.search(r"\.(jpe?g|webp|tiff?)$", n, re.I)) and not NO_FOTO.search(n)
 
 
 def _puntuar(e: dict, nombres: list[str], lat: float, lon: float) -> tuple | None:
@@ -285,6 +300,9 @@ def buscar_foto(p: dict, lugar: dict | None, wiki: dict | None = None) -> dict |
     vistos = set()
     candidatas = [c for c in candidatas if not (c[0].removeprefix("File:").replace(" ", "_") in vistos or vistos.add(c[0].removeprefix("File:").replace(" ", "_")))]
     for nombre, como, del_lugar in candidatas:
+        if not como.startswith("elegida por la redacción") and not es_foto(nombre):
+            DIAG.append(f"{nombre}: descartada, no parece una fotografía")
+            continue
         f = ficha_commons(nombre)
         if not f:
             continue
@@ -668,7 +686,7 @@ def main(argv: list[str] | None = None) -> int:
                 nuevo = (f.get("mapas") or {}).get(k)
                 if (m or {}).get("elementos") and (not nuevo or nuevo.get("fallo")):
                     f.setdefault("mapas", {})[k] = m
-            if viejo.get("foto") and not f.get("foto"):
+            if viejo.get("foto") and not f.get("foto") and not p.get("rehacer") and es_foto(viejo["foto"].get("titulo", "")):
                 f["foto"] = viejo["foto"]
             if viejo.get("lugar") and not f.get("lugar"):
                 f["lugar"] = viejo["lugar"]
