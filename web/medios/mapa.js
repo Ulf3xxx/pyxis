@@ -11,26 +11,80 @@ const PYX_MAPA=(()=>{
   function escalaGrafica(R,px){ // barra de escala con un número redondo
     const m=R*2/px*120, base=Math.pow(10,Math.floor(Math.log10(m))), n=[1,2,5,10].map(k=>k*base).filter(v=>v<=m).pop()||base;
     return n; }
-  function etiquetas(els,R,fs){
+  // Nombres de calles a lo largo de su trazado: se unen los tramos con el mismo nombre y el texto
+  // sigue la parte más recta del tramo más largo que cabe dentro del plano.
+  function cadenas(els,kmax){
     const por=new Map();
-    els.forEach(e=>{ if(e.c!=="via"||!e.n||e.tunel) return; const P=pares(e.p);
-      for(let i=1;i<P.length;i++){ const [x1,y1]=P[i-1],[x2,y2]=P[i], L=Math.hypot(x2-x1,y2-y1), mx=(x1+x2)/2, my=(y1+y2)/2;
-        if(Math.abs(mx)>R*.92||Math.abs(my)>R*.92) continue;
-        const prev=por.get(e.n); if(!prev||L>prev.L) por.set(e.n,{L,mx,my,a:Math.atan2(y2-y1,x2-x1)*180/Math.PI,k:e.k}); } });
-    const lista=[...por.entries()].filter(([n,v])=>v.L>n.length*fs*.55).sort((a,b)=>a[1].k-b[1].k||b[1].L-a[1].L);
-    const puestas=[], out=[];
-    for(const [n,v] of lista){ if(out.length>=16) break;
-      const r=n.length*fs*.3; if(puestas.some(p=>Math.hypot(p[0]-v.mx,p[1]-v.my)<p[2]+r)) continue;
-      if(Math.hypot(v.mx,v.my)<fs*3) continue; // no tapar el punto
-      let a=v.a; if(a>90) a-=180; if(a<-90) a+=180;
-      puestas.push([v.mx,v.my,r]); out.push('<text class="pm-calle" x="'+v.mx.toFixed(1)+'" y="'+v.my.toFixed(1)+'" transform="rotate('+a.toFixed(1)+' '+v.mx.toFixed(1)+' '+v.my.toFixed(1)+')" font-size="'+fs.toFixed(1)+'" dy="'+(fs*.35).toFixed(1)+'">'+esc(n)+'</text>'); }
+    els.forEach(e=>{ if(e.c!=="via"||!e.n||e.tunel||e.k>kmax) return; (por.get(e.n)||por.set(e.n,[]).get(e.n)).push({P:pares(e.p),k:e.k}); });
+    const igual=(a,b)=>Math.abs(a[0]-b[0])<1.5&&Math.abs(a[1]-b[1])<1.5, out=[];
+    por.forEach((tramos,n)=>{ const libres=tramos.slice(), k=Math.min(...tramos.map(t=>t.k));
+      while(libres.length){ let c=libres.shift().P.slice(), unido=true;
+        while(unido){ unido=false;
+          for(let i=0;i<libres.length;i++){ const t=libres[i].P;
+            if(igual(c[c.length-1],t[0])) c=c.concat(t.slice(1));
+            else if(igual(c[c.length-1],t[t.length-1])) c=c.concat(t.slice(0,-1).reverse());
+            else if(igual(c[0],t[t.length-1])) c=t.slice(0,-1).concat(c);
+            else if(igual(c[0],t[0])) c=t.slice(1).reverse().concat(c);
+            else continue;
+            libres.splice(i,1); unido=true; break; } }
+        out.push({n,k,P:c}); } });
+    return out;
+  }
+  function tramo(P,s0,s1){ // trozo de la polilínea entre las distancias s0 y s1
+    const r=[]; let s=0;
+    for(let i=1;i<P.length;i++){ const [x1,y1]=P[i-1],[x2,y2]=P[i], L=Math.hypot(x2-x1,y2-y1);
+      if(L===0) continue;
+      const pt=t=>[x1+(x2-x1)*t,y1+(y2-y1)*t];
+      if(s+L>=s0&&s<=s1){ if(!r.length) r.push(pt(Math.max(0,(s0-s)/L))); if(s+L<=s1) r.push([x2,y2]); else { r.push(pt((s1-s)/L)); break; } }
+      s+=L; }
+    return r;
+  }
+  function giro(T){ let g=0; for(let i=2;i<T.length;i++){ const a1=Math.atan2(T[i-1][1]-T[i-2][1],T[i-1][0]-T[i-2][0]), a2=Math.atan2(T[i][1]-T[i-1][1],T[i][0]-T[i-1][0]); let d=Math.abs(a2-a1); if(d>Math.PI) d=2*Math.PI-d; g=Math.max(g,d); } return g*180/Math.PI; }
+  function etiquetas(els,R,fs,op){
+    op=op||{}; const max=op.max||16, kmax=op.kmax||9, puestas=op.puestas||[], id=op.id||"pmt";
+    const lista=cadenas(els,kmax).map(c=>{ let L=0; for(let i=1;i<c.P.length;i++) L+=Math.hypot(c.P[i][0]-c.P[i-1][0],c.P[i][1]-c.P[i-1][1]); return {...c,L}; })
+      .sort((a,b)=>a.k-b.k||b.L-a.L);
+    const hechos=new Set(), defs=[], out=[];
+    for(const c of lista){ if(out.length>=max) break; if(hechos.has(c.n)) continue;
+      const need=c.n.length*fs*.62+fs; if(c.L<need) continue;
+      for(const fr of [.5,.35,.65,.2,.8]){
+        const m=c.L*fr; if(m-need/2<0||m+need/2>c.L) continue;
+        let T=tramo(c.P,m-need/2,m+need/2); if(T.length<2) continue;
+        if(T.some(([x,y])=>Math.abs(x)>R*.94||Math.abs(y)>R*.94)) continue;
+        if(giro(T)>35) continue;
+        const cx=(T[0][0]+T[T.length-1][0])/2, cy=(T[0][1]+T[T.length-1][1])/2, r=need/2;
+        if(Math.hypot(cx,cy)<fs*3+r*.3) continue; // no tapar el punto
+        if(puestas.some(p=>Math.hypot(p[0]-cx,p[1]-cy)<p[2]+r*.8)) continue;
+        if(T[T.length-1][0]<T[0][0]) T=T.slice().reverse(); // que se lea de izquierda a derecha
+        const i=defs.length; puestas.push([cx,cy,r]); hechos.add(c.n);
+        defs.push('<path id="'+id+i+'" d="'+linea(T.map(q=>[+q[0].toFixed(1),+q[1].toFixed(1)]))+'"/>');
+        out.push('<text class="pm-calle" font-size="'+fs.toFixed(1)+'" dy="'+(fs*.35).toFixed(1)+'"><textPath href="#'+id+i+'" startOffset="50%">'+esc(c.n)+'</textPath></text>');
+        break; } }
+    return out.length?'<defs>'+defs.join("")+'</defs>'+out.join(""):"";
+  }
+  // Nombres de parques y láminas de agua grandes (mapa de barrio), en cursiva y sin girar
+  function zonas(els,R,fs,puestas){
+    const cand=[];
+    els.forEach(e=>{ if(!e.n||!["verde","bosque","agua"].includes(e.c)) return; const P=pares(e.p); if(P.length<4) return;
+      if(Math.hypot(P[0][0]-P[P.length-1][0],P[0][1]-P[P.length-1][1])>2) return;
+      let A=0,cx=0,cy=0; for(let i=0;i<P.length;i++){ const [x1,y1]=P[i],[x2,y2]=P[(i+1)%P.length], c=x1*y2-x2*y1; A+=c; cx+=(x1+x2)*c; cy+=(y1+y2)*c; }
+      if(Math.abs(A)<1e-6) return; cx/=3*A; cy/=3*A; A=Math.abs(A)/2;
+      if(A<(R*.09)**2||Math.abs(cx)>R*.85||Math.abs(cy)>R*.85) return;
+      cand.push({n:e.n,cx,cy,A,c:e.c}); });
+    const vistos=new Set(), out=[];
+    cand.sort((a,b)=>b.A-a.A).forEach(z=>{ if(out.length>=5||vistos.has(z.n)) return; const r=z.n.length*fs*.28;
+      if(Math.hypot(z.cx,z.cy)<fs*3||puestas.some(p=>Math.hypot(p[0]-z.cx,p[1]-z.cy)<p[2]+r)) return;
+      vistos.add(z.n); puestas.push([z.cx,z.cy,r]);
+      out.push('<text class="pm-zona pm-zona-'+z.c+'" x="'+z.cx.toFixed(1)+'" y="'+z.cy.toFixed(1)+'" font-size="'+(fs*.92).toFixed(1)+'" dy="'+(fs*.3).toFixed(1)+'">'+esc(z.n)+'</text>'); });
     return out.join("");
   }
   function local(f,cual){
     const M=f.mapas&&f.mapas[cual]; if(!M) return "";
     const R=M.radio, px=720, fs=R*2/px*11.5, els=M.elementos||[];
     let o='<svg class="pm-svg" viewBox="'+(-R)+' '+(-R)+' '+2*R+' '+2*R+'" role="img" aria-label="'+esc((cual==="entorno"?"Plano del entorno de ":"Plano del barrio de ")+f.nombre)+'"><defs><clipPath id="pmc-'+esc(f.clave)+cual+'"><rect x="'+(-R)+'" y="'+(-R)+'" width="'+2*R+'" height="'+2*R+'"/></clipPath></defs><rect class="pm-fondo" x="'+(-R)+'" y="'+(-R)+'" width="'+2*R+'" height="'+2*R+'"/><g clip-path="url(#pmc-'+esc(f.clave)+cual+')">';
-    const area=c=>els.filter(e=>e.c===c).map(e=>'<path class="pm-'+c+'" d="'+linea(pares(e.p),true)+'">'+(e.n?'<title>'+esc(e.n)+'</title>':'')+'</path>').join("");
+    // Un área debe ser un anillo cerrado; los trozos sueltos de orilla de fichas antiguas no se rellenan.
+    const cerrado=p=>{ const n=p.length; return n>=6&&Math.abs(p[0]-p[n-2])<2&&Math.abs(p[1]-p[n-1])<2; };
+    const area=c=>els.filter(e=>e.c===c&&cerrado(e.p)).map(e=>'<path class="pm-'+c+'" fill-rule="evenodd" d="'+linea(pares(e.p),true)+(e.h||[]).map(h=>linea(pares(h),true)).join("")+'">'+(e.n?'<title>'+esc(e.n)+'</title>':'')+'</path>').join("");
     o+=area("verde")+area("bosque")+area("playa")+area("agua");
     o+=els.filter(e=>e.c==="rio").map(e=>'<path class="pm-rio" d="'+linea(pares(e.p))+'" stroke-width="'+(cual==="entorno"?14:24)+'"/>').join("");
     o+=els.filter(e=>e.c==="edificio"&&!e.d).map(e=>'<path class="pm-edificio" d="'+linea(pares(e.p),true)+'">'+(e.n?'<title>'+esc(e.n)+'</title>':'')+'</path>').join("");
@@ -41,8 +95,10 @@ const PYX_MAPA=(()=>{
     o+=els.filter(e=>e.c==="tren").map(e=>'<path class="pm-tren'+(e.tunel?' pm-tunel':'')+'" d="'+linea(pares(e.p))+'" stroke-width="'+(cual==="entorno"?2.2:4)+'"/>').join("");
     const d=els.find(e=>e.d);
     if(d) o+='<path class="pm-destacado" d="'+linea(pares(d.p),true)+'"/>';
-    if(cual==="entorno") o+=etiquetas(els,R,fs);
-    else o+='<circle class="pm-radio" cx="0" cy="0" r="'+(f.mapas.entorno?f.mapas.entorno.radio:300)+'"/>';
+    const idp="pmt-"+String(f.clave).replace(/[^a-z0-9-]/gi,"")+"-"+cual+"-";
+    if(cual==="entorno") o+=etiquetas(els,R,fs,{id:idp});
+    else{ o+='<circle class="pm-radio" cx="0" cy="0" r="'+(f.mapas.entorno?f.mapas.entorno.radio:300)+'"/>';
+      const puestas=[]; o+=etiquetas(els,R,fs,{max:10,kmax:5,puestas,id:idp})+zonas(els,R,fs,puestas); }
     // marca del lugar
     const mr=R/px*9;
     o+='<g class="pm-marca"><circle r="'+(mr*2.4).toFixed(1)+'" class="pm-halo"/><circle r="'+mr.toFixed(1)+'"/></g>';

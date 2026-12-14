@@ -1,7 +1,7 @@
 /* Pyxis · mapas y fotos de las noticias (web/medios) */
-:root{--m-fondo:#f2efe8;--m-verde:#d6e5cc;--m-bosque:#c3dbb6;--m-agua:#b7d2e8;--m-playa:#f1e6c8;--m-edif:#dcd5c9;--m-edif-borde:#c9c1b3;--m-via:#ffffff;--m-principal:#fbe3a6;--m-borde:#cfc7b8;--m-tren:#7d8591;--m-dest:#c2410c;--m-texto:#3b4350;--m-halo:#f2efe8;--m-tierra:#e6e1d6;--m-propio:#f7f4ee;--m-mar:#cfe0ee;--m-frente:#ecdcb3}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--m-fondo:#1a212b;--m-verde:#1f3328;--m-bosque:#1c3a2a;--m-agua:#1d3a55;--m-playa:#3a3424;--m-edif:#2c3542;--m-edif-borde:#364152;--m-via:#4a5566;--m-principal:#7a6531;--m-borde:#141a22;--m-tren:#8f99a8;--m-dest:#fb923c;--m-texto:#cfd6e0;--m-halo:#1a212b;--m-tierra:#2a3340;--m-propio:#3a4556;--m-mar:#142233;--m-frente:#4d4330}}
-:root[data-theme="dark"]{--m-fondo:#1a212b;--m-verde:#1f3328;--m-bosque:#1c3a2a;--m-agua:#1d3a55;--m-playa:#3a3424;--m-edif:#2c3542;--m-edif-borde:#364152;--m-via:#4a5566;--m-principal:#7a6531;--m-borde:#141a22;--m-tren:#8f99a8;--m-dest:#fb923c;--m-texto:#cfd6e0;--m-halo:#1a212b;--m-tierra:#2a3340;--m-propio:#3a4556;--m-mar:#142233;--m-frente:#4d4330}
+:root{--m-fondo:#f2efe8;--m-verde:#d6e5cc;--m-bosque:#c3dbb6;--m-agua:#b7d2e8;--m-playa:#f1e6c8;--m-edif:#dcd5c9;--m-edif-borde:#c9c1b3;--m-via:#ffffff;--m-principal:#fbe3a6;--m-borde:#cfc7b8;--m-tren:#7d8591;--m-dest:#c2410c;--m-texto:#3b4350;--m-halo:#f2efe8;--m-tierra:#e6e1d6;--m-propio:#f7f4ee;--m-mar:#cfe0ee;--m-frente:#ecdcb3;--m-agua-texto:#2f6a99;--m-verde-texto:#3d6b32}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--m-fondo:#1a212b;--m-verde:#1f3328;--m-bosque:#1c3a2a;--m-agua:#1d3a55;--m-playa:#3a3424;--m-edif:#2c3542;--m-edif-borde:#364152;--m-via:#4a5566;--m-principal:#7a6531;--m-borde:#141a22;--m-tren:#8f99a8;--m-dest:#fb923c;--m-texto:#cfd6e0;--m-halo:#1a212b;--m-tierra:#2a3340;--m-propio:#3a4556;--m-mar:#142233;--m-frente:#4d4330;--m-agua-texto:#8cbfe6;--m-verde-texto:#9ccc8c}}
+:root[data-theme="dark"]{--m-fondo:#1a212b;--m-verde:#1f3328;--m-bosque:#1c3a2a;--m-agua:#1d3a55;--m-playa:#3a3424;--m-edif:#2c3542;--m-edif-borde:#364152;--m-via:#4a5566;--m-principal:#7a6531;--m-borde:#141a22;--m-tren:#8f99a8;--m-dest:#fb923c;--m-texto:#cfd6e0;--m-halo:#1a212b;--m-tierra:#2a3340;--m-propio:#3a4556;--m-mar:#142233;--m-frente:#4d4330;--m-agua-texto:#8cbfe6;--m-verde-texto:#9ccc8c}
 .pm{margin:12px 0 6px;display:grid;gap:10px}
 .pm-foto{margin:0}
 .pm-foto img{display:block;width:100%;height:auto;max-height:520px;object-fit:cover;border-radius:8px;background:var(--line)}
@@ -28,6 +28,8 @@
 .pm-marca circle{fill:var(--m-dest);stroke:var(--m-halo);stroke-width:2}
 .pm-marca .pm-halo{fill:var(--m-dest);fill-opacity:.18;stroke:none}
 .pm-calle{fill:var(--m-texto);font-family:"IBM Plex Mono",ui-monospace,monospace;text-anchor:middle;paint-order:stroke;stroke:var(--m-halo);stroke-width:.32em;stroke-linejoin:round;letter-spacing:.02em}
+.pm-zona{font-family:"IBM Plex Sans",system-ui,sans-serif;font-style:italic;text-anchor:middle;paint-order:stroke;stroke:var(--m-halo);stroke-width:.3em;stroke-linejoin:round;fill:var(--m-texto);opacity:.85}
+.pm-zona-agua{fill:var(--m-agua-texto)} .pm-zona-verde,.pm-zona-bosque{fill:var(--m-verde-texto)}
 .pm-escala rect{fill:var(--m-halo);fill-opacity:.85}
 .pm-escala path{fill:none;stroke:var(--m-texto);stroke-width:1.6}
 .pm-escala text,.pm-norte text{fill:var(--m-texto);font-family:"IBM Plex Mono",ui-monospace,monospace}

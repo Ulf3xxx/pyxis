@@ -42,7 +42,6 @@ import os
 import re
 import time
 import urllib.parse
-import urllib.robotparser
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
@@ -223,7 +222,7 @@ class Robots:
     """robots.txt por origen, con caché."""
 
     def __init__(self) -> None:
-        self.cache: dict[str, urllib.robotparser.RobotFileParser | None] = {}
+        self.cache: dict = {}
 
     def permite(self, url: str) -> tuple[bool, str]:
         p = urllib.parse.urlparse(url)

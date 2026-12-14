@@ -31,7 +31,6 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-import urllib.robotparser
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -44,11 +43,11 @@ RE_ATTR = re.compile(r'([a-zA-Z-]+)\s*=\s*("([^"]*)"|\'([^\']*)\')')
 TIPOS_FEED = ("application/rss+xml", "application/atom+xml", "application/xml", "text/xml")
 
 
-def descargar(url: str, limite: int = 3_000_000) -> tuple[int | None, str, bytes, str | None]:
+def descargar(url: str, limite: int = 3_000_000, espera: float = 25) -> tuple[int | None, str, bytes, str | None]:
     """Devuelve (código HTTP, tipo de contenido, cuerpo, error)."""
     peticion = urllib.request.Request(url, headers={"User-Agent": AGENTE, "Accept": "*/*"})
     try:
-        with urllib.request.urlopen(peticion, timeout=25) as r:
+        with urllib.request.urlopen(peticion, timeout=espera) as r:
             return r.status, r.headers.get("Content-Type", ""), r.read(limite), None
     except urllib.error.HTTPError as e:
         return e.code, "", b"", f"HTTP {e.code}"
@@ -56,8 +55,69 @@ def descargar(url: str, limite: int = 3_000_000) -> tuple[int | None, str, bytes
         return None, "", b"", f"red: {getattr(e, 'reason', e)}"
 
 
-def robots(base: str) -> tuple[urllib.robotparser.RobotFileParser | None, str]:
-    rp = urllib.robotparser.RobotFileParser()
+class ReglasRobots:
+    """robots.txt según RFC 9309: comodines «*» y «$», gana la regla más larga y, en empate, Allow.
+
+    Sustituye a urllib.robotparser, que no entiende comodines ni el orden por longitud y daba por
+    permitidas rutas como «Disallow: /*.pbf».
+    """
+
+    def __init__(self, texto: str = "", agente: str = "") -> None:
+        self.disallow_all = False
+        self.allow_all = False
+        self.reglas: list[tuple[int, bool, re.Pattern]] = []
+        if texto:
+            self.parse(texto.splitlines(), agente)
+
+    def parse(self, lineas, agente: str = "") -> None:
+        token = (agente or AGENTE).split("/")[0].lower()
+        grupos: list[tuple[list[str], list[tuple[bool, str]]]] = []
+        uas: list[str] = []
+        reglas: list[tuple[bool, str]] = []
+        for linea in lineas:
+            linea = linea.split("#", 1)[0].strip()
+            if ":" not in linea:
+                continue
+            campo, valor = (x.strip() for x in linea.split(":", 1))
+            campo = campo.lower()
+            if campo == "user-agent":
+                if reglas:
+                    grupos.append((uas, reglas))
+                    uas, reglas = [], []
+                uas.append(valor.lower())
+            elif campo in ("allow", "disallow") and uas:
+                reglas.append((campo == "allow", valor))
+        if uas:
+            grupos.append((uas, reglas))
+        propios = [r for u, rs in grupos if any(x != "*" and x in token for x in u) for r in rs]
+        elegidas = propios or [r for u, rs in grupos if "*" in u for r in rs]
+        self.reglas = []
+        for permitir, ruta in elegidas:
+            if not ruta:
+                continue  # «Disallow:» vacío no prohíbe nada
+            ancla = ruta.endswith("$")
+            cuerpo = ruta[:-1] if ancla else ruta
+            patron = ".*".join(re.escape(urllib.parse.unquote(x)) for x in cuerpo.split("*")) + ("$" if ancla else "")
+            self.reglas.append((len(ruta), permitir, re.compile(patron)))
+
+    def can_fetch(self, agente: str, url: str) -> bool:
+        if self.disallow_all:
+            return False
+        if self.allow_all:
+            return True
+        p = urllib.parse.urlparse(url)
+        ruta = urllib.parse.unquote((p.path or "/") + ("?" + p.query if p.query else ""))
+        if ruta == "/robots.txt":
+            return True
+        mejor: tuple[int, bool] | None = None
+        for largo, permitir, patron in self.reglas:
+            if patron.match(ruta) and (mejor is None or largo > mejor[0] or (largo == mejor[0] and permitir)):
+                mejor = (largo, permitir)
+        return True if mejor is None else mejor[1]
+
+
+def robots(base: str) -> tuple[ReglasRobots | None, str]:
+    rp = ReglasRobots()
     codigo, _, cuerpo, error = descargar(base + "/robots.txt", 500_000)
     if codigo == 200:
         rp.parse(cuerpo.decode("utf-8", errors="replace").splitlines())
@@ -177,7 +237,7 @@ def sondear_medio(m: dict) -> dict:
         "nombre": m["nombre"], "dominio": dominio, "grupo": m.get("grupo"),
         "lista": m.get("lista", "panel"), "feeds": [], "notas": [],
     }
-    cache: dict[str, urllib.robotparser.RobotFileParser | None] = {}
+    cache: dict[str, ReglasRobots | None] = {}
 
     def rp_de(url: str):
         partes = urllib.parse.urlparse(url)
