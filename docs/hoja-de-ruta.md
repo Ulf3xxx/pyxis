@@ -75,7 +75,13 @@ Cada herramienta vive una sola vez en `web/<herramienta>` y de ahí salen dos ve
 
 ## Orden de trabajo (revisado el 12 de diciembre de 2026)
 
-1. Afinar lo recién hecho: que la redacción dé coordenadas y archivo de Commons en cada lugar; etiquetas de calles en el mapa de barrio; revisar unos días los expedientes de Detective.
+1. Afinar lo recién hecho: que la redacción dé coordenadas y archivo de Commons en cada lugar; etiquetas de calles en el mapa de barrio; revisar unos días los expedientes de Detective. Hecho en buena parte el 14 de diciembre:
+   - Causa principal de los mapas vacíos: dos de los tres servidores Overpass permitidos tienen la base de datos rota y el tercero (maps.mail.ru) es lento; además el plazo de descarga era de 25 s. Ahora las consultas van en tres partes con 200 s, los servidores rotos se saltan y las fichas incompletas se reintentan solas (hasta 3 por ejecución, 6 veces y 10 días) sin perder lo bueno. Las teselas vectoriales (OpenFreeMap, VersaTiles) no se pueden usar: su robots.txt lo prohíbe.
+   - robots.txt: Pyxis lo leía con urllib.robotparser, que no entiende comodines; ahora usa un lector según RFC 9309 en todo el proyecto.
+   - La redacción da el artículo de Wikipedia del lugar (campo «wikipedia»); de él salen coordenadas, imagen principal en Commons y categoría. La foto automática debe ser una fotografía (fuera logotipos, escudos, mapas y gráficos).
+   - Mapas: nombres de calles siguiendo su trazado en las dos escalas, nombres de parques y agua en el barrio, ríos y lagos con islas.
+   - Detective: revisado el expediente de Houellebecq (un hecho de contexto reclasificado como análisis); la tarea añade la regla de no sugerir relaciones que las fuentes no establecen.
+   - Pendiente: vigilar unos días cuántas fichas quedan completas; si maps.mail.ru sigue dando 504 a menudo, buscar otro Overpass que permita lectura automática.
 2. Validar los rasgos de los titulares (96 etiquetas a mano) y, con eso, la herramienta Cobertura de los medios.
 3. Hilos: seguir una historia a lo largo de los días, enlazados con Detective.
 4. Mapas temáticos y herramienta de geopolítica sobre los mapas de región.
