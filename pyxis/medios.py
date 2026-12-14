@@ -639,6 +639,7 @@ def main(argv: list[str] | None = None) -> int:
     pedidos = json.loads(Path(a.pedidos).read_text(encoding="utf-8")).get("lugares", [])
     indice_p = salida / "indice.json"
     indice = json.loads(indice_p.read_text(encoding="utf-8")) if indice_p.exists() else {}
+    inicio = time.time()
     pedidos += reintentos(salida, {p.get("clave", "") for p in pedidos})
     for p in pedidos:
         if not re.fullmatch(r"[a-z0-9-]{3,80}", p.get("clave", "")):
@@ -646,6 +647,9 @@ def main(argv: list[str] | None = None) -> int:
             continue
         destino = salida / f"{p['clave']}.json"
         intentos = p.pop("_intentos", 0)
+        if intentos and time.time() - inicio > 12 * 60:
+            print(p["clave"], "reintento aplazado: sin tiempo en esta ejecución")
+            continue
         if destino.exists() and not a.forzar and not p.get("rehacer") and not intentos:
             continue
         try:
