@@ -54,7 +54,7 @@ _ultimo: dict[str, float] = {}
 DIAG: list[str] = []
 
 
-def pedir(url: str, limite: int = 25_000_000, pausa: float = 1.1, espera: float = 25) -> tuple[bytes | None, str]:
+def pedir(url: str, limite: int = 25_000_000, pausa: float = 1.1, plazo: float = 25) -> tuple[bytes | None, str]:
     """GET respetando robots.txt y una pausa mínima por servidor."""
     permitido, _ = ROB.permite(url)
     if not permitido:
@@ -64,7 +64,7 @@ def pedir(url: str, limite: int = 25_000_000, pausa: float = 1.1, espera: float 
     espera = _ultimo.get(host, 0) + pausa - time.time()
     if espera > 0:
         time.sleep(espera)
-    codigo, _, cuerpo, error = descargar(url, limite, espera)
+    codigo, _, cuerpo, error = descargar(url, limite, plazo)
     _ultimo[host] = time.time()
     if error or not cuerpo or (codigo and codigo >= 400):
         DIAG.append(f"{error or 'HTTP ' + str(codigo)} en {url[:90]}")
@@ -84,7 +84,7 @@ def overpass_json(q: str) -> list:
         if host in ROTOS:
             continue
         for intento in range(2):
-            cuerpo, error = pedir(base + "?" + urllib.parse.urlencode({"data": q}), 60_000_000, pausa=3, espera=200)
+            cuerpo, error = pedir(base + "?" + urllib.parse.urlencode({"data": q}), 60_000_000, pausa=3, plazo=200)
             if not cuerpo:
                 if error and ("504" in error or "429" in error or "timed out" in error) and intento == 0:
                     time.sleep(20)
