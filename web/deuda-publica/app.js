@@ -72,7 +72,7 @@ function montarDeuda(raiz, D){
     const x0=P[0][0], x1=P[P.length-1][0];
     let lo=Math.floor(Math.min(...P.map(p=>p[1]))/100)*100, hi=Math.ceil(Math.max(...P.map(p=>p[1]))/100)*100;
     const X=t=>L+(t-x0)/(x1-x0)*(W-L-Rm), Y=v=>B-(v-lo)/(hi-lo)*(B-T);
-    let o='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Deuda pública en miles de millones de euros, de '+n0(P[0][1])+' a finales de 2021 a '+n0(P[P.length-1][1])+' en septiembre de 2026. Los datos están en la tabla." font-family="IBM Plex Mono, ui-monospace, monospace">';
+    let o='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Deuda pública en miles de millones de euros, de '+n0(P[0][1])+' a finales de 2021 a '+n0(P[P.length-1][1])+' en '+MES[+P[P.length-1][2].slice(5,7)-1]+' de '+P[P.length-1][2].slice(0,4)+'. Los datos están en la tabla." font-family="IBM Plex Mono, ui-monospace, monospace">';
     for(let v=lo;v<=hi;v+=100){ const y=Y(v).toFixed(1); o+='<line x1="'+L+'" x2="'+(W-Rm)+'" y1="'+y+'" y2="'+y+'" stroke="var(--grid)"/><text x="'+(L-8)+'" y="'+(+y+4)+'" font-size="12" fill="var(--muted)" text-anchor="end">'+n0(v)+'</text>'; }
     for(let a=2022;a<=2026;a++){ const x=X(Date.UTC(a,0,1)).toFixed(1); o+='<line x1="'+x+'" x2="'+x+'" y1="'+B+'" y2="'+(B+5)+'" stroke="var(--muted)"/><text x="'+x+'" y="'+(B+20)+'" font-size="12" fill="var(--muted)" text-anchor="middle">'+a+'</text>'; }
     o+='<line x1="'+L+'" x2="'+(W-Rm)+'" y1="'+B+'" y2="'+B+'" stroke="var(--muted)"/>';
