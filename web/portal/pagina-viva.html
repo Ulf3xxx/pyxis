@@ -339,6 +339,16 @@ a.hcard:hover{border-color:var(--accent)}
 .pm-fi{font-size:26px;line-height:1;color:var(--accent)}
 .pm-fotoenl b{display:block;font:700 14.5px/1.3 var(--display);color:var(--accent)}
 .pm-fotoenl small{display:block;font:400 12px/1.45 var(--mono);color:var(--muted);margin-top:2px}
+/* Grupos genéricos de los mapas de región (Geopolítica): paleta categórica validada, como mucho tres colores + «frente» */
+.pm-c-a{fill:#1d84ce;fill-opacity:.55;stroke:var(--m-fondo)} .pm-c-b{fill:#b0124f;fill-opacity:.5;stroke:var(--m-fondo)} .pm-c-c{fill:#4fa82e;fill-opacity:.45;stroke:var(--m-fondo)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pm-c-a{fill:#4a9be0} :root:not([data-theme="light"]) .pm-c-b{fill:#e0538a} :root:not([data-theme="light"]) .pm-c-c{fill:#55a933}}
+:root[data-theme="dark"] .pm-c-a{fill:#4a9be0} :root[data-theme="dark"] .pm-c-b{fill:#e0538a} :root[data-theme="dark"] .pm-c-c{fill:#55a933}
+.pm-ley i.pm-c-a{background:#1d84ce;opacity:.7} .pm-ley i.pm-c-b{background:#b0124f;opacity:.7} .pm-ley i.pm-c-c{background:#4fa82e;opacity:.6}
+/* Territorio en disputa: gris neutro con borde punteado, encima del país que lo controla */
+.pm-c-disputa{fill:var(--m-disputa,#cdc7bc);stroke:var(--m-texto);stroke-opacity:.7;stroke-dasharray:.15 .12}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pm-c-disputa{fill:#525a66}}
+:root[data-theme="dark"] .pm-c-disputa{fill:#525a66}
+.pm-ley i.pm-c-disputa{background:#cdc7bc;border:1px dotted var(--m-texto)}
 /* Detective */
 .detform{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:8px}
 .detform label{font:700 16px/1.3 var(--display)}
@@ -386,6 +396,24 @@ ol.hilcrono p{max-width:68ch}
 .hilpie a{color:var(--muted)}
 .hilpie a.hiled{color:var(--accent);font-weight:600}
 .ev-meta a{color:var(--accent)}
+.gm{margin:22px 0 6px}
+.gm-svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:var(--m-agua)}
+.gm-foco{fill:var(--accent);fill-opacity:.55;stroke:var(--m-fondo)}
+.geocard .geoult{font-size:14px;color:var(--ink)}
+.geocard .geoult .cf{font:500 11.5px var(--mono);color:var(--muted);margin-right:4px}
+.geomapa{margin-top:18px}
+.geobar{display:block;width:100%;height:auto;max-width:720px;margin-top:10px;overflow:visible}
+.geob path{fill:var(--accent)}
+.geob .geohit{fill:transparent}
+.geob:hover path{fill:var(--ink)}
+.geoeje{stroke:var(--line);stroke-width:1}
+.geot{font:500 11px var(--mono);fill:var(--muted)}
+ul.geolst{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:10px}
+ul.geolst a{font:600 16px/1.3 var(--display);color:var(--ink)}
+.gm-f:hover .gm-foco,.gm-f:focus .gm-foco{fill-opacity:.85}
+.gm-et rect{fill:var(--ink);opacity:.88}
+.gm-et text{font-family:var(--display);font-weight:700;fill:var(--paper);text-anchor:middle}
+.gm-et:hover rect,.gm-et:focus rect{fill:var(--accent);opacity:1}
 /* Salud de los mercados */
 .mkaviso{margin:18px 0 0;background:var(--noon-soft);border-radius:8px;padding:10px 14px;font-size:15px}
 .mkh2{font:800 21px/1.2 var(--display);margin:34px 0 10px}
@@ -1580,6 +1608,7 @@ const PYX_MAPA=(()=>{
     {id:"indicadores",t:"Explorador de indicadores",d:"España frente a la UE-27 en 27 indicadores de Eurostat, con cómo se calcula cada uno y los datos en CSV.",tag:"Explorador"},
     {id:"deuda",t:"Contador de la deuda pública",d:"La deuda oficial por habitante y por persona ocupada, a qué ritmo crece y a qué equivale, con la fecha del último dato a la vista.",tag:"Contador"},
     {id:"salario",t:"Tu salario y la inflación",d:"Elige tu oficio o escribe tu sueldo y mira cuánto poder de compra has ganado o perdido, y en qué te afecta.",tag:"Calculadora"},
+    {id:"geopolitica",t:"Geopolítica",d:"Los conflictos y rivalidades que sigue la Hemeroteca: mapa de cada foco, lo último que ha pasado, sus hilos y cuánto se ha contado de él.",tag:"Mapas"},
     {t:"Cobertura de los medios",d:"Qué medios cuentan cada historia y cómo la titulan, con rasgos comprobables.",tag:"W.I.P"},
     {id:"mercados",t:"Salud de los mercados",d:"Bolsas, tipos, euríbor, prima de riesgo y fondos principales, con España y Europa como marco: cómo está cada mercado y qué riesgo mide cada indicador. Información para decidir, no consejos de inversión.",tag:"Panel"}];
   function cabecera(volver,kicker,titulo,lede){ return '<a class="back" href="#'+volver[0]+'">← '+esc(volver[1])+'</a><header class="mast"><div class="kicker">'+esc(kicker)+'</div><h1>'+esc(titulo)+'</h1>'+(lede?'<p class="lede">'+esc(lede)+'</p>':'')+'</header>'; }
@@ -1847,7 +1876,79 @@ const PYX_MAPA=(()=>{
     box.innerHTML=h;
     box.querySelectorAll("[data-go]").forEach(a=>a.addEventListener("click",ev=>{ ev.preventDefault(); const el=document.getElementById(a.dataset.go); if(el) el.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"}); }));
   }
-  const VISTAS={hilos:[vistaHilos,"hilos","Hilos"],detective:[vistaDetective,"detective","Detective"],mercados:[vistaMercados,"herramientas","Salud de los mercados"],salario:[vistaSalario,"herramientas","Tu salario y la inflación"],deuda:[vistaDeuda,"herramientas","Contador de la deuda pública"],herramientas:[vistaHerramientas,"herramientas","Herramientas"],especiales:[vistaEspeciales,"especiales","Especiales"],metodo:[vistaMetodo,"metodo","Datos y método"],irpf:[vistaIRPF,"herramientas","Calculadora del IRPF"],indicadores:[vistaIndicadores,"herramientas","Explorador de indicadores"]};
+  // ── Pyxis: Geopolítica. Los focos que sigue la Hemeroteca (archivos geo/*.json, que genera
+  // pyxis/geopolitica.py): mapa, lo último, hilos, noticias y cobertura de cada foco.
+  let GEO_IDX=null, GEO_MUNDO=null; const GEO={};
+  function geoCargar(){
+    if(GEO_IDX!==null) return;
+    GEO_IDX={focos:[]};
+    const re=()=>{ if(shownId==="geopolitica"){ shownId=null; route(); } };
+    fetch("geo/indice.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{ if(j){ GEO_IDX=j; re(); } }).catch(()=>{});
+    fetch("geo/mundo.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{ if(j){ GEO_MUNDO=j; re(); } }).catch(()=>{});
+  }
+  function geoFecha(s){ const d=parseDate(s); return d.getDate()+' '+MES3[d.getMonth()]; }
+  function geoMundo(M){
+    const [w,s,e,n]=M.caja, W=e-w, H=n-s, sw=(W/900).toFixed(3), fs=W/52;
+    const camino=p=>{ const P=[]; for(let i=0;i<p.p.length;i+=2) P.push(p.p[i]+','+(-p.p[i+1])); return 'M'+P.join('L')+'Z'; };
+    let o='<svg class="gm-svg" viewBox="'+w+' '+(-n)+' '+W+' '+H+'" role="img" aria-label="Mapa del mundo con los focos que sigue Pyxis">';
+    o+='<rect class="pm-mar" x="'+w+'" y="'+(-n)+'" width="'+W+'" height="'+H+'"/>';
+    o+=M.paises.filter(p=>!p.foco).map(p=>'<path class="pm-tierra" stroke-width="'+sw+'" d="'+camino(p)+'"><title>'+esc(p.n||"")+'</title></path>').join("");
+    o+=M.focos.map(f=>{ const ps=M.paises.filter(p=>p.foco===f.id);
+      return '<a href="#geo-'+esc(f.id)+'" class="gm-f"><title>'+esc(f.nombre)+'</title>'+ps.map(p=>'<path class="gm-foco" stroke-width="'+sw+'" d="'+camino(p)+'"/>').join("")+'</a>'; }).join("");
+    o+=M.focos.map(f=>{ const [x,y]=f.p, tw=f.nombre.length*fs*.55;
+      return '<a href="#geo-'+esc(f.id)+'" class="gm-et"><rect x="'+(x-tw/2-fs*.5).toFixed(2)+'" y="'+(-y-fs*.85).toFixed(2)+'" width="'+(tw+fs).toFixed(2)+'" height="'+(fs*1.5).toFixed(2)+'" rx="'+(fs*.75).toFixed(2)+'"/>'
+        +'<text x="'+x+'" y="'+(-y+fs*.3).toFixed(2)+'" font-size="'+fs.toFixed(2)+'">'+esc(f.nombre)+'</text></a>'; }).join("");
+    return o+'</svg>';
+  }
+  function vistaGeo(){
+    geoCargar();
+    let h=cabecera(["herramientas","Herramientas"],"Pyxis · Herramientas","Geopolítica","Los conflictos y rivalidades que sigue la Hemeroteca, cada uno con su mapa, lo último que ha pasado, sus hilos y cuánto se ha hablado de él. Todo sale de las ediciones, con su fecha.");
+    h+=GEO_MUNDO?'<figure class="gm">'+geoMundo(GEO_MUNDO)+'<figcaption class="pm-pie">Elige un foco en el mapa o en la lista. Mapa: Natural Earth (dominio público). Las fronteras dibujadas no implican posición sobre territorios en disputa.</figcaption></figure>':'';
+    const F=(GEO_IDX&&GEO_IDX.focos)||[];
+    h+=F.length?'<div class="hgrid">'+F.map(f=>'<a class="hcard geocard" href="#geo-'+esc(f.id)+'"><span class="htag">'+(f.hilos_activos?f.hilos_activos+(f.hilos_activos===1?' hilo activo':' hilos activos'):'Sin hilos activos')+' · '+f.noticias_7d+' noticias en 7 días</span><h2>'+esc(f.nombre)+'</h2><p>'+esc(f.alcance)+'</p>'
+      +(f.ultimo?'<p class="geoult"><span class="cf">'+esc(geoFecha(f.ultimo.fecha))+'</span> '+esc(f.ultimo.titular)+'</p>':'')+'<span class="hgo">Abrir →</span></a>').join("")+'</div>'
+      :'<p class="thin">'+(GEO_IDX&&GEO_IDX.generado?'Aún no hay focos.':'Cargando focos…')+'</p>';
+    if(GEO_IDX&&GEO_IDX.metodo) h+='<p class="secnote">'+esc(GEO_IDX.metodo)+' Un foco nuevo se añade cuando una historia internacional se sostiene varios días en la Hemeroteca.</p>';
+    $("#edicion").innerHTML=h;
+  }
+  function geoBarras(C){
+    const max=Math.max(1,...C.map(c=>c[1])), W=600, H=120, bw=W/C.length, top=Math.max(...C.map(c=>c[1]));
+    let o='<svg class="geobar" viewBox="0 -18 '+W+' '+(H+40)+'" role="img" aria-label="Noticias distintas por día en los últimos '+C.length+' días">';
+    o+='<line x1="0" x2="'+W+'" y1="'+H+'" y2="'+H+'" class="geoeje"/>';
+    o+=C.map((c,i)=>{ const v=c[1], bh=v?Math.max(3,v/max*(H-8)):0, x=i*bw+1, wd=Math.max(1,bw-2);
+      return '<g class="geob"><rect class="geohit" x="'+(i*bw)+'" y="0" width="'+bw+'" height="'+H+'"/>'+(v?'<path d="M'+x+','+H+'V'+(H-bh+2)+'q0,-2 2,-2h'+(wd-4)+'q2,0 2,2V'+H+'Z"/>':'')+'<title>'+esc(geoFecha(c[0]))+': '+v+(v===1?' noticia':' noticias')+'</title></g>'; }).join("");
+    o+='<text x="0" y="'+(H+16)+'" class="geot">'+esc(geoFecha(C[0][0]))+'</text><text x="'+W+'" y="'+(H+16)+'" class="geot" text-anchor="end">'+esc(geoFecha(C[C.length-1][0]))+'</text>';
+    o+='<text x="'+W+'" y="-6" class="geot" text-anchor="end">máximo: '+top+' al día</text>';
+    return o+'</svg>';
+  }
+  function vistaFoco(id){
+    geoCargar(); hilCargar();
+    const box=$("#edicion");
+    if(!GEO[id]){ box.innerHTML='<a class="back" href="#geopolitica">← Geopolítica</a><div class="state"><h2>Cargando el foco…</h2></div>';
+      fetch("geo/"+encodeURIComponent(id)+".json",{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{ GEO[id]=j; if(shownId==="geo-"+id){ shownId=null; route(); } })
+        .catch(()=>{ box.innerHTML='<a class="back" href="#geopolitica">← Geopolítica</a><div class="state"><h2>No se encuentra este foco</h2></div>'; }); return; }
+    const F=GEO[id], hay=r=>rows.some(x=>x.id===r&&x.contenido);
+    let h='<a class="back" href="#geopolitica">← Geopolítica</a><header class="mast"><div class="kicker">Pyxis · Geopolítica</div><h1>'+esc(F.nombre)+'</h1><p class="lede">'+esc(F.alcance)+'</p>'
+      +'<div class="ev-meta">Con lo publicado en la Hemeroteca hasta el '+esc(detFecha(F.hasta))+'</div></header>';
+    h+='<nav class="toc" aria-label="Apartados"><a href="#geo-'+esc(id)+'" data-go="geo-ult">Lo último</a><a href="#geo-'+esc(id)+'" data-go="geo-cob">Cobertura</a><a href="#geo-'+esc(id)+'" data-go="geo-hil">Hilos</a><a href="#geo-'+esc(id)+'" data-go="geo-not">Noticias</a></nav>';
+    if(F.mapa) h+='<div class="pm-mapa geomapa">'+PYX_MAPA.situacion({nombre:F.nombre,mapas:{situacion:F.mapa}})+PYX_MAPA.leyenda({region:{leyenda:F.leyenda}})+'<p class="pm-pie">'+(F.nota_mapa?esc(F.nota_mapa)+' ':'')+'Mapa: Natural Earth (dominio público). Las fronteras dibujadas no implican posición sobre territorios en disputa.</p></div>';
+    if(arr(F.detective).length) h+='<div class="hilrel"><b>Para entender el contexto</b>'+F.detective.map(d=>'<a href="#exp-'+esc(d.id)+'">Expediente: '+esc(d.titulo)+' →</a>').join("")+'</div>';
+    h+='<section class="esec" id="geo-ult"><div class="sec-head"><h2>Lo último</h2><span>la entrada más reciente de cada hilo</span></div>';
+    h+=arr(F.lo_ultimo).length?'<ol class="crono">'+F.lo_ultimo.map(e=>'<li><span class="cf">'+esc(geoFecha(e.fecha))+'</span><b><a href="#hilo-'+esc(e.hilo)+'">'+esc(e.titular)+'</a></b></li>').join("")+'</ol>':'<p class="thin">Sin hilos en este foco todavía.</p>';
+    h+='</section>';
+    h+='<section class="esec" id="geo-cob"><div class="sec-head"><h2>Cobertura</h2><span>noticias distintas por día · cálculo propio</span></div>'+geoBarras(F.cobertura)
+      +'<p class="thin">Cuenta las noticias de la Hemeroteca cuyo titular trata de este foco, una vez por día aunque se repita en varias ediciones. Mide cuánto se ha contado, no cuánto ha pasado.</p></section>';
+    h+='<section class="esec" id="geo-hil"><div class="sec-head"><h2>Hilos</h2><span>'+arr(F.hilos).length+' en total</span></div>';
+    h+=arr(F.hilos).length?'<ul class="geolst">'+F.hilos.map(x=>'<li><span class="hilest'+(x.activo?' nueva':'')+'">'+(x.activo?'Activo':'Cerrado')+'</span> <a href="#hilo-'+esc(x.id)+'">'+esc(x.titulo)+'</a> <span class="thin">· '+esc(hilRango(x))+' · '+x.entradas+' entradas</span></li>').join("")+'</ul>':'<p class="thin">Sin hilos todavía.</p>';
+    h+='</section>';
+    h+='<section class="esec" id="geo-not"><div class="sec-head"><h2>Noticias</h2><span>últimos 7 días</span></div>';
+    h+=arr(F.noticias).length?'<ul class="mknews">'+F.noticias.map(n=>'<li><span class="cf">'+esc(geoFecha(n.fecha))+'</span>'+(hay(n.edicion)?'<a href="#'+esc(n.edicion)+'">'+esc(n.titular)+'</a>':esc(n.titular))+'</li>').join("")+'</ul>':'<p class="thin">Sin noticias en los últimos 7 días.</p>';
+    h+='</section>';
+    h+='<footer class="efoot"><h2>Cómo se hace</h2><p>Cada foco define su alcance, su mapa y las palabras que lo identifican. Un hilo pertenece al foco si al menos la mitad de sus titulares lo nombran; una noticia, si lo nombra su titular. Los focos de relación entre dos actores piden además una palabra del otro. No cuentan las secciones de Arquitectura ni de Noticias positivas. Se recalcula cada noche con los hilos.</p></footer>';
+    box.innerHTML=h;
+    box.querySelectorAll("[data-go]").forEach(a=>a.addEventListener("click",ev=>{ ev.preventDefault(); const el=document.getElementById(a.dataset.go); if(el) el.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}); }));
+  }
+  const VISTAS={geopolitica:[vistaGeo,"herramientas","Geopolítica"],hilos:[vistaHilos,"hilos","Hilos"],detective:[vistaDetective,"detective","Detective"],mercados:[vistaMercados,"herramientas","Salud de los mercados"],salario:[vistaSalario,"herramientas","Tu salario y la inflación"],deuda:[vistaDeuda,"herramientas","Contador de la deuda pública"],herramientas:[vistaHerramientas,"herramientas","Herramientas"],especiales:[vistaEspeciales,"especiales","Especiales"],metodo:[vistaMetodo,"metodo","Datos y método"],irpf:[vistaIRPF,"herramientas","Calculadora del IRPF"],indicadores:[vistaIndicadores,"herramientas","Explorador de indicadores"]};
   function marcaNav(k){ document.querySelectorAll(".topnav [data-tn]").forEach(a=>{ if(a.dataset.tn===k) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); }); }
   function ultimaEdicion(){ return rows.filter(x=>x.contenido).sort((a,b)=>a.fecha!==b.fecha?(a.fecha<b.fecha?1:-1):(ORDER[a.edicion]??9)-(ORDER[b.edicion]??9))[0]; }
   let tocTick=false;
@@ -1862,6 +1963,7 @@ const PYX_MAPA=(()=>{
     const arch=$("#archivo"), ev=$("#edicion");
     if(id==="hoy"){ const u=ultimaEdicion(); if(u){ location.replace("#"+u.id); return; } }
     if(VISTAS[id]){ arch.hidden=true; ev.hidden=false; if(shownId!==id) keepOrTop(id,VISTAS[id][0]); shownId=id; document.title=VISTAS[id][2]+" · Pyxis"; marcaNav(VISTAS[id][1]); return; }
+    if(id.startsWith("geo-")){ arch.hidden=true; ev.hidden=false; if(shownId!==id) keepOrTop(id,()=>vistaFoco(id.slice(4))); shownId=id; const G=GEO[id.slice(4)]; document.title=(G?G.nombre:"Geopolítica")+" · Pyxis"; marcaNav("herramientas"); return; }
     if(id.startsWith("hilo-")){ arch.hidden=true; ev.hidden=false; if(shownId!==id) keepOrTop(id,()=>vistaHilo(id.slice(5))); shownId=id; const H=HIL[id.slice(5)]; document.title=(H?H.titulo:"Hilo")+" · Pyxis"; marcaNav("hilos"); return; }
     if(id.startsWith("exp-")){ arch.hidden=true; ev.hidden=false; if(shownId!==id) keepOrTop(id,()=>vistaExpediente(id.slice(4))); shownId=id; const E=DET[id.slice(4)]; document.title=(E?E.titulo:"Expediente")+" · Pyxis"; marcaNav("detective"); return; }
     if(id==="29n"){ arch.hidden=true; ev.hidden=false; if(shownId!=="29n") keepOrTop("29n",renderEspecial); shownId="29n"; document.title="Especial 29N · Pyxis"; marcaNav("especiales"); return; }

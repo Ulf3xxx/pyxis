@@ -54,3 +54,13 @@
 .pm-fi{font-size:26px;line-height:1;color:var(--accent)}
 .pm-fotoenl b{display:block;font:700 14.5px/1.3 var(--display);color:var(--accent)}
 .pm-fotoenl small{display:block;font:400 12px/1.45 var(--mono);color:var(--muted);margin-top:2px}
+/* Grupos genéricos de los mapas de región (Geopolítica): paleta categórica validada, como mucho tres colores + «frente» */
+.pm-c-a{fill:#1d84ce;fill-opacity:.55;stroke:var(--m-fondo)} .pm-c-b{fill:#b0124f;fill-opacity:.5;stroke:var(--m-fondo)} .pm-c-c{fill:#4fa82e;fill-opacity:.45;stroke:var(--m-fondo)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pm-c-a{fill:#4a9be0} :root:not([data-theme="light"]) .pm-c-b{fill:#e0538a} :root:not([data-theme="light"]) .pm-c-c{fill:#55a933}}
+:root[data-theme="dark"] .pm-c-a{fill:#4a9be0} :root[data-theme="dark"] .pm-c-b{fill:#e0538a} :root[data-theme="dark"] .pm-c-c{fill:#55a933}
+.pm-ley i.pm-c-a{background:#1d84ce;opacity:.7} .pm-ley i.pm-c-b{background:#b0124f;opacity:.7} .pm-ley i.pm-c-c{background:#4fa82e;opacity:.6}
+/* Territorio en disputa: gris neutro con borde punteado, encima del país que lo controla */
+.pm-c-disputa{fill:var(--m-disputa,#cdc7bc);stroke:var(--m-texto);stroke-opacity:.7;stroke-dasharray:.15 .12}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pm-c-disputa{fill:#525a66}}
+:root[data-theme="dark"] .pm-c-disputa{fill:#525a66}
+.pm-ley i.pm-c-disputa{background:#cdc7bc;border:1px dotted var(--m-texto)}
