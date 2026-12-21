@@ -83,7 +83,8 @@ Cada herramienta vive una sola vez en `web/<herramienta>` y de ahí salen dos ve
    - Detective: revisado el expediente de Houellebecq (un hecho de contexto reclasificado como análisis); la tarea añade la regla de no sugerir relaciones que las fuentes no establecen.
    - Pendiente: vigilar unos días cuántas fichas quedan completas; si maps.mail.ru sigue dando 504 a menudo, buscar otro Overpass que permita lectura automática.
 2. Validar los rasgos de los titulares (96 etiquetas a mano) y, con eso, la herramienta Cobertura de los medios.
-3. Hilos: seguir una historia a lo largo de los días, enlazados con Detective.
+3. Hilos. Hecho el 21 de diciembre: `pyxis/hilos.py` une las noticias de días distintos que siguen una misma historia (TF-IDF del titular y el comienzo del texto, comparando con las últimas entradas del hilo; los partes diarios de bolsa quedan fuera). Primer cálculo: 141 hilos (27 activos) y unas 1.300 noticias enlazadas. El flujo «Hilos» de GitHub los recalcula cuando llegan ediciones o cambia un expediente, y la copia diaria sube al portal los que cambian. En el portal: menú «Hilos», vista de cada hilo como cronología, distintivo «Hilo · N días» en cada noticia y enlace en los dos sentidos con Detective. Pendiente: vigilar unas semanas si une historias vecinas o parte alguna larga; los distintivos de las ediciones de mañana y mediodía aparecen por la noche, cuando se recalcula.
+   Flecos de mapas (21 de diciembre): la tarea de fotos busca coordenadas cuando la redacción no las da (con fuente, sin inventar) y reutiliza la ficha de un lugar ya pedido con otra clave.
 4. Mapas temáticos y herramienta de geopolítica sobre los mapas de región.
 5. Salud de los mercados: Euro Stoxx 50, historia larga, indicador de la CNMV y fondos.
 6. Pactos e investidura tras el 29N (enero), comparados con los programas.
