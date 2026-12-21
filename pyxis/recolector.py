@@ -17,6 +17,17 @@ Lee dos tipos de fuente:
 Respeta robots.txt, no abre artículos y no guarda textos completos: de cada
 entrada conserva el titular, el enlace, la fecha y un extracto breve.
 
+Cortesía con las fuentes (aprendido de FreshRSS):
+  - Descarga condicional: guarda el ETag y el Last-Modified de cada feed y los envía en la siguiente
+    petición; si el servidor responde 304 («no ha cambiado»), no se descarga nada.
+  - «Vuelve más tarde»: si un servidor responde 429 o 503, no se le vuelve a pedir nada hasta que
+    pase el tiempo que indica su cabecera Retry-After (1 hora si no lo indica; como mucho 24).
+  - Frecuencia según actividad: las fuentes del panel se leen en cada pasada; las demás, cada 3, 6,
+    12 o 24 horas según cuándo publicaron algo nuevo por última vez.
+  - Fuentes rotas: tras 8 fallos seguidos (un día) una fuente se aparca y solo se reintenta una vez
+    por semana, hasta que vuelva a funcionar.
+
+
 Uso:
     python -m pyxis.recolector FUENTES.json CARPETA_SALIDA
 
@@ -29,6 +40,9 @@ para YouTube, "tipo": "youtube" y "canal": "UC..." con el identificador del cana
 En CARPETA_SALIDA escribe:
   - AAAA/MM/AAAA-MM-DD.jsonl: una entrada por línea, por día de publicación (hora de Madrid).
   - estado.json: resultado de la última ejecución por fuente.
+  - salud.json: historial de cada fuente (fallos seguidos, última vez con algo nuevo, ETag…) y
+    esperas por servidor; salud.md, el mismo informe para leer; fuentes.opml, la lista de fuentes
+    en el formato estándar de los lectores de RSS.
 Solo usa la biblioteca estándar de Python.
 """
 from __future__ import annotations
@@ -47,7 +61,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from pyxis.sonda_rss import AGENTE, _fecha, _local, descargar, robots
+from pyxis.sonda_rss import AGENTE, _fecha, _local, descargar, descargar_http, robots
 
 MADRID = ZoneInfo("Europe/Madrid")
 MAX_EXTRACTO = 400  # caracteres
@@ -57,6 +71,11 @@ BLUESKY_API = "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed"
 YOUTUBE_API = "https://www.googleapis.com/youtube/v3/playlistItems"
 DIAS_VIDEO = 30  # máximo que permiten las normas de la API de YouTube
 RE_URL = re.compile(r"https?://\S+")
+FALLOS_PARA_APARCAR = 8          # fallos seguidos (8 pasadas = un día)
+REINTENTO_APARCADA = dt.timedelta(days=7)
+ESPERA_POR_DEFECTO = dt.timedelta(hours=1)  # tras un 429/503 sin Retry-After
+ESPERA_MAXIMA = dt.timedelta(hours=24)
+MARGEN = dt.timedelta(minutes=30)  # las pasadas no caen siempre a la misma hora exacta
 
 
 def _texto_plano(valor: str, limite: int = MAX_EXTRACTO) -> str:
@@ -303,33 +322,147 @@ def entradas_portada(cuerpo: bytes, base: str, maximo: int = 60, tipo: str = "")
     return salida
 
 
-def leer_fuente(f: dict, rob: Robots) -> tuple[list[dict], str | None]:
+def leer_fuente(f: dict, rob: Robots, cond: dict | None = None) -> tuple[list[dict], str | None, dict]:
+    """Lee una fuente. Devuelve (entradas, error, info); info lleva el código HTTP, las cabeceras de
+    respuesta y si la fuente no había cambiado (304)."""
     if f["tipo"] == "rss":
         url = f["url"]
     elif f["tipo"] == "youtube":
-        return leer_youtube(f)
+        entradas, error = leer_youtube(f)
+        return entradas, error, {}
     elif f["tipo"] == "portada":
         url = f["url"]
     elif f["tipo"] == "bluesky":
         url = BLUESKY_API + "?" + urllib.parse.urlencode({"actor": f["cuenta"], "limit": 50, "filter": "posts_no_replies"})
     else:
-        return [], f"tipo desconocido: {f['tipo']}"
+        return [], f"tipo desconocido: {f['tipo']}", {}
     permitido, _ = rob.permite(url)
     if not permitido:
-        return [], "robots.txt no lo permite"
-    codigo, tipo, cuerpo, error = descargar(url)
+        return [], "robots.txt no lo permite", {"robots": True}
+    cabeceras = {}
+    if f["tipo"] in ("rss", "portada") and cond:
+        if cond.get("etag"):
+            cabeceras["If-None-Match"] = cond["etag"]
+        if cond.get("modificado"):
+            cabeceras["If-Modified-Since"] = cond["modificado"]
+    codigo, tipo, cuerpo, error, resp = descargar_http(url, cabeceras=cabeceras)
+    info = {"codigo": codigo, "cabeceras": resp}
+    if codigo == 304:
+        info["sin_cambios"] = True
+        return [], None, info
     if error or not cuerpo:
-        return [], error or f"respuesta vacía (HTTP {codigo})"
+        return [], error or f"respuesta vacía (HTTP {codigo})", info
     if f["tipo"] == "portada":
         entradas = entradas_portada(cuerpo, url, tipo=tipo)
-        return (entradas, None) if entradas else ([], "no se encontraron titulares en la portada")
+        return (entradas, None, info) if entradas else ([], "no se encontraron titulares en la portada", info)
     if f["tipo"] == "rss":
         entradas = entradas_feed(cuerpo)
-        return (entradas, None) if entradas is not None else ([], "la respuesta no es un feed")
+        return (entradas, None, info) if entradas is not None else ([], "la respuesta no es un feed", info)
     try:
-        return entradas_bluesky(json.loads(cuerpo)), None
+        return entradas_bluesky(json.loads(cuerpo)), None, info
     except json.JSONDecodeError:
-        return [], "respuesta de Bluesky no válida"
+        return [], "respuesta de Bluesky no válida", info
+
+
+# ── Salud de las fuentes ─────────────────────────────────────────────────────
+
+def _cab(h: dict, nombre: str) -> str | None:
+    for k, v in h.items():
+        if k.lower() == nombre.lower():
+            return v
+    return None
+
+
+def espera_retry_after(valor: str | None, ahora: dt.datetime) -> dt.datetime:
+    """Hasta cuándo no volver a un servidor que respondió 429/503 (cabecera Retry-After en segundos o fecha)."""
+    hasta = None
+    if valor:
+        valor = valor.strip()
+        if valor.isdigit():
+            hasta = ahora + dt.timedelta(seconds=int(valor))
+        else:
+            try:
+                from email.utils import parsedate_to_datetime
+                hasta = parsedate_to_datetime(valor)
+                if hasta.tzinfo is None:
+                    hasta = hasta.replace(tzinfo=dt.timezone.utc)
+            except (TypeError, ValueError):
+                hasta = None
+    hasta = hasta or ahora + ESPERA_POR_DEFECTO
+    return min(max(hasta, ahora + dt.timedelta(minutes=10)), ahora + ESPERA_MAXIMA)
+
+
+def intervalo(f: dict, s: dict, ahora: dt.datetime) -> dt.timedelta:
+    """Cada cuánto leer una fuente: el panel siempre; las demás según cuándo publicaron algo nuevo."""
+    referencia = s.get("ultima_nueva") or s.get("desde")
+    if f.get("lista") == "panel" or not referencia:
+        return dt.timedelta(0)
+    dias = (ahora - dt.datetime.fromisoformat(referencia)).total_seconds() / 86400
+    if dias < 1:
+        return dt.timedelta(0)
+    if dias < 3:
+        return dt.timedelta(hours=6)
+    if dias < 7:
+        return dt.timedelta(hours=12)
+    return dt.timedelta(hours=24)
+
+
+def toca(f: dict, s: dict, ahora: dt.datetime, forzar: bool = False) -> str | None:
+    """None si hay que leer la fuente ahora; si no, el motivo para saltarla."""
+    if forzar or not s.get("ultimo_intento"):
+        return None
+    ultimo = dt.datetime.fromisoformat(s["ultimo_intento"])
+    if s.get("fallos_seguidos", 0) >= FALLOS_PARA_APARCAR:
+        return None if ahora - ultimo >= REINTENTO_APARCADA - MARGEN else "aparcada (se reintenta una vez por semana)"
+    iv = intervalo(f, s, ahora)
+    if iv and ahora - ultimo < iv - MARGEN:
+        return f"poca actividad: se lee cada {int(iv.total_seconds() // 3600)} h"
+    return None
+
+
+def informe_salud(fuentes: list[dict], salud: dict, ahora: dt.datetime) -> str:
+    nombres = {f["id"]: f for f in fuentes}
+    F = {k: v for k, v in salud["fuentes"].items() if k in nombres}
+    aparcadas = sorted((k for k, v in F.items() if v.get("fallos_seguidos", 0) >= FALLOS_PARA_APARCAR), key=lambda k: F[k].get("primer_fallo", ""))
+    fallando = sorted(k for k, v in F.items() if 0 < v.get("fallos_seguidos", 0) < FALLOS_PARA_APARCAR)
+    limite = (ahora - dt.timedelta(days=7)).isoformat()
+    quietas = sorted(k for k, v in F.items() if v.get("fallos_seguidos", 0) == 0 and (v.get("ultima_nueva") or "") < limite and v.get("ultimo_ok"))
+    fecha = lambda x: x[:10] if x else "—"
+    lin = [f"# Salud de las fuentes", "", f"Actualizado: {_iso(ahora)} · {len(nombres)} fuentes", ""]
+    lin += [f"## Aparcadas ({len(aparcadas)})", "", "Fallan desde hace al menos un día; se reintentan una vez por semana.", ""]
+    lin += [f"- **{nombres[k]['nombre']}** (`{k}`): {F[k].get('ultimo_error')} · fallando desde {fecha(F[k].get('primer_fallo'))}" for k in aparcadas] or ["- Ninguna."]
+    lin += ["", f"## Fallando ahora ({len(fallando)})", ""]
+    lin += [f"- {nombres[k]['nombre']} (`{k}`): {F[k].get('ultimo_error')} · {F[k]['fallos_seguidos']} seguidos" for k in fallando] or ["- Ninguna."]
+    lin += ["", f"## Sin nada nuevo en 7 días ({len(quietas)})", "", "Funcionan, pero no han publicado nada nuevo: puede ser su ritmo o un feed que ya no se actualiza.", ""]
+    lin += [f"- {nombres[k]['nombre']} (`{k}`): última novedad {fecha(F[k].get('ultima_nueva'))}" for k in quietas] or ["- Ninguna."]
+    esperas = {h: t for h, t in salud.get("servidores", {}).items() if t > _iso(ahora)}
+    if esperas:
+        lin += ["", "## Servidores que pidieron esperar (Retry-After)", ""] + [f"- {h}: hasta {t}" for h, t in sorted(esperas.items())]
+    return "\n".join(lin) + "\n"
+
+
+def opml(fuentes: list[dict]) -> str:
+    """Lista de fuentes en OPML, para importarla en cualquier lector de RSS (las de portada no tienen feed)."""
+    raiz = ET.Element("opml", version="2.0")
+    cab = ET.SubElement(raiz, "head")
+    ET.SubElement(cab, "title").text = "Fuentes de Pyxis"
+    cuerpo = ET.SubElement(raiz, "body")
+    grupos: dict[str, ET.Element] = {}
+    for f in fuentes:
+        if f["tipo"] == "rss":
+            xml_url = f["url"]
+        elif f["tipo"] == "youtube":
+            xml_url = "https://www.youtube.com/feeds/videos.xml?channel_id=" + f["canal"]
+        elif f["tipo"] == "bluesky":
+            xml_url = f"https://bsky.app/profile/{f['cuenta']}/rss"
+        else:
+            continue
+        lista = f.get("lista") or "otras"
+        if lista not in grupos:
+            grupos[lista] = ET.SubElement(cuerpo, "outline", text=lista, title=lista)
+        ET.SubElement(grupos[lista], "outline", type="rss", text=f["nombre"], title=f["nombre"], xmlUrl=xml_url)
+    ET.indent(raiz)
+    return '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(raiz, encoding="unicode") + "\n"
 
 
 def _clave(url: str) -> str:
@@ -345,8 +478,15 @@ def _archivo_dia(salida: Path, dia: dt.date) -> Path:
     return salida / f"{dia:%Y}" / f"{dia:%m}" / f"{dia:%Y-%m-%d}.jsonl"
 
 
-def recolectar(fuentes: list[dict], salida: Path, salida_video: Path | None = None) -> dict:
+def recolectar(fuentes: list[dict], salida: Path, salida_video: Path | None = None, forzar: bool = False) -> dict:
     ahora = dt.datetime.now(dt.timezone.utc)
+    ruta_salud = salida / "salud.json"
+    try:
+        salud = json.loads(ruta_salud.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        salud = {}
+    salud.setdefault("fuentes", {})
+    salud.setdefault("servidores", {})
     hoy = ahora.astimezone(MADRID).date()
     salida_video = salida_video or salida
     vistas: set[str] = set()
@@ -363,12 +503,45 @@ def recolectar(fuentes: list[dict], salida: Path, salida_video: Path | None = No
     limite_antiguedad = ahora - dt.timedelta(days=DIAS_DEDUP)
     ultimo: dict[str, float] = {}  # pausa de cortesía por servidor, no entre servidores distintos
     for f in fuentes:
-        host = urllib.parse.urlparse(f.get("url", "")).netloc or f["tipo"]
+        host = urllib.parse.urlparse(f.get("url", "")).netloc or ("public.api.bsky.app" if f["tipo"] == "bluesky" else f["tipo"])
+        s = salud["fuentes"].setdefault(f["id"], {})
+        s.setdefault("desde", _iso(ahora))
+        motivo = toca(f, s, ahora, forzar)
+        if not motivo and salud["servidores"].get(host, "") > _iso(ahora):
+            motivo = f"el servidor pidió esperar hasta {salud['servidores'][host]}"
+        if motivo:
+            estado.append({"id": f["id"], "nombre": f["nombre"], "tipo": f["tipo"], "ok": s.get("fallos_seguidos", 0) == 0,
+                           "leida": False, "motivo": motivo, "error": s.get("ultimo_error") if s.get("fallos_seguidos") else None,
+                           "entradas_en_origen": 0, "nuevas": 0})
+            continue
         espera = PAUSA - (time.monotonic() - ultimo.get(host, -PAUSA))
         if espera > 0:
             time.sleep(espera)
-        entradas, error = leer_fuente(f, rob)
+        entradas, error, info = leer_fuente(f, rob, s)
         ultimo[host] = time.monotonic()
+        s["ultimo_intento"] = _iso(ahora)
+        h = info.get("cabeceras") or {}
+        if info.get("codigo") in (429, 503):
+            salud["servidores"][host] = _iso(espera_retry_after(_cab(h, "Retry-After"), ahora))
+        if error and info.get("codigo") in (429, 503):
+            s["ultimo_error"] = error  # temporal: no cuenta para aparcar la fuente
+        elif error:
+            if not s.get("fallos_seguidos"):
+                s["primer_fallo"] = _iso(ahora)
+            s["fallos_seguidos"] = s.get("fallos_seguidos", 0) + 1
+            s["ultimo_error"] = error
+        else:
+            s["fallos_seguidos"] = 0
+            s.pop("primer_fallo", None)
+            s.pop("ultimo_error", None)
+            s["ultimo_ok"] = _iso(ahora)
+            if info.get("codigo") == 200 and f["tipo"] in ("rss", "portada"):
+                for clave, nombre in (("etag", "ETag"), ("modificado", "Last-Modified")):
+                    v = _cab(h, nombre)
+                    if v:
+                        s[clave] = v
+                    else:
+                        s.pop(clave, None)
         n_nuevas = 0
         for e in entradas:
             fecha = dt.datetime.fromisoformat(e["fecha"].replace("Z", "+00:00")) if e["fecha"] else ahora
@@ -393,12 +566,15 @@ def recolectar(fuentes: list[dict], salida: Path, salida_video: Path | None = No
             destino = salida_video if f["tipo"] == "youtube" else salida
             nuevas.setdefault(_archivo_dia(destino, dia), []).append(registro)
             n_nuevas += 1
+        if n_nuevas:
+            s["ultima_nueva"] = _iso(ahora)
         estado.append(
-            {"id": f["id"], "nombre": f["nombre"], "tipo": f["tipo"], "ok": error is None,
+            {"id": f["id"], "nombre": f["nombre"], "tipo": f["tipo"], "ok": error is None, "leida": True,
+             **({"sin_cambios": True} if info.get("sin_cambios") else {}),
              "error": error, "entradas_en_origen": len(entradas), "nuevas": n_nuevas}
         )
         print(f"{f['nombre']:<26} {f['tipo']:<8} {'ok' if error is None else 'ERROR':<6} "
-              f"origen={len(entradas):<4} nuevas={n_nuevas:<4} {error or ''}", flush=True)
+              f"origen={len(entradas):<4} nuevas={n_nuevas:<4} {'304 sin cambios' if info.get('sin_cambios') else ''}{error or ''}", flush=True)
     for archivo, registros in nuevas.items():
         archivo.parent.mkdir(parents=True, exist_ok=True)
         with archivo.open("a", encoding="utf-8") as fh:
@@ -410,11 +586,19 @@ def recolectar(fuentes: list[dict], salida: Path, salida_video: Path | None = No
         "video_purgados": purgados,
         "fuentes": len(fuentes),
         "fuentes_ok": sum(e["ok"] for e in estado),
+        "fuentes_leidas": sum(e.get("leida", True) for e in estado),
+        "sin_cambios_304": sum(bool(e.get("sin_cambios")) for e in estado),
+        "aparcadas": sum(1 for f in fuentes if salud["fuentes"].get(f["id"], {}).get("fallos_seguidos", 0) >= FALLOS_PARA_APARCAR),
         "entradas_nuevas": sum(e["nuevas"] for e in estado),
         "estado": estado,
     }
     salida.mkdir(parents=True, exist_ok=True)
     (salida / "estado.json").write_text(json.dumps(resumen, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    salud["servidores"] = {k: v for k, v in salud["servidores"].items() if v > _iso(ahora)}
+    salud["actualizado"] = _iso(ahora)
+    ruta_salud.write_text(json.dumps(salud, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    (salida / "salud.md").write_text(informe_salud(fuentes, salud, ahora), encoding="utf-8")
+    (salida / "fuentes.opml").write_text(opml(fuentes), encoding="utf-8")
     return resumen
 
 
@@ -423,10 +607,12 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("fuentes")
     p.add_argument("salida")
     p.add_argument("--carpeta-video", help="carpeta aparte para las entradas de YouTube (se vacía a los 30 días)")
+    p.add_argument("--todas", action="store_true", help="leer todas las fuentes, sin respetar su frecuencia ni las aparcadas")
     a = p.parse_args(argv)
     fuentes = json.loads(Path(a.fuentes).read_text(encoding="utf-8"))["fuentes"]
-    r = recolectar(fuentes, Path(a.salida), Path(a.carpeta_video) if a.carpeta_video else None)
-    print(f"\n{r['fuentes_ok']} de {r['fuentes']} fuentes leídas; {r['entradas_nuevas']} entradas nuevas.")
+    r = recolectar(fuentes, Path(a.salida), Path(a.carpeta_video) if a.carpeta_video else None, forzar=a.todas)
+    print(f"\n{r['fuentes_leidas']} de {r['fuentes']} fuentes leídas ({r['sin_cambios_304']} sin cambios, "
+          f"{r['aparcadas']} aparcadas); {r['entradas_nuevas']} entradas nuevas.")
     return 0
 
 

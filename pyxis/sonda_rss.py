@@ -43,16 +43,25 @@ RE_ATTR = re.compile(r'([a-zA-Z-]+)\s*=\s*("([^"]*)"|\'([^\']*)\')')
 TIPOS_FEED = ("application/rss+xml", "application/atom+xml", "application/xml", "text/xml")
 
 
-def descargar(url: str, limite: int = 3_000_000, espera: float = 25) -> tuple[int | None, str, bytes, str | None]:
-    """Devuelve (código HTTP, tipo de contenido, cuerpo, error)."""
-    peticion = urllib.request.Request(url, headers={"User-Agent": AGENTE, "Accept": "*/*"})
+def descargar_http(url: str, limite: int = 3_000_000, espera: float = 25,
+                   cabeceras: dict[str, str] | None = None) -> tuple[int | None, str, bytes, str | None, dict[str, str]]:
+    """Como descargar(), con cabeceras de petición adicionales (If-None-Match, If-Modified-Since) y
+    devolviendo también las de respuesta (ETag, Last-Modified, Retry-After). Un 304 («no ha
+    cambiado») no es un error: devuelve código 304 y cuerpo vacío."""
+    peticion = urllib.request.Request(url, headers={"User-Agent": AGENTE, "Accept": "*/*", **(cabeceras or {})})
     try:
         with urllib.request.urlopen(peticion, timeout=espera) as r:
-            return r.status, r.headers.get("Content-Type", ""), r.read(limite), None
+            return r.status, r.headers.get("Content-Type", ""), r.read(limite), None, dict(r.headers.items())
     except urllib.error.HTTPError as e:
-        return e.code, "", b"", f"HTTP {e.code}"
+        h = dict(e.headers.items()) if e.headers else {}
+        return e.code, "", b"", (None if e.code == 304 else f"HTTP {e.code}"), h
     except (urllib.error.URLError, TimeoutError, OSError) as e:
-        return None, "", b"", f"red: {getattr(e, 'reason', e)}"
+        return None, "", b"", f"red: {getattr(e, 'reason', e)}", {}
+
+
+def descargar(url: str, limite: int = 3_000_000, espera: float = 25) -> tuple[int | None, str, bytes, str | None]:
+    """Devuelve (código HTTP, tipo de contenido, cuerpo, error)."""
+    return descargar_http(url, limite, espera)[:4]
 
 
 class ReglasRobots:

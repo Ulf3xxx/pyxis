@@ -108,3 +108,7 @@ Cada herramienta vive una sola vez en `web/<herramienta>` y de ahí salen dos ve
 - Cómo cubrir las fuentes que no ofrecen RSS ni permiten lectura automática, sin saltarse sus condiciones.
 - Qué parte del archivo se puede compartir con un grupo y en qué condiciones. Publicar resúmenes de noticias tiene implicaciones legales que conviene consultar con un profesional antes de abrirlo a más gente.
 - Cómo medir la calidad de una edición para comparar modelos de lenguaje.
+
+### Aprendido de FreshRSS (21 de diciembre de 2026)
+
+Estudio del código de FreshRSS (AGPL-3.0, como Pyxis). Hecho en el recolector: descarga condicional (ETag y Last-Modified, respuesta 304), respeto a Retry-After por servidor tras un 429/503, frecuencia de lectura según la actividad de cada fuente (el panel, siempre), fuentes aparcadas tras 8 fallos seguidos con reintento semanal, informe `recoleccion/salud.md` y lista de fuentes en OPML (`recoleccion/fuentes.opml`). Pendiente: selectores por fuente para las portadas sin feed, duplicados por titular dentro de una fuente y un panel de salud de las fuentes en «Datos y método». Descartado: descargar artículos completos (Pyxis guarda y publica; FreshRSS es lectura personal), WebSub y publicar feeds propios mientras no haya consulta legal.
