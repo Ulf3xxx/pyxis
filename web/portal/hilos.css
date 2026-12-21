@@ -1,0 +1,23 @@
+.hilochip{display:inline-block;margin:2px 0 8px;font:600 12.5px/1 var(--display);color:var(--accent);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 10px}
+.hilochip:hover{border-color:var(--accent)}
+.hilfil{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:18px 0 8px}
+.hilfil button{font:600 13px/1 var(--display);color:var(--muted);background:none;border:1px solid var(--line);border-radius:999px;padding:7px 11px;cursor:pointer}
+.hilfil button[aria-pressed="true"]{color:var(--paper);background:var(--ink);border-color:var(--ink)}
+.hiltodos{font-size:14px;color:var(--muted);display:flex;gap:6px;align-items:center;margin-left:6px}
+.hilcard h2{font-size:17px}
+.hilmeta{font:500 12px/1.3 var(--mono);color:var(--muted)}
+.hilnota{margin-top:22px}
+.hilrel{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin:16px 0 4px;padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px}
+.hilrel b{font:600 13px var(--display)}
+.hilrel a{font:600 14px var(--display);color:var(--accent);text-decoration:none}
+ol.hilcrono{gap:18px;margin-top:22px}
+ol.hilcrono li:not(.nd)::before{width:6px;height:6px;left:-19px;top:8px;background:var(--line)}
+ol.hilcrono li.ult::before{box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 25%,transparent)}
+ol.hilcrono b{font-size:17px}
+ol.hilcrono p{max-width:68ch}
+.hilest{display:inline-block;margin-left:2px;font:600 10.5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:3px 6px;border-radius:4px;background:var(--line);color:var(--ink)}
+.hilest.nueva{background:var(--accent);color:var(--paper)}
+.hilpie{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13.5px!important}
+.hilpie a{color:var(--muted)}
+.hilpie a.hiled{color:var(--accent);font-weight:600}
+.ev-meta a{color:var(--accent)}
