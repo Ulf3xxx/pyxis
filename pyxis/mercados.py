@@ -11,7 +11,22 @@ Fuentes (todas permiten la descarga automática en su robots.txt):
     histórico se acumula día a día en el CSV de la serie. Pausa de 13 s entre peticiones
     (límite de 5 por minuto). Sin clave, estas series se saltan.
   - «bde»: ficheros CSV del Banco de España (www.bde.es); "codigo" es «archivo.csv:SERIE»,
-    por ejemplo «ti_1_6.csv:DBLEESI100000000IBDI.B» para el IBEX 35 diario.
+    por ejemplo «ti_1_6.csv:DBLEESI100000000IBDI.B» para el IBEX 35 diario. Acepta filas
+    diarias («DD MES AAAA») y mensuales («MES AAAA», que se fechan el día 1). Con "escala"
+    (por ejemplo 0.000001) se multiplica cada valor: los fondos vienen en miles de euros.
+  - «cnmv»: series web de la CNMV (PagSerie.aspx?serie=XD0006, indicador de estrés de los
+    mercados financieros españoles, semanal desde 1999); la tabla está en la propia página.
+
+Si una descarga falla, la serie se queda con lo guardado en su CSV (con "desactualizada" en
+el resumen) en vez de desaparecer. Las series del BCE y del Banco de España se unen con lo
+guardado, así que el histórico solo crece.
+
+Las series con "solo_historia": true no van a hemeroteca.json (la copia que la tarea puente
+lleva a la base de datos), solo a historia.json.
+
+historia.json, para el portal (se publica como archivo): por serie, "mensual" con el último
+dato de cada mes de toda la historia (desde 1990 como mucho) y, para las de solo_historia,
+"puntos" con los cierres semanales de los dos últimos años.
 
 Uso:
     python -m pyxis.mercados CONFIG.json CARPETA_DATOS CARPETA_GRAFICAS [--anios 2]
@@ -41,6 +56,7 @@ URLS = {
     "fred": "https://fred.stlouisfed.org/graph/fredgraph.csv?id={codigo}",
     "bce": "https://data-api.ecb.europa.eu/service/data/{codigo}?format=csvdata&startPeriod={desde}",
     "bde": "https://www.bde.es/webbe/es/estadisticas/compartido/datos/csv/{archivo}",
+    "cnmv": "https://www.cnmv.es/portal/Publicaciones/SeriesWeb/PagSerie.aspx?serie={codigo}",
     "alphavantage": "https://www.alphavantage.co/query?function=TIME_SERIES_DAILY&symbol={codigo}"
                     "&outputsize=compact&datatype=csv&apikey={clave}",
 }
@@ -77,6 +93,8 @@ def parsear_bde(texto: str, serie: str) -> list[tuple[dt.date, float]]:
     salida = []
     for f in filas[1:]:
         partes = f[0].split() if f else []
+        if len(partes) == 2:  # serie mensual «MES AAAA»
+            partes = ["1"] + partes
         if len(partes) != 3 or partes[1] not in MESES_BDE or col >= len(f):
             continue
         try:
@@ -85,6 +103,34 @@ def parsear_bde(texto: str, serie: str) -> list[tuple[dt.date, float]]:
         except ValueError:
             continue  # día sin dato
     return sorted(salida)
+
+
+def parsear_cnmv(texto: str) -> list[tuple[dt.date, float]]:
+    """Tabla de una serie web de la CNMV: celdas «DD/MM/AAAA» seguidas de su valor «0,183»."""
+    import html as _html
+    import re
+    celdas = [_html.unescape(re.sub(r"<[^>]+>", "", c)).strip()
+              for c in re.findall(r"<td[^>]*>(.*?)</td>", texto, re.S | re.I)]
+    salida = {}
+    for i, c in enumerate(celdas[:-1]):
+        m = re.fullmatch(r"(\d{2})/(\d{2})/(\d{4})", c)
+        if not m:
+            continue
+        v = celdas[i + 1].replace(".", "").replace(",", ".")
+        try:
+            salida[dt.date(int(m[3]), int(m[2]), int(m[1]))] = float(v)
+        except ValueError:
+            continue
+    return sorted(salida.items())
+
+
+def mensual(datos: list[tuple[dt.date, float]], desde: int = 1990) -> str:
+    """Último dato de cada mes, en el formato compacto «AAAAMMDD:valor;...»."""
+    meses: dict[tuple[int, int], tuple[dt.date, float]] = {}
+    for f, v in datos:
+        if f.year >= desde:
+            meses[(f.year, f.month)] = (f, v)
+    return ";".join(f"{f:%Y%m%d}:{v:.6g}" for f, v in sorted(meses.values()))
 
 
 def parsear(fuente: str, texto: str) -> list[tuple[dt.date, float]]:
@@ -154,9 +200,10 @@ def main(argv: list[str] | None = None) -> int:
     datos_dir.mkdir(parents=True, exist_ok=True)
     graf_dir.mkdir(parents=True, exist_ok=True)
     rob = Robots()
-    desde = (dt.date.today() - dt.timedelta(days=365 * max(a.anios, 1) + 40)).isoformat()
+    desde = "1999-01-01"  # el BCE da la serie entera; el histórico se une con lo guardado
     estado = {}
     hemeroteca: dict[str, dict] = {}
+    historia: dict[str, dict] = {}
     for s in series:
         archivo, _, serie_bde = s["codigo"].partition(":")
         clave = os.environ.get("ALPHAVANTAGE_API_KEY", "")
@@ -169,7 +216,10 @@ def main(argv: list[str] | None = None) -> int:
         if not permitido:
             estado[s["id"]] = {"error": "robots.txt no lo permite"}
             continue
-        codigo, _, cuerpo, error = descargar(url, 20_000_000)
+        codigo, _, cuerpo, error = descargar(url, 20_000_000, 90 if s["fuente"] in ("bce", "cnmv") else 25)
+        if (not cuerpo or error) and s["fuente"] in ("bce", "cnmv", "bde"):
+            time.sleep(10)  # un segundo intento: el BCE y la CNMV a veces cortan la conexión
+            codigo, _, cuerpo, error = descargar(url, 20_000_000, 120)
         if not cuerpo or error:
             datos = []
         elif s["fuente"] == "alphavantage":
@@ -185,12 +235,29 @@ def main(argv: list[str] | None = None) -> int:
             time.sleep(13)
         elif s["fuente"] == "bde":
             datos = parsear_bde(cuerpo.decode("latin-1", "replace"), serie_bde)
+        elif s["fuente"] == "cnmv":
+            datos = parsear_cnmv(cuerpo.decode("utf-8", "replace"))
         else:
             datos = parsear(s["fuente"], cuerpo.decode("utf-8", "replace"))
+        if datos and s.get("escala"):
+            datos = [(f, round(v * s["escala"], 6)) for f, v in datos]
+        previo = datos_dir / f"{s['id']}.csv"
+        guardados = []
+        if previo.exists():
+            from pyxis.grafica import leer_csv
+            guardados = leer_csv(previo)
+        aviso = None
         if not datos:
-            estado[s["id"]] = {"error": (error or f"sin datos (HTTP {codigo})").replace(clave, "***") if clave else (error or f"sin datos (HTTP {codigo})")}
-            print(f"{s['id']:<14} ERROR {estado[s['id']]['error']}")
-            continue
+            fallo = (error or f"sin datos (HTTP {codigo})")
+            fallo = fallo.replace(clave, "***") if clave else fallo
+            if not guardados:
+                estado[s["id"]] = {"error": fallo}
+                print(f"{s['id']:<14} ERROR {fallo}")
+                continue
+            datos, aviso = guardados, fallo  # se queda con lo guardado
+            print(f"{s['id']:<14} AVISO {fallo}; se usa lo guardado")
+        elif guardados and s["fuente"] in ("bce", "bde", "cnmv"):
+            datos = acumular(guardados, datos)
         with open(datos_dir / f"{s['id']}.csv", "w", encoding="utf-8", newline="") as fh:
             w = csv.writer(fh)
             w.writerow(["fecha", "valor"])
@@ -201,6 +268,17 @@ def main(argv: list[str] | None = None) -> int:
                           s.get("fuente_texto", ""), frecuencia=s.get("frecuencia", "Cierres diarios"))
         (graf_dir / f"{s['id']}.svg").write_text(svg, encoding="utf-8")
         estado[s["id"]] = {"titulo": s["titulo"], "unidad": s["unidad"], **resumen(datos, "%" in s["unidad"])}
+        if aviso:
+            estado[s["id"]]["desactualizada"] = aviso
+        ficha = {"titulo": s["titulo"], "unidad": s["unidad"], "pie": s.get("pie", ""),
+                 "fuente": s.get("fuente_texto", ""), "frecuencia": s.get("frecuencia", "Cierres diarios"),
+                 **{k: s[k] for k in ("metodo", "lectura", "aviso", "grupo") if s.get(k)}}
+        historia[s["id"]] = {"mensual": mensual(datos), "desde": datos[0][0].isoformat(),
+                             **({**ficha, "puntos": compacta(datos, a.anios)} if s.get("solo_historia") else {})}
+        if s.get("solo_historia"):
+            print(f"{s['id']:<14} ok  {estado[s['id']]['fecha']}  {estado[s['id']]['ultimo']}  (solo historia)")
+            time.sleep(1)
+            continue
         hemeroteca[s["id"]] = {"titulo": s["titulo"], "unidad": s["unidad"], "pie": s.get("pie", ""),
                                "fuente": s.get("fuente_texto", ""), "frecuencia": s.get("frecuencia", "Cierres diarios"),
                                "puntos": compacta(datos, a.anios),
@@ -211,6 +289,11 @@ def main(argv: list[str] | None = None) -> int:
         {"generado": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
          "nota": "Cierres semanales de los dos últimos años y último dato. Formato de puntos: AAAAMMDD:valor;...",
          "series": hemeroteca}, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    (datos_dir / "historia.json").write_text(json.dumps(
+        {"generado": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
+         "nota": "mensual: último dato de cada mes de toda la serie (desde 1990 como mucho). puntos (solo en las series "
+                 "que no van a la base de datos): cierres semanales de los dos últimos años. Formato AAAAMMDD:valor;...",
+         "series": historia}, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     (datos_dir / "resumen.json").write_text(json.dumps(
         {"generado": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "series": estado},
         ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
