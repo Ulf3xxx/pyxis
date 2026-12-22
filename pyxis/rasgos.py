@@ -14,7 +14,8 @@ propio titular, y dice qué palabra o patrón los ha activado:
   sanchismo, golpista, okupa…). Que un medio use una etiqueta no significa que esté mal
   usada: es un rasgo para comparar medios sobre la misma historia.
 - emotivo: palabras valorativas o de intensidad (escándalo, brutal, arremete, zasca…).
-- enganche: fórmulas para atraer clics (exclamaciones, mayúsculas, «esto es lo que…»).
+- enganche: fórmulas para atraer clics (exclamaciones, mayúsculas, «esto es lo que…») y, como
+  subtipo aparte, la «cita gancho» (el titular empieza o termina con una cita llamativa).
 - pregunta: el titular es una pregunta.
 - actores: personas o partidos que aparecen, en orden; el primero suele ser el protagonista.
 
@@ -61,6 +62,13 @@ EMOTIVO = _patrones({
     r"atraco": "atraco", r"saqueo": "saqueo", r"expolio": "expolio", r"chapuza": "chapuza", r"esperpent": "esperpento",
     r"increible": "increíble", r"insolit": "insólito", r"surrealist": "surrealista", r"lamentabl": "lamentable",
     r"carga contra": "carga contra", r"se ceba": "se ceba", r"despilfarr": "despilfarro",
+    # ampliado el 22-12-2026 tras la validación a mano (vocabulario valorativo general, no literal)
+    r"golpea": "golpea", r"tumba(n)? (a|al|la|el|los|las)(?![a-z])": "tumba", r"arrebat": "arrebata", r"asalt": "asalto",
+    r"batacazo": "batacazo", r"varapalo": "varapalo", r"debacle": "debacle", r"descalabro": "descalabro",
+    r"hecatombe": "hecatombe", r"bofetad": "bofetada", r"rapapolvo": "rapapolvo", r"enchuf": "enchufe",
+    r"victimismo": "victimismo", r"in extremis": "in extremis", r"a la desesperada": "a la desesperada",
+    r"ahonda": "ahonda", r"agonic": "agónico", r"dramatic": "dramático", r"tragedi": "tragedia", r"horror": "horror",
+    r"desata": "desata", r"coladero": "coladero",
 })
 
 ENGANCHE = _patrones({
@@ -79,6 +87,9 @@ ATRIBUCION = re.compile(
 COMILLAS = re.compile(r"[«“\"][^«»“”\"]{3,}[»”\"]")
 ENTRECOMILLADO = re.compile(r"«[^»]*»|[“”\"][^“”\"]*[“”\"]|‘[^’]*’|(?<![A-Za-zÁÉÍÓÚáéíóúñÑ])'[^']{2,}'(?![A-Za-zÁÉÍÓÚáéíóúñÑ])")
 HABLANTE = re.compile(r"^[A-ZÁÉÍÓÚÑ][\wáéíóúñ.\- ]{1,40}:\s")
+PARTICULAS = {"de", "del", "la", "las", "los", "el", "y", "i", "da", "do", "van", "von", "al"}
+# Cita gancho: el titular empieza con una cita seguida de dos puntos, o termina con «…: "cita"».
+CITA_GANCHO = re.compile(r"^\s*[«“\"'‘][^«»“”\"]{3,}[»”\"'’]\s*:|:\s*[«“\"‘][^«»“”\"]{3,}[»”\"’]\s*\.?\s*$")
 
 ACTORES = [  # (patrón normalizado, nombre, partido)
     (r"pedro sanchez|sanchez", "Pedro Sánchez", "PSOE"), (r"feijoo", "Alberto Núñez Feijóo", "PP"),
@@ -109,6 +120,23 @@ def _coincidencias(texto_n: str, patrones) -> list[str]:
     return vistos
 
 
+def _parece_nombre(x: str) -> bool:
+    """«Nombre:» solo si lo de antes de los dos puntos parece el nombre de quien habla: palabras en
+    mayúscula inicial (salvo partículas), sin mayúsculas pegadas en medio («IncreíbleAgónico») y
+    que no sea un antetítulo ni esté entero en mayúsculas."""
+    if x.isupper() or _n(x) in ANTETITULOS:
+        return False
+    ws = x.split()
+    if not 1 <= len(ws) <= 5:
+        return False
+    for w in ws:
+        if w.lower() in PARTICULAS:
+            continue
+        if not w[0].isupper() or re.search(r"[a-záéíóúñ][A-ZÁÉÍÓÚÑ]", w) or any(c.isdigit() for c in w):
+            return False
+    return True
+
+
 def rasgos(titulo: str) -> dict:
     """Rasgos de un titular. Cada lista contiene los motivos (palabras o patrones) que los activan."""
     t = ANTETITULO.sub("", (titulo or "").strip())  # «🔴 ÚLTIMA HORA |», «DIRECTO |»: etiqueta de sección, no del titular
@@ -120,15 +148,18 @@ def rasgos(titulo: str) -> dict:
     gritadas = [w for w in re.findall(r"[A-Za-zÁÉÍÓÚÑáéíóúñ]{3,}", t) if w.isupper()]
     if len(gritadas) >= 2 and any(not SIGLAS_OK.match(w) for w in gritadas):
         enganche.append("MAYÚSCULAS")
+    cita_gancho = bool(CITA_GANCHO.search(t))
     atrib = []
     if COMILLAS.search(t):
         atrib.append("comillas")
     h = HABLANTE.match(t)
-    if h and not h.group(0).strip(": ").isupper() and _n(h.group(0).strip(": ")) not in ANTETITULOS:
+    if h and _parece_nombre(h.group(0).strip(": ")):
         atrib.append("«Nombre:»")
-    m = ATRIBUCION.search(tn)
-    if m:
+    for m in ATRIBUCION.finditer(tn):
+        if m.group(1) == "amenaza" and re.search(r"(?<![a-z])(la|una|de|esta|esa|nueva)\s+$", tn[:m.start()]):
+            continue  # «la amenaza de…»: nombre, no verbo de declaración
         atrib.append(m.group(1))
+        break
     encontrados = []
     for rx, nombre, partido in ACTORES_RE:
         mm = rx.search(tn)
@@ -145,7 +176,9 @@ def rasgos(titulo: str) -> dict:
         "emotivo": _coincidencias(propio, EMOTIVO),
         "etiquetas_en_cita": [m for m in _coincidencias(tn, ETIQUETAS) if m not in _coincidencias(propio, ETIQUETAS)],
         "emotivo_en_cita": [m for m in _coincidencias(tn, EMOTIVO) if m not in _coincidencias(propio, EMOTIVO)],
-        "enganche": enganche,
+        "enganche": enganche + (["cita gancho"] if cita_gancho else []),
+        "enganche_formula": enganche,
+        "cita_gancho": cita_gancho,
         "pregunta": t.startswith("¿") or t.endswith("?"),
         "actores": actores,
     }
