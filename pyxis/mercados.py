@@ -200,7 +200,7 @@ def main(argv: list[str] | None = None) -> int:
     datos_dir.mkdir(parents=True, exist_ok=True)
     graf_dir.mkdir(parents=True, exist_ok=True)
     rob = Robots()
-    desde = "1999-01-01"  # el BCE da la serie entera; el histórico se une con lo guardado
+    desde = "1999-01-01"  # la primera vez, la serie entera del BCE; después, solo los últimos meses
     estado = {}
     hemeroteca: dict[str, dict] = {}
     historia: dict[str, dict] = {}
@@ -210,7 +210,14 @@ def main(argv: list[str] | None = None) -> int:
         if s["fuente"] == "alphavantage" and not clave:
             estado[s["id"]] = {"error": "sin clave ALPHAVANTAGE_API_KEY"}
             continue
-        url = URLS[s["fuente"]].format(codigo=urllib.parse.quote(s["codigo"]), desde=desde,
+        desde_s = desde
+        guardado = datos_dir / f"{s['id']}.csv"
+        if s["fuente"] == "bce" and guardado.exists():
+            from pyxis.grafica import leer_csv
+            hechos = leer_csv(guardado)
+            if hechos and hechos[0][0] <= dt.date(2000, 1, 31):  # ya tiene la serie larga: solo lo reciente
+                desde_s = (hechos[-1][0] - dt.timedelta(days=120)).isoformat()
+        url = URLS[s["fuente"]].format(codigo=urllib.parse.quote(s["codigo"]), desde=desde_s,
                                        archivo=archivo, clave=clave)
         permitido, _ = rob.permite(url)
         if not permitido:
